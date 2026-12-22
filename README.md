@@ -15,7 +15,7 @@ On règle la profondeur, la durée au fond, le circuit (ouvert ou recycleur CCR 
 
 ▶️ **[Chaîne YouTube Tonton Déco](https://www.youtube.com/@tontondeco)**
 
-Application web installable (PWA), utilisable hors ligne. Aucune donnée n'est envoyée nulle part.
+Application web installable (PWA), utilisable hors ligne. Les réglages de plongée restent sur l'appareil. Seules les ouvertures en ligne et les installations sont comptées, avec [GoatCounter](https://www.goatcounter.com/help/privacy), sans cookie et sans identifier personne ; un bouton en bas de l'appli permet de ne pas être compté.
 
 > ⚠️ **Outil pédagogique uniquement.** Ne l'utilisez pas pour planifier une plongée réelle : il ne remplace ni une formation, ni un ordinateur de plongée, ni un logiciel de planification. Il ne simule que des profils carrés (descente, fond à profondeur constante, remontée). Les résultats sont fournis sans aucune garantie.
 

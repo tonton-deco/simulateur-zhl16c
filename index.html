@@ -919,7 +919,8 @@ li.hist{list-style:none;margin-left:-1.1em}
   </details>
 
 </section>
-<footer class="band"><b>Avertissement</b> : outil pédagogique, à ne pas utiliser pour planifier une plongée réelle. Profils carrés uniquement. Résultats fournis sans aucune garantie. <br>© 2026 tonton-deco · licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" style="color:var(--aqua)">CC BY-NC 4.0</a> (partage et modification permis hors usage commercial, avec citation de l'auteur). ZH-L16C : modèle haldanien de Bühlmann (charge selon Haldane, calculée avec Schreiner ; limite en valeurs M linéaires de Workman, reformulées en <a href="#coef" data-open="coef" style="color:var(--aqua)">coefficients a/b</a> par Bühlmann), facteurs de gradient d'Erik Baker.</footer>
+<footer class="band"><b>Avertissement</b> : outil pédagogique, à ne pas utiliser pour planifier une plongée réelle. Profils carrés uniquement. Résultats fournis sans aucune garantie. <br>© 2026 tonton-deco · licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" style="color:var(--aqua)">CC BY-NC 4.0</a> (partage et modification permis hors usage commercial, avec citation de l'auteur). ZH-L16C : modèle haldanien de Bühlmann (charge selon Haldane, calculée avec Schreiner ; limite en valeurs M linéaires de Workman, reformulées en <a href="#coef" data-open="coef" style="color:var(--aqua)">coefficients a/b</a> par Bühlmann), facteurs de gradient d'Erik Baker.
+<p id="visites" style="margin:12px 0 0"><b>Compteur de visites</b> : pour savoir si elle est utilisée, l'appli compte ses ouvertures en ligne avec <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener" style="color:var(--aqua)">GoatCounter</a>, sans cookie et sans vous identifier. Il enregistre des totaux : visites, installations, site de provenance, navigateur, système, langue et pays. Votre adresse IP n'est pas conservée. Vos réglages de plongée ne sont jamais envoyés.<br><button type="button" id="nocount" style="margin-top:8px">Ne pas compter mes visites sur cet appareil</button> <span id="nocount-s" role="status"></span></p></footer>
 <script>
 /* Moteur ZH-L16C (azote + hélium) + Schreiner + facteurs de gradient (Baker) + changements de gaz. */
 // [id, T½ N2, a N2, b N2, T½ He, a He, b He]
@@ -2120,6 +2121,30 @@ function placeFx() {
   if (r.right > vw - 6) hic.style.marginLeft = (vw - 6 - r.right) + 'px'; else if (r.left < 6) hic.style.marginLeft = (6 - r.left) + 'px';
 }
 addEventListener('resize', placeFx);
+</script>
+<script>
+// Compteur de visites GoatCounter, sans script tiers : une requête /count par ouverture (paramètres : https://www.goatcounter.com/help/pixel).
+// Seulement sur le site public ; un échec (hors ligne, bloqueur) est sans effet. 'skipgc' est la clé d'exclusion de GoatCounter.
+(() => {
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
+  const off = () => store('skipgc') === 't';
+  const count = (path, title, event) => {
+    if (off() || navigator.webdriver || !navigator.onLine || location.hostname !== 'tonton-deco.github.io' || window.top !== window) return;
+    const from = document.referrer && new URL(document.referrer).host !== location.host ? document.referrer : '';
+    const q = new URLSearchParams({ p: path, t: title, r: event ? '' : from, rnd: Math.random().toString(36).slice(2, 7) });
+    if (event) q.set('e', 'true');
+    try { navigator.sendBeacon('https://tonton-deco.goatcounter.com/count?' + q); } catch (e) { /* sans effet */ }
+  };
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const open = () => installed ? count('/appli-installee', 'Ouverture depuis l’appli installée') : count('/navigateur', 'Ouverture dans un navigateur');
+  if (document.visibilityState === 'visible') open();
+  else document.addEventListener('visibilitychange', open, { once: true });
+  addEventListener('appinstalled', () => count('installation', 'Installation de l’appli', true));
+  const b = document.getElementById('nocount'), t = document.getElementById('nocount-s');
+  const show = () => { b.textContent = off() ? 'Compter à nouveau mes visites' : 'Ne pas compter mes visites sur cet appareil'; t.textContent = off() ? '✓ Vos visites ne sont pas comptées ici.' : ''; };
+  b.onclick = () => { store('skipgc', off() ? null : 't'); show(); };
+  show();
+})();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
