@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L’atelier de Tonton · simulateur ZH-L16C</title>
 <meta name="claude:search" content="Simulateur pédagogique du modèle de décompression Bühlmann ZH-L16C avec facteurs de gradient. On règle la profondeur, la durée au fond, le gaz de fond (air, nitrox, trimix), les gaz de déco et les GF, puis on fait défiler la plongée pour voir la tension en azote et hélium des 16 compartiments, le plafond, le tissu directeur et les paliers. Interface sombre façon ordinateur de plongée, avec histogramme des tissus et profil de plongée.">
+<meta name="description" content="Simulateur pédagogique et gratuit du modèle de décompression Bühlmann ZH-L16C : compartiments, paliers et facteurs de gradient, instant par instant. Ne pas utiliser pour planifier une plongée réelle.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tonton Déco">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://tonton-deco.github.io/simulateur-zhl16c/">
+<meta property="og:title" content="L’atelier de Tonton · simulateur de décompression">
+<meta property="og:description" content="Simulateur pédagogique et gratuit du modèle de décompression Bühlmann ZH-L16C : compartiments, paliers et facteurs de gradient, instant par instant. Ne pas utiliser pour planifier une plongée réelle.">
+<meta property="og:image" content="https://tonton-deco.github.io/simulateur-zhl16c/partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="L’atelier de Tonton, simulateur de décompression ZH-L16C, avec le plongeur Tonton Déco">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b6cb8">
@@ -304,7 +317,7 @@ th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
 footer{color:var(--mut);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.yt{margin:4px 0 10px}.yt{max-width:none}.yt a{display:inline-flex;white-space:nowrap;width:auto;align-items:center;gap:8px;background:#c4302b;color:#fff;font-weight:600;font-size:16px;padding:9px 16px;border-radius:10px;text-decoration:none}.yt a:hover,.yt a:focus-visible{background:#a52520}
+.yt{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:10px}.yt{max-width:none}.yt a{display:inline-flex;white-space:nowrap;width:auto;align-items:center;gap:8px;background:#c4302b;color:#fff;font-weight:600;font-size:16px;padding:9px 16px;border-radius:10px;text-decoration:none}.yt a:hover,.yt a:focus-visible{background:#a52520}.yt a.fb{background:#1561c9}.yt a.fb:hover,.yt a.fb:focus-visible{background:#104c9e}
 #coef{scroll-margin-top:16px}
 .hist{display:block;margin:.6em 0;padding:8px 12px;border-left:3px solid rgba(255,214,102,.65);background:rgba(255,255,255,.05);border-radius:0 8px 8px 0;font-style:italic;color:rgba(232,242,252,.82);font-size:.95em}
 .hist b{font-style:italic}
@@ -554,7 +567,7 @@ li.hist{list-style:none;margin-left:-1.1em}
   <p class="h1sub">Simulateur de décompression ZH-L16C · par Tonton Déco</p></div></div>
   <p class="mut" style="max-width:100ch">Comprendre ce que calcule un ordinateur de plongée : suivez, instant par instant, comment chacun des 16 compartiments du modèle de Bühlmann se charge puis se décharge, pourquoi l'un d'eux dirige la remontée et d'où viennent les paliers. Pour les plongeurs en formation, du niveau 2 ou 3 jusqu'au tek et au recycleur, et pour tous ceux que le sujet intéresse. Vous pouvez faire varier la profondeur, la durée, les gaz (air, nitrox, trimix, gaz de déco), les facteurs de gradient, le circuit (ouvert ou CCR) et la consommation.</p>
   <p class="course">📘 Cette appli fonctionne en miroir avec le support d'étude <b>« Comprendre la décompression »</b> (de la physique des gaz à la plongée technique, 98 pages, licence CC BY-NC-ND) : le support explique les notions, l'appli les montre à l'œuvre. <a href="comprendre-la-decompression.pdf" download>Télécharger le support (PDF)</a></p>
-  <p class="yt"><a href="https://www.youtube.com/@tontondeco" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>Chaîne YouTube Tonton Déco</a></p>
+  <p class="yt"><a href="https://www.youtube.com/@tontondeco" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>Chaîne YouTube Tonton Déco</a> <a class="fb" href="https://www.facebook.com/1568783169642517" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 22v-8.2h2.8l.5-3.4h-3.3V8.2c0-1 .4-1.8 1.9-1.8H17V3.4c-.4-.1-1.4-.2-2.5-.2-2.6 0-4.4 1.6-4.4 4.5v2.700H7.200v3.400h2.900V22z"/></svg>Facebook : Tonton Déco</a></p>
   <p class="legal">Outil pédagogique uniquement. Ne l'utilisez pas pour planifier une plongée réelle. Il ne simule que des profils carrés (descente, fond à profondeur constante, remontée), mais calculés autrement qu'avec les MN90 : la descente n'est pas comptée comme du temps au fond, et descente et remontée sont calculées avec l'équation de Schreiner (<a href="#h-mn90" data-open="h-mn90" style="color:var(--aqua)">voir la note MN90</a>). Résultats fournis sans aucune garantie.</p>
   <p class="sm" style="margin:0 0 6px"><a href="https://github.com/tonton-deco/simulateur-zhl16c/issues" style="color:var(--aqua);font-weight:600">Signaler un problème ou faire une suggestion</a> <span class="mut">(compte GitHub nécessaire)</span></p>
   <p class="tip">Tous les paramètres se règlent plus bas : profondeur, durée, gaz, gaz de déco, GF et consommation. <a href="#reglages">Aller aux réglages</a></p>

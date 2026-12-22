@@ -13,7 +13,7 @@ On règle la profondeur, la durée au fond, le circuit (ouvert ou recycleur CCR 
 - la consommation simulée (SAC fond et déco) et le bilan de chaque bloc, au choix en rock bottom (temps de résolution, facteur de stress et nombre de plongeurs réglables) ou en règle des tiers ;
 - en CCR : setpoints bas, haut et de déco réglables, remontée sur la boucle ou en bailout (circuit ouvert) avec le calcul du gaz de secours.
 
-▶️ **[Chaîne YouTube Tonton Déco](https://www.youtube.com/@tontondeco)**
+▶️ **[Chaîne YouTube Tonton Déco](https://www.youtube.com/@tontondeco)** · **[Facebook : Tonton Déco](https://www.facebook.com/1568783169642517)**
 
 Application web installable (PWA), utilisable hors ligne. Les réglages de plongée restent sur l'appareil. Seules les ouvertures en ligne et les installations sont comptées, avec [GoatCounter](https://www.goatcounter.com/help/privacy), sans cookie et sans identifier personne ; un bouton en bas de l'appli permet de ne pas être compté.
 
