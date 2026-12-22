@@ -55,6 +55,8 @@ Ouvrir la page, puis dans Chrome sur Android : menu ⋮ › « Installer l'appli
 
 [Signaler un problème ou faire une suggestion](https://github.com/tonton-deco/simulateur-zhl16c/issues) (compte GitHub nécessaire).
 
+Une source oubliée ou mal citée ? Signalez-la avec la référence précise : elle sera vérifiée, puis créditée ou corrigée rapidement. Le signalement peut aussi se faire en commentaire sur [la chaîne YouTube Tonton Déco](https://www.youtube.com/@tontondeco).
+
 ## Licence
 
 © 2026 tonton-deco. Distribué sous licence [Creative Commons Attribution - Pas d'utilisation commerciale 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) : vous pouvez copier, partager et modifier ce travail à des fins non commerciales, à condition de citer l'auteur. Tout usage commercial demande l'accord préalable de l'auteur. Texte complet dans [LICENSE](LICENSE).
