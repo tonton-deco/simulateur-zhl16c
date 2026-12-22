@@ -128,7 +128,7 @@ header.band{padding-top:22px;padding-bottom:6px}
 .tt-say::before{content:"";position:absolute;left:-7px;top:14px;border:7px solid transparent;border-right-color:#eaf7ff;border-left:0}
 .tt-say b{color:#0a3a6b}
 .tt-say a{color:#0b5cad}
-.ttq{width:40px;height:40px;border:0;padding:0;cursor:pointer;margin:0}
+.ttq{width:44px;height:44px;border:0;padding:0;cursor:pointer;margin:0}
 .ttq::after{content:"!";position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#e03131;color:#fff;font:700 12px/18px var(--hd);text-align:center;border:2px solid var(--card)}
 .ttq[aria-expanded=true]::after{content:"×"}
 .ttq:focus-visible{outline:2px solid var(--yel);outline-offset:3px}
@@ -592,6 +592,14 @@ li.hist{list-style:none;margin-left:-1.1em}
   <div class="box">
     <h2 id="b-title">Tension d'azote des 16 compartiments (bar)</h2>
     <div class="chips" id="mode" role="group" aria-label="Vue"><button type="button" data-m="t">Tensions</button><button type="button" data-m="c">Plafond de chaque compartiment</button></div>
+    <div class="ttline" style="margin:0 0 10px"><button type="button" class="tt-av ttq" data-tip="tip-view" aria-expanded="false" aria-controls="tip-view" title="Quelle vue choisir ?" aria-label="Tonton explique quelle vue choisir"></button>Quelle vue choisir ?</div>
+    <div class="ttpop" id="tip-view" hidden><div class="tt-say">
+      <p>Ce sont les mêmes 16 compartiments, au même instant. Seule la question change.</p>
+      <p><b>Tensions</b> : combien de gaz inerte chaque compartiment contient-il ? Vous voyez lesquels se chargent, lesquels désaturent, et la marge qui reste avant la limite. C'est la vue la plus parlante à la descente et au fond.</p>
+      <p><b>Plafond de chaque compartiment</b> : jusqu'où chacun vous laisse-t-il remonter ? La tension est convertie en profondeur, et vous voyez tout de suite qui impose le palier. C'est la vue la plus parlante à la remontée.</p>
+      <p><b>Pourquoi les deux ?</b> Le compartiment le plus chargé n'est pas forcément celui qui commande : chacun a sa propre tolérance. Au premier palier, passez d'une vue à l'autre pour le vérifier.</p>
+      <p class="src">Cours « Comprendre la décompression », § 2.2 et 3.3.</p>
+    </div></div>
     <div class="key" id="key-t"><span><i style="background:var(--yel)"></i>Directeur</span><span><i style="background:var(--aqua)"></i>N₂</span><span><i style="background:var(--he)"></i>He</span><span><i style="background:var(--cor)"></i>Au-delà de la limite GF</span><span><i class="ln" style="background:var(--ink)"></i>Limite GF</span><span><i class="ln" style="background:var(--cor)"></i>Valeur M (GF 100 %) <a class="q" href="#x-m" data-open="x-m" title="Valeur M : qu'est-ce que c'est ?" aria-label="Valeur M : qu'est-ce que c'est ?">?</a></span><span><i class="ln" style="background:var(--grn)"></i>Gaz inerte inspiré <a class="q" href="#x-sat" data-open="x-sat" title="Se charger, désaturer, être sursaturé : quelle différence ?" aria-label="Se charger, désaturer, être sursaturé : quelle différence ?">?</a></span></div>
     <div class="key" id="key-c" hidden><span><i style="background:var(--yel)"></i>Directeur : la barre la plus courte</span><span><i style="background:var(--aqua)"></i>Autres</span><span><i style="background:var(--cor)"></i>Plongeur au-dessus de ce plafond</span><span><i class="ln" style="background:var(--ink)"></i>Profondeur actuelle</span></div>
     <div id="cmpsync" hidden><span class="sm mut">Comparer B (barres orange) à A :</span><div class="chips" id="cmpsync-b" style="margin:4px 0 8px"></div></div>
