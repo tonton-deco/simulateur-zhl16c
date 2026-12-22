@@ -172,6 +172,12 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mut)}
 .key i.ln{height:3px;border-radius:0;vertical-align:3px}
 #cuewrap{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:8px 14px 8px 12px;border-radius:10px;background:var(--yel);box-shadow:0 0 0 0 rgba(255,210,63,.6);animation:cue 2.4s ease-out 3}
 #cueline{margin:12px 0 0}
+.ramp{display:grid;gap:4px;margin:.3em 0 .7em}
+.ramp div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 8px;align-items:center}
+.ramp b{font-weight:600}
+.ramp i{display:block;font:600 13px/20px var(--hd);font-style:normal;color:#fff;background:#1769aa;border-radius:4px;padding:0 6px;white-space:nowrap;min-width:44px}
+.ramp div:last-child i{background:#0b3a6b}
+.ramp small{grid-column:2;font-size:13px;line-height:1.25;color:#3b6a96}
 #tapcue{flex:1;display:block;padding:4px 0;margin:0;border:0;background:none;color:#1a1400;font:600 15px/1.3 Barlow,sans-serif;text-align:left;cursor:pointer}
 #cuewrap.sel{background:var(--deep);box-shadow:none;animation:none}#cuewrap.sel #tapcue{color:var(--mut);font-weight:500}#cuewrap.sel~#cueline{display:none}
 @keyframes cue{0%{box-shadow:0 0 0 0 rgba(255,210,63,.6)}100%{box-shadow:0 0 0 12px rgba(255,210,63,0)}}
@@ -693,7 +699,7 @@ li.hist{list-style:none;margin-left:-1.1em}
     <p class="refs">📖 Cours : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.5.1" target="_blank" rel="noopener">§ 5.1-5.2, p. 57-59</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/fJGPYGG0CKI" target="_blank" rel="noopener">La fenêtre oxygène</a> ; <a href="https://youtu.be/jH2O4gNbzk4" target="_blank" rel="noopener">Physiologie avancée</a></p>
     </div>
     <div class="ttrow"><label style="margin:0">Facteurs de gradient</label><button type="button" class="tt-av ttq" data-tip="tip-gfp" aria-expanded="false" aria-controls="tip-gfp" title="À quoi servent GF Low et GF High ?" aria-label="Tonton explique : à quoi servent GF Low et GF High"></button></div>
-    <div class="ttpop" id="tip-gfp" hidden><div class="tt-say"><p>Deux chiffres, notés GF Low/GF High (par exemple 85/85). <b>GF Low</b> fixe la part de la marge jusqu'à la valeur M que l'on s'autorise au premier palier : plus il est bas, plus le premier palier est profond. <b>GF High</b> fixe la part autorisée à la sortie de l'eau : plus il est bas, plus les derniers paliers sont longs.</p><p>Entre les deux, le GF autorisé croît en ligne droite pendant la remontée. <a class="xr" href="#x-who" data-open="x-who">GF réglé, GF mesuré, tissu directeur : qui est qui ?</a></p></div></div>
+    <div class="ttpop" id="tip-gfp" hidden><div class="tt-say"><p>Deux chiffres, notés GF Low/GF High (par exemple 85/85). <b>GF Low</b> fixe la part de la marge jusqu'à la valeur M que l'on s'autorise au premier palier : plus il est bas, plus le premier palier est profond. <b>GF High</b> fixe la part autorisée à la sortie de l'eau : plus il est bas, plus les derniers paliers sont longs.</p><p>Entre les deux, le GF autorisé croît en ligne droite pendant la remontée : <a class="xr" href="#rampline" id="rampgo">voir la rampe, palier par palier</a>.</p><p><a class="xr" href="#x-who" data-open="x-who">GF réglé, GF mesuré, tissu directeur : qui est qui ?</a></p></div></div>
     <div class="chips" id="gfp"></div>
     <p class="mut" style="margin:.3em 0 .5em;font-size:.88em">Préréglages des organismes : air et nitrox 90/90, 85/85 (FFESSM, CMAS), 80/80 (CMAS) ; mélanges à l'hélium 50/80, 30/70 (CMAS) ; 100/100 = Bühlmann brut, référence pédagogique, non recommandé. <a class="xr" href="#x-src" data-open="x-src">Sources</a></p>
     <div id="gfwarnbox" class="tt" role="status" hidden><span class="tt-av"></span><div class="tt-say" id="gfwarn"></div></div>
@@ -708,6 +714,8 @@ li.hist{list-style:none;margin-left:-1.1em}
     <h2>Plan de remontée</h2>
     <p id="planwarn" class="planwarn" hidden>⛔ <b>Plan théorique, à ne pas plonger.</b> La PpO₂ sort de la plage de 0,16 à 1,6 bar pendant cette plongée.</p>
     <div class="stops" id="stops"></div>
+    <div class="ttline" id="rampline" style="margin:12px 0 0"><button type="button" class="tt-av ttq" data-tip="tip-ramp" aria-expanded="false" aria-controls="tip-ramp" title="Comment le GF évolue-t-il d'un palier à l'autre ?" aria-label="Tonton explique comment le GF évolue d'un palier à l'autre"></button>Comment le GF évolue-t-il d'un palier à l'autre ?</div>
+    <div class="ttpop" id="tip-ramp" hidden><div class="tt-say" id="tip-ramp-t"></div></div>
     <div class="sum" id="sum"></div>
     <div id="oxdeadbox" class="tt ttdead" hidden role="alert"><span class="skull" aria-hidden="true">☠︎</span><div class="tt-say" id="oxdead"></div></div>
     <div id="oxwarnbox" class="tt ttwarn" hidden role="alert"><span class="tt-av"></span><div class="tt-say" id="oxwarn"></div></div>
@@ -1743,7 +1751,27 @@ function oxWarn() {
   if (soft) t.querySelector('.tt-say').innerHTML = `Ça commence à être épais à respirer : ${f(O.rhoMax, 1)} g/L à ${f(O.rhoD, 0)} m, au-dessus des 5,2 g/L idéaux (maximum absolu 6,2 g/L). Un peu d’hélium allégerait le mélange.`;
 }
 
+/* Rampe GF Low → GF High (cours § 4.2, étape 4). Les GF viennent du plan calculé par le moteur, jamais d'un calcul à part. */
+function rampTip() {
+  const p = sim.plan, lo = st.lo, hi = st.hi, n = p.stops.length, pc = x => Math.round(x) + ' %';
+  const bars = rows => `<div class="ramp">${rows.map(([d, g, t]) => `<div><b>${d}</b><i style="width:${g}%">${pc(g)}</i>${t ? `<small>${t}</small>` : ''}</div>`).join('')}</div>`;
+  const pts = x => f(x, Math.abs(x - Math.round(x)) < 0.05 ? 0 : 1);
+  const ex = `<p><b>Exemple du cours</b> : GF 40/80, premier palier à 12 m. Il y a 40 points à gagner sur 4 tranches de 3 m, soit 10 points par palier.</p>${bars([['12 m', 40], ['9 m', 50], ['6 m', 60], ['3 m', 70], ['Surface', 80]])}`;
+  let o = `<p>Le GF Low s'applique au premier palier, le GF High à la sortie de l'eau. Entre les deux, le GF autorisé monte <b>en ligne droite</b> à mesure que l'on remonte : c'est la <b>rampe</b>.</p>`;
+  if (!n) o += `<p><b>Votre plongée</b> : pas de palier, donc pas de rampe. Seul le GF High compte (${hi} %) : il fixe la limite à l'arrivée en surface.</p>` + ex;
+  else {
+    const rows = p.stops.map((s, i) => { const nx = p.stops[i + 1]; return [s.d + ' m', s.gf * 100, `pour repartir : ${nx ? pc(nx.gf * 100) + ' au plus à ' + nx.d + ' m' : hi + ' % au plus en surface'}`]; }).concat([['Surface', hi]]);
+    if (lo === hi) o += `<p><b>Votre plongée</b> (GF ${lo}/${hi}) : les deux chiffres sont égaux, la rampe est donc plate. Le GF autorisé reste à ${hi} % du premier palier (${p.first} m) à la surface.</p>` + ex;
+    else o += `<p><b>Votre plongée</b> (GF ${lo}/${hi}, premier palier à ${p.first} m) : ${hi - lo} points à gagner sur ${p.first / 3} tranche${p.first > 3 ? 's' : ''} de 3 m${p.first > 3 ? `, soit ${pts((hi - lo) / (p.first / 3))} points par palier` : ''}.</p>${bars(rows)}`;
+  }
+  o += `<p><b>Quand quitte-t-on un palier ?</b> Quand les 16 compartiments respectent déjà le GF de la profondeur suivante, 3 m plus haut. Le dernier palier se quitte donc au GF High.</p>
+    <p><b>Et si le tissu directeur change en route ?</b> Le même GF s'applique aux 16 compartiments. Un nouveau directeur à 6 m reçoit le GF de la rampe à 6 m, il ne repart pas au GF Low. Avant le premier palier, le GF reste au GF Low.</p>
+    <p class="src">Cours « Comprendre la décompression », § 4.2, étape 4, p. 48.</p>`;
+  $('tip-ramp-t').innerHTML = o.replace(/ ([:?%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) m\b/g, '$1\u00a0m');
+}
+
 function renderPlan() {
+  rampTip();
   const p = sim.plan, mx = Math.max(1, ...p.stops.map(s => s.m));
   if (!p.stops.length) {
     $('stops').innerHTML = `<p>Pas de palier obligatoire : remontée directe à 10 m/min.</p><div class="tt"><span class="tt-av"></span><div class="tt-say">Pas de palier obligatoire… mais le palier de sécurité de 3 à 5 min entre 3 et 5 m reste recommandé. Moi, je le fais toujours !</div></div>`;
@@ -1782,6 +1810,7 @@ $('gas').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 $('deco').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; st.deco = st.deco.includes(n) ? st.deco.filter(x => x !== n) : [...st.deco, n]; syncInputs(); recompute(); save(); };
 $('fo2').oninput = e => { st.o2 = e.target.value / 100; if (st.o2 + st.he > 1) st.he = Math.round((1 - st.o2) * 100) / 100; syncInputs(); later(recompute); save(); };
 $('fhe').oninput = e => { st.he = e.target.value / 100; if (st.o2 + st.he > 1) st.o2 = Math.round((1 - st.he) * 100) / 100; syncInputs(); later(recompute); save(); };
+$('rampgo').onclick = e => { e.preventDefault(); if ($('tip-ramp').hidden) document.querySelector('[data-tip=tip-ramp]').click(); jumpTo('rampline', e.currentTarget); };
 $('tapcue').onclick = () => { st.sel = st.sel >= 0 ? -1 : sim.S[idx()].lead; render(); save(); };
 $('detail').onclick = e => { const a = e.target.closest('a[data-x]'); if (!a) return; e.preventDefault(); jumpTo(a.dataset.x, a); };
 document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); jumpTo(a.dataset.open, a); });
