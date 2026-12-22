@@ -552,7 +552,7 @@ li.hist{list-style:none;margin-left:-1.1em}
 <header class="band">
   <div class="brand"><span class="tt-av big" role="img" aria-label="Tonton Déco"></span><div><h1>L’atelier de Tonton</h1>
   <p class="h1sub">Simulateur de décompression ZH-L16C · par Tonton Déco</p></div></div>
-  <p class="mut" style="max-width:100ch">Comprendre ce que calcule un ordinateur de plongée : suivez, instant par instant, comment chacun des 16 compartiments du modèle de Bühlmann se charge puis se décharge, pourquoi l'un d'eux dirige la remontée et d'où viennent les paliers. Pour les plongeurs en formation, du niveau 2 ou 3 jusqu'au tek et au recycleur, et pour les encadrants qui veulent l'expliquer. Vous pouvez faire varier la profondeur, la durée, les gaz (air, nitrox, trimix, gaz de déco), les facteurs de gradient, le circuit (ouvert ou CCR) et la consommation.</p>
+  <p class="mut" style="max-width:100ch">Comprendre ce que calcule un ordinateur de plongée : suivez, instant par instant, comment chacun des 16 compartiments du modèle de Bühlmann se charge puis se décharge, pourquoi l'un d'eux dirige la remontée et d'où viennent les paliers. Pour les plongeurs en formation, du niveau 2 ou 3 jusqu'au tek et au recycleur, et pour tous ceux que le sujet intéresse. Vous pouvez faire varier la profondeur, la durée, les gaz (air, nitrox, trimix, gaz de déco), les facteurs de gradient, le circuit (ouvert ou CCR) et la consommation.</p>
   <p class="course">📘 Cette appli fonctionne en miroir avec le cours <b>« Comprendre la décompression »</b> (de la physique des gaz à la plongée technique, 98 pages, licence CC BY-NC-ND) : le cours explique les notions, l'appli les montre à l'œuvre. <a href="comprendre-la-decompression.pdf" download>Télécharger le cours (PDF)</a></p>
   <p class="yt"><a href="https://www.youtube.com/@tontondeco" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>Chaîne YouTube Tonton Déco</a></p>
   <p class="legal">Outil pédagogique uniquement. Ne l'utilisez pas pour planifier une plongée réelle. Il ne simule que des profils carrés (descente, fond à profondeur constante, remontée), mais calculés autrement qu'avec les MN90 : la descente n'est pas comptée comme du temps au fond, et descente et remontée sont calculées avec l'équation de Schreiner (<a href="#h-mn90" data-open="h-mn90" style="color:var(--aqua)">voir la note MN90</a>). Résultats fournis sans aucune garantie.</p>
@@ -708,7 +708,7 @@ li.hist{list-style:none;margin-left:-1.1em}
     <div class="chips" id="gfp"></div>
     <p class="mut" style="margin:.3em 0 .5em;font-size:.88em">Préréglages des organismes : air et nitrox 90/90, 85/85 (FFESSM, CMAS), 80/80 (CMAS) ; mélanges à l'hélium 50/80, 30/70 (CMAS) ; 100/100 = Bühlmann brut, référence pédagogique, non recommandé. <a class="xr" href="#x-src" data-open="x-src">Sources</a></p>
     <div id="gfwarnbox" class="tt" role="status" hidden><span class="tt-av"></span><div class="tt-say" id="gfwarn"></div></div>
-    <div id="gfnote" class="tt" hidden><span class="tt-av"></span><div class="tt-say"><b>Petit conseil de Tonton.</b> GF asymétriques sans hélium : à l'air et au nitrox, la FFESSM et la CMAS recommandent des GF égaux (GF Low = GF High), un GF Low bas imposant des paliers profonds. <a class="xr" href="#h-gf" data-open="h-gf">Voir les repères publiés</a></div></div>
+    <div id="gfnote" class="tt" hidden><span class="tt-av"></span><div class="tt-say"><b>Bon à savoir.</b> GF asymétriques sans hélium : à l'air et au nitrox, la FFESSM et la CMAS recommandent des GF égaux (GF Low = GF High), un GF Low bas imposant des paliers profonds. <a class="xr" href="#h-gf" data-open="h-gf">Voir les repères publiés</a></div></div>
     <div class="ctl">
       <div><label for="gfl">GF Low <output id="gfl-o">85 %</output></label><input type="range" id="gfl" min="10" max="100" step="5" value="85"></div>
       <div><label for="gfh">GF High <output id="gfh-o">85 %</output></label><input type="range" id="gfh" min="30" max="100" step="5" value="85"></div>
@@ -1801,7 +1801,7 @@ function renderPlan() {
   rampTip();
   const p = sim.plan, mx = Math.max(1, ...p.stops.map(s => s.m));
   if (!p.stops.length) {
-    $('stops').innerHTML = `<p>Pas de palier obligatoire : remontée directe à 10 m/min.</p><div class="tt"><span class="tt-av"></span><div class="tt-say">Pas de palier obligatoire… mais le palier de sécurité de 3 à 5 min entre 3 et 5 m reste recommandé. Moi, je le fais toujours !</div></div>`;
+    $('stops').innerHTML = `<p>Pas de palier obligatoire : remontée directe à 10 m/min.</p><div class="tt"><span class="tt-av"></span><div class="tt-say">Pas de palier obligatoire… mais le palier de sécurité de 3 à 5 min entre 3 et 5 m reste recommandé.</div></div>`;
   } else {
     $('stops').innerHTML = p.stops.map(s => `<div class="st" data-d="${s.d}"><b>${s.d} m</b><div><div class="bar" style="width:${Math.max(4, s.m / mx * 100)}%"></div></div><span class="r">${s.m} min · ${s.gas} · GF ${Math.round(s.gf * 100)}</span></div>`).join('');
   }
