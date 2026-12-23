@@ -204,12 +204,19 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mut)}
 @media(min-width:560px){#detail dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #detail .mform{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}#detail .fm{font-size:14px}
 #detail a.xr{color:var(--aqua);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#detail .stopbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#detail .stopbox>div{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+#detail .stopbox .sb-main{border:2px solid var(--yel);background:rgba(255,210,63,.1)}
+.sb-k,.sb-n{color:var(--mut);font-size:13px;line-height:1.35}.sb-v,.sb-v2{font-family:var(--hd);font-weight:700;font-variant-numeric:tabular-nums}
+.sb-v{font-size:32px;line-height:1.15;color:var(--yel)}.sb-v2{font-size:22px;line-height:1.67}
+#detail .sb-up{grid-column:1/-1;margin:0;font-size:13px;line-height:1.4;color:var(--mut);max-width:none}
 #detail dt{color:var(--mut);font-size:13px}#detail dd{margin:0 0 4px;font-variant-numeric:tabular-nums}
 /* Lecteur */
 .player{display:flex;gap:10px;align-items:center;margin-top:8px}
 button{font:600 16px Barlow,sans-serif;color:var(--ink);background:var(--line);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 button.on{background:var(--aqua);color:var(--deep)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#vit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 0}#vit span{color:var(--mut);font-size:14px}#vit button{font-size:14px;padding:0 12px}
 #play{min-width:112px;white-space:nowrap;background:var(--yel);color:var(--deep)}
 input[type=range]{width:100%;height:44px;accent-color:var(--aqua);margin:0}
 #cur{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}
@@ -610,6 +617,7 @@ li.hist{list-style:none;margin-left:-1.1em}
     <button id="play" type="button" aria-label="Lancer la plongée">▶ Plouf !</button>
     <div class="curw"><input type="range" id="cur" min="0" max="1000" step="1" value="0" aria-label="Instant de la plongée"><div id="curfx" aria-hidden="true" hidden><span class="dv"></span><span class="orb"><i>★</i><i>★</i><i>✦</i></span><span class="hic">Hic !</span><span class="ouft">Ouf, ça va déjà mieux !</span></div></div>
   </div>
+  <div id="vit" role="group" aria-label="Vitesse de la plongée"><span>Vitesse</span><button type="button" data-v="1">Max</button><button type="button" data-v="2">÷ 2</button><button type="button" data-v="4">÷ 4</button><button type="button" data-v="8">÷ 8</button></div>
 </section>
 
 <section class="band charts" style="padding-top:4px">
@@ -814,8 +822,8 @@ li.hist{list-style:none;margin-left:-1.1em}
     <p><b>Le plafond est la profondeur au-dessus de laquelle il ne faut pas remonter pour l'instant.</b> Plus haut, la pression ambiante serait trop faible : au moins un compartiment dépasserait la limite fixée par le modèle et par vos GF. Exemple : avec un plafond de 4 m, on peut remonter jusqu'à 4 m, pas plus haut.</p>
     <p><b>« Aucun »</b> : le modèle n'impose pas de limite avant la surface, au GF en cours. C'est le cas au début de la plongée, tant que les tissus sont peu chargés. Cela ne garantit pas l'absence d'accident.</p>
     <p><b>Il bouge pendant la plongée.</b> Au fond, les tissus se chargent et le plafond descend. Aux paliers, les tissus directeurs désaturent et il remonte peu à peu vers la surface.</p>
-    <p><b>Plafond et palier</b> : les paliers se font de 3 m en 3 m, donc on arrondit vers le fond. Un plafond de 4 m donne un palier à 6 m.</p>
-    <p><b>Les petites lignes de la case</b> : le GF utilisé pour ce calcul, puis la pression ambiante minimale tolérée (« bar tolérés »), qui est le même plafond exprimé en pression. Sous 1,01 bar, la pression en surface, il n'y a pas de plafond. Au fond, le calcul se fait au GF Low, plus prudent : un plafond peut donc s'afficher alors que la sortie directe reste permise au GF High. La case indique alors « palier à … m au GF Low, aucun au GF High ».</p>
+    <p><b>Plafond et palier</b> : les paliers se font de 3 m en 3 m, donc on arrondit vers le fond. Un plafond de 4 m à l'arrivée donne un palier à 6 m. <b>Le palier affiché est estimé</b> comme si la remontée commençait maintenant. Il peut être moins profond que le plafond actuel : pendant la remontée, les tissus rapides désaturent et le plafond remonte aussi.</p>
+    <p><b>Les petites lignes de la case</b> : le GF utilisé pour ce calcul, puis la pression ambiante minimale tolérée (« bar tolérés »), qui est le même plafond exprimé en pression. Sous 1,01 bar, la pression en surface, il n'y a pas de plafond. Au fond, le calcul se fait au GF Low, plus prudent : un plafond peut donc s'afficher alors que la sortie directe reste permise au GF High. La case indique alors « aucun palier au GF High ».</p>
     <p><b>Sans palier (NDL)</b> : le temps que l'on peut encore passer à cette profondeur avant que des paliers deviennent obligatoires.</p>
     <p><b>TTS</b> : la durée totale de la remontée si l'on partait maintenant, paliers compris. <b>TTS +5</b> est cette durée en restant 5 min de plus à la même profondeur, et <b>Δ+5</b> l'écart entre les deux.</p>
     <p class="mut">Pour aller plus loin : <a class="xr" href="#x-who" data-open="x-who">le tissu directeur</a>, qui impose le plafond, et <a class="xr" href="#x-m" data-open="x-m">la valeur M</a>, qui donne la formule.</p>
@@ -879,7 +887,7 @@ li.hist{list-style:none;margin-left:-1.1em}
       <li id="h-gf"><b>Choix des GF : repères publiés</b> (à titre indicatif, pas un consensus universel). La CMAS recommande, à l'air et au nitrox, des GF égaux (« jumeaux ») entre 80 et 90 % (80/80, 85/85, 90/90) : un GF Low plus bas que le GF High impose des paliers profonds, qui augmentent le risque d'accident selon une étude de la Marine nationale (2005) et l'étude NEDU (2011). La FFESSM va dans le même sens : son manuel de formation technique Niveau 2 (commission technique nationale, 2026) donne comme valeurs limites pour la plongée à l'air « GF bas = GF haut = entre 85 et 90 % », et un retour d'expérience fédéral (REX 2024-04) juge le réglage asymétrique « peu adapté aux plongées loisir ». Pour les mélanges à l'hélium (trimix, héliox), elle garde des GF asymétriques, GF Low 30 à 50 et GF High 70 à 80 (par exemple 50/80 ou 30/70). Une étude sur des plongeurs militaires belges (De Ridder et coll., <i>Diving and Hyperbaric Medicine</i>, 2023) va dans le même sens : à l'air jusqu'à 60 m, rien n'indique que le réglage 30/70 soit plus sûr, et un GF Low bas pourrait même augmenter la sursaturation des tissus lents ; elle conseille de ne baisser que le GF High, ou à défaut des GF égaux. Sources : <a href="https://www.cmas.org/fact-sheets/gradient-factors-gf-and-dive-computers.html" target="_blank" rel="noopener" style="color:var(--aqua)">fiche CMAS</a>, <a href="https://www.dhmjournal.com/images/IndividArticles/53Sept/DeRidder_GradientFactors_2023-1972.pdf" target="_blank" rel="noopener" style="color:var(--aqua)">De Ridder 2023</a>, <a href="https://api.ffessm.fr/V1/Commissions/ManuelFormationList/Download/d7c761c8-79ed-42f2-a675-90e4c6095a56" target="_blank" rel="noopener" style="color:var(--aqua)">manuel FFESSM N2</a>, <a href="https://rex.ffessm.fr/rex/2024-04-utilisation-dun-masque-et-ordinateur-adaptes/" target="_blank" rel="noopener" style="color:var(--aqua)">REX FFESSM 2024-04</a>.</li>
       <li><b>Coefficients ZH-L16C azote et hélium</b> (tableau ci-dessous), avec le compartiment 1b (N₂ 5 min, He 1,88 min), comme la plupart des ordinateurs et Subsurface. Contrôlés valeur par valeur contre le jeu publié par Bühlmann.</li><li><b>Trimix</b> : N₂ et He se chargent séparément (Schreiner, chacun avec sa période). Pour chaque compartiment, P = P<sub>N₂</sub> + P<sub>He</sub>, et a, b sont pondérés : a = (a<sub>N₂</sub>·P<sub>N₂</sub> + a<sub>He</sub>·P<sub>He</sub>) / P, idem pour b.</li><li><b>Gaz de déco</b> : passage à la profondeur multiple de 3 m la plus profonde où la PpO₂ ne dépasse pas 1,6 bar (EAN50 21 m, EAN80 9 m, O₂ 6 m), sans temps de changement. Pendant la remontée vers le premier palier, arrêt à chaque profondeur de passage pour changer de gaz puis recalcul du plafond. Le test sans palier se fait sur le gaz de fond. Pas de gaz de transit : un trimix hypoxique est respiré dès la surface (alerte affichée).</li>
       <li><b>Consommation</b> : RMV fond pendant la descente et le fond, RMV déco pendant toute la remontée, multipliée par la pression ambiante moyenne de chaque pas de 5 s. Pression en bar = litres ÷ volume du bloc (gaz parfait, sans correction de compressibilité). <b>Rock bottom</b> : réserve minimale du bloc de fond ; on quitte le fond dès que le manomètre l'atteint. Elle couvre une remontée à plusieurs depuis la profondeur maximale en fin de séjour, sous stress. <b>Règle des tiers</b> : un tiers pour la phase fond, un tiers pour la remontée, un tiers de réserve. <b>Gaz de déco</b> : besoin × 1,5 (un tiers de réserve), dans les deux méthodes.</li>
-      <li><b>Palier lu sur le plafond</b> : le plafond actuel arrondi au multiple de 3 m supérieur (0,4 m donne un palier à 3 m). C'est le palier imposé si l'on remontait à l'instant. Le premier palier du plan peut être moins profond, car les tissus désaturent pendant la remontée et le plafond est recalculé en route. Pendant le fond, le plafond est calculé au GF Low : tant que la remontée directe passe au GF High, aucun palier n'est obligatoire.</li>
+      <li><b>Palier estimé</b> : le premier palier qu'imposerait le modèle si la remontée commençait à l'instant affiché. Le plafond est arrondi au multiple de 3 m supérieur (0,4 m donne un palier à 3 m), mais recalculé en route : les tissus rapides désaturent pendant la remontée, donc ce palier peut être moins profond que le plafond actuel. Pendant le fond, le plafond est calculé au GF Low : tant que la remontée directe passe au GF High, aucun palier n'est obligatoire.</li>
       <li><b>TTS +5 et Δ+5</b> (équivalent du @+5 des Shearwater) : TTS que l'on aurait si l'on restait 5 min de plus à la profondeur actuelle sur le gaz actuel, compté à partir de ce moment-là ; Δ+5 est l'écart avec la TTS actuelle. Positif quand on sature encore, négatif à un palier où l'on désature.</li>
       <li><b>Quitter le fond</b> : on remonte à la première des deux limites atteinte, le temps de fond prévu ou le rock bottom. Si le RB est atteint avant la fin du temps prévu, le plan n'est pas tenable : raccourcir le fond ou prendre un plus gros bloc.</li>
       <li><b>Formule du rock bottom</b> : RB (L) = n × RMV<sub>fond</sub> × F<sub>stress</sub> × [ t<sub>rés</sub> × P<sub>fond</sub> + Σ (Δt × P<sub>moy</sub>) ], où n est le nombre de plongeurs sur le bloc, t<sub>rés</sub> le temps de résolution du problème à la profondeur maximale, P<sub>fond</sub> = 1,013 + 0,1 × profondeur, et la somme porte sur chaque pas de la remontée prévue tant qu'elle se fait sur le gaz de fond (trajets et paliers, jusqu'au premier gaz de déco ou jusqu'à la surface). RB (bar) = RB (L) ÷ volume du bloc, arrondi aux 10 bar supérieurs. Exemple : 40 m, air puis EAN50 à 21 m, RMV 20, ×2, 2 plongeurs, 1 min, bloc de 15 L : (1 × 5,01 + 1,9 × 4,06) × 20 × 2 × 2 = 1 019 L, soit 68 bar, arrondi à 70 bar.</li>
@@ -1170,14 +1178,24 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
     }
     S[S.length - 1].gas = G.at(0);
   }
+  // Pendant la remontée : palier en cours (avec le temps restant), sinon prochain palier du plan
+  const stopEnd = {};
+  S.forEach(s => { if (s.phase.startsWith('Palier ')) stopEnd[s.phase] = s.t; });
+  const nextStop = s => {
+    const name = 'Palier ' + s.d + ' m';
+    if (s.phase === name && s.t < stopEnd[name] - 1e-6) return { d: s.d, m: stopEnd[name] - s.t, k: 'now' };
+    const p = plan.stops.find(x => x.d < s.d - 1e-6 || (x.d <= s.d + 1e-6 && s.phase !== name));
+    return p ? { d: p.d, m: p.m, k: 'next' } : null;
+  };
   for (let i = 0; i < S.length; i++) {
     const s = S[i];
     if (i <= endBottom) {
       const U = { n: s.Tn, h: s.Th };
       const p = planAscent(U, s.d, gfLo, gfHi, G, asc0);
       s.tts = p.tts; s.deco = p.stops.length > 0;
+      s.stop = p.stops.length ? { d: p.stops[0].d, m: p.stops[0].m, k: 'est' } : null;
       s.ndl = s.deco ? 0 : ndlAt(U, s.d, gfHi, s.gas, asc0);
-    } else { s.tts = t - s.t; s.deco = plan.stops.length > 0 && s.t < t - 0.3; s.ndl = null; }
+    } else { s.tts = t - s.t; s.deco = plan.stops.length > 0 && s.t < t - 0.3; s.ndl = null; s.stop = nextStop(s); }
   }
   const relays = [];
   let prev = -1;
@@ -1238,7 +1256,7 @@ const cnsTxt = (c, over) => over ? 'hors table' : f(c, c < 10 ? 1 : 0) + ' %';
 const HYPER = 'Hyperoxie : risque de convulsions, souvent sans signe avant-coureur, puis de noyade.';
 const HYPO = 'Hypoxie : perte de connaissance souvent sans signe d\'alerte perçu, puis noyade.';
 const beyond = p => (p < 1.8 ? 'au-delà' : p < 2.2 ? 'nettement au-delà' : 'très loin au-delà') + ' de 1,6 bar';
-let st = { dep: 30, bot: 15, o2: 0.21, he: 0, deco: [], lo: 85, hi: 85, cur: 0, sel: -1, mode: 'c', meth: 'rb', sacb: 20, sacd: 15, vb: 15, pb: 200, vd: 7, pd: 200, rbt: 1, rbf: 2, rbn: 2, circ: 'oc', spl: 0.7, spsw: 10, sph: 1.3, spd: 1.3, spdd: 6, bail: 0, bo2: 0.21, bhe: 0, vdesc: 20, zoom: 0, sync: 't', cmp: 0, B: { circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 } };
+let st = { dep: 30, bot: 15, o2: 0.21, he: 0, deco: [], lo: 85, hi: 85, cur: 0, sel: -1, mode: 'c', meth: 'rb', sacb: 20, sacd: 15, vb: 15, pb: 200, vd: 7, pd: 200, rbt: 1, rbf: 2, rbn: 2, vit: 1, circ: 'oc', spl: 0.7, spsw: 10, sph: 1.3, spd: 1.3, spdd: 6, bail: 0, bo2: 0.21, bhe: 0, vdesc: 20, zoom: 0, sync: 't', cmp: 0, B: { circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 } };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 st.cur = 0; st.sync = 't'; // chaque ouverture repart du début de la plongée
 st.B = Object.assign({ circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 }, st.B || {});
@@ -1502,8 +1520,7 @@ function render() {
   $('r-time').textContent = mmss(s.t);
   const gfpc = Math.round(s.gf * 100);
   $('r-ceil').textContent = s.ceilM > 0 ? f(s.ceilM, 1) + ' m' : 'aucun'; $('r-ceil').className = 'v ' + (s.ceilM > 0 ? 'cor' : 'grn');
-  const stop3 = Math.ceil(s.ceilM / 3 - 1e-9) * 3;
-  $('r-ceil-n').textContent = `au GF ${gfpc} % · ${f(s.cb, 2)} bar tolérés\n` + (stop3 <= 0 ? 'pas de palier imposé' : s.ndl !== null && !s.deco ? `palier à ${stop3} m au GF Low, aucun au GF High` : s.d < stop3 - 1e-6 ? `palier à ${stop3} m, déjà franchi (GF interpolé)` : `palier à ${stop3} m`);
+  $('r-ceil-n').textContent = `au GF ${gfpc} % · ${f(s.cb, 2)} bar tolérés\n` + (s.stop ? `${STOPK[s.stop.k]} : ${s.stop.d} m` : s.ceilM > 0 && s.ndl !== null ? 'aucun palier au GF High' : 'pas de palier imposé');
   if (s.ndl !== null && !s.deco) {
     $('r-tts-k').textContent = 'Sans palier (NDL)';
     $('r-tts').textContent = s.ndl >= 99 ? '> 99 min' : s.ndl + ' min';
@@ -1646,14 +1663,14 @@ function drawProf(s) {
   }
   const w = W - L - R, h = H - T - B;
   const x = t => L + (t - t0) / (t1 - t0) * w, y = d => T + Math.max(0, d) / dMax * h;
-  let o = `<defs><clipPath id="pclip"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath><pattern id="hatchB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--cmpb)" stroke-width="2.4" stroke-opacity=".75"/></pattern></defs>`;
+  let o = `<defs><clipPath id="pclip"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath><clipPath id="plabs"><rect x="${L}" y="0" width="${w}" height="${T + h}"/></clipPath><pattern id="hatchB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--cmpb)" stroke-width="2.4" stroke-opacity=".75"/></pattern></defs>`;
   const dStep = dMax > 40 ? 10 : dMax > 20 ? 5 : 3;
   for (let d = 0; d <= dMax; d += dStep) o += `<line x1="${L}" x2="${W - R}" y1="${y(d)}" y2="${y(d)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(d) + 4}" text-anchor="end">${d}</text>`;
   const span = t1 - t0, tStep = span > 120 ? 30 : span > 60 ? 15 : span > 25 ? 10 : 5;
   for (let t = Math.ceil(t0 / tStep) * tStep; t <= t1; t += tStep) o += `<text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}′</text>`;
   const thin = R0 => { const st0 = Math.max(1, Math.floor(R0.length / 500)), p = []; for (let i = 0; i < R0.length; i += st0) p.push(R0[i]); p.push(R0[R0.length - 1]); return p; };
   const pts = thin(S);
-  let g = '';
+  let g = '', gl = '';
   g += `<path d="M${x(0)},${y(0)} ${pts.map(p => `L${x(p.t).toFixed(1)},${y(p.ceilM).toFixed(1)}`).join(' ')} L${x(sim.total)},${y(0)}Z" fill="var(--cor)" fill-opacity="${simB ? .38 : .45}"/>`;
   if (simB) {
     const pb = thin(simB.S);
@@ -1667,10 +1684,10 @@ function drawProf(s) {
     const xa = x(z.t0), xb = x(z.t1 + 3 / 10 / 1); if (xb < L || xa > W - R) return;
     const txt = `${z.d} m · ${z.m}′`, cx = (Math.max(L, xa) + Math.min(W - R, x(z.t1))) / 2;
     if (x(z.t1) - xa < (simB ? 30 : 22) && !st.zoom) return;
-    g += `<text x="${cx}" y="${y(z.d) + (below ? 15 : -6)}" text-anchor="middle" style="fill:${col};font-weight:600;font-size:12px;paint-order:stroke;stroke:var(--card);stroke-width:4px">${txt}</text>`;
+    gl += `<text x="${cx}" y="${y(z.d) + (below ? 15 : -6)}" text-anchor="middle" style="fill:${col};font-weight:600;font-size:12px;paint-order:stroke;stroke:var(--card);stroke-width:4px">${txt}</text>`;
   });
   lab(sim, 'var(--aqua)', false); if (simB) lab(simB, 'var(--cmpb)', true);
-  o += `<g clip-path="url(#pclip)">${g}</g>`;
+  o += `<g clip-path="url(#pclip)">${g}</g><g clip-path="url(#plabs)">${gl}</g>`;
   if (s.t >= t0) o += `<line x1="${x(s.t)}" x2="${x(s.t)}" y1="${T}" y2="${T + h}" stroke="var(--yel)" stroke-width="2"/><circle cx="${x(s.t)}" cy="${y(Math.min(s.d, dMax))}" r="6" fill="var(--yel)"/>`;
   const sb = simB && sampleB(idx());
   if (sb && sb.t >= t0) o += `<circle cx="${x(sb.t)}" cy="${y(Math.min(sb.d, dMax))}" r="5" fill="var(--cmpb)" stroke="var(--card)" stroke-width="2"/>`;
@@ -1682,6 +1699,19 @@ function drawProf(s) {
 const xr = (id, t) => `<a class="xr" href="#${id}" data-x="${id}">${t}</a>`;
 const xc = t => `<a class="xr" href="#coef" data-open="coef">${t}</a>`;
 const barsTip = t => { $('tip-bars-t').innerHTML = t; $('detail').hidden = true; return ''; };
+const STOPK = { est: '1er palier estimé', now: 'palier en cours', next: 'prochain palier' };
+/* Encadré du détail : palier du plongeur (tous compartiments) à gauche, plafond du compartiment choisi à droite. */
+function stopBox(s, i, ce) {
+  const p = s.stop, lead = ZH[s.lead].id, cap = x => x[0].toUpperCase() + x.slice(1), min = m => m >= 1 ? Math.ceil(m - 1e-6) + ' min' : 'moins de 1 min';
+  const sub = !p ? (s.ndl !== null ? 'si la remontée commençait maintenant' : 'plus de palier avant la surface')
+    : p.k === 'est' ? `${min(p.m)}, si la remontée commençait maintenant` : p.k === 'now' ? `encore ${min(p.m)}` : `pendant ${min(p.m)}`;
+  const own = i === s.lead ? (s.ceilM > 0 ? 'tissu directeur : il fixe le plafond du plongeur' : 'tissu directeur, sans plafond ici')
+    : s.ceilM > 0 ? `plafond du plongeur : ${f(s.ceilM, 1)} m, fixé par ${lead}` : 'aucun plafond pour le plongeur';
+  const up = p && p.k !== 'now' && s.ceilM > p.d + 1e-6 || !p && s.ndl !== null && s.ceilM > 0;
+  return `<div class="stopbox"><div class="sb-main"><span class="sb-k">${p ? cap(STOPK[p.k]) : 'Palier du plongeur'}</span><span class="sb-v">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
+    <div><span class="sb-k">Plafond de ${ZH[i].id} maintenant</span><span class="sb-v2">${ce > 0 ? f(ce, 1) + ' m' : 'aucun'}</span><span class="sb-n">${own}</span></div>
+    ${up ? `<p class="sb-up">Le plafond actuel (${f(s.ceilM, 1)} m) est plus profond que ${p ? 'ce palier' : 'la surface'} : pendant la remontée, les tissus rapides désaturent et le plafond remonte aussi. <a class="xr" href="#x-plaf" data-open="x-plaf">Plafond et palier</a></p>` : ''}</div>`;
+}
 function detail(s, pa) {
   const el = $('detail'), cue = $('tapcue');
   $('cuewrap').classList.toggle('sel', st.sel >= 0); el.hidden = false;
@@ -1698,7 +1728,7 @@ function detail(s, pa) {
     ? [['Tension N₂ + He', f(p, 3) + ' bar'], ['dont N₂ / He', f(pn, 3) + ' / ' + f(ph, 3)], ['P inerte inspirée', f(pi, 3) + ' bar']]
     : [['Tension N₂', f(p, 3) + ' bar'], ['PpN₂ inspirée', f(pi, 3) + ' bar']];
   rows.push(['Gradient (inspiré − tension)', (grad >= 0 ? '+' : '−') + f(Math.abs(grad), 3) + ' bar'], [xr('x-m', 'Valeur M') + ' ici', f(M, 3) + ' bar'],
-    ['Limite au GF ' + Math.round(s.gf * 100) + ' %', f(lim, 3) + ' bar'], ['P amb tolérée', f(tolb, 3) + ' bar'], ['Plafond propre', ce > 0 ? f(ce, 1) + ' m' : 'aucun'],
+    ['Limite au GF ' + Math.round(s.gf * 100) + ' %', f(lim, 3) + ' bar'], ['P amb tolérée', f(tolb, 3) + ' bar'],
     [xr('x-sat', 'Sursaturation') + ' (tension − P amb)', (p - pa >= 0 ? '+' : '−') + f(Math.abs(p - pa), 3) + ' bar'], [xr('x-gf', 'GF99'), Math.round(s.g99[i]) + ' %'], [xr('x-gf', 'SurfGF'), Math.round(s.surf[i]) + ' %']);
   if (tx) rows.push([xc('a / b pondérés'), f(ea, 4) + ' / ' + f(eb, 4)], ['T½ He', f(c.hh, 2) + ' min']);
   else rows.push(['a / b (N₂)', f(c.a, 4) + ' / ' + f(c.b, 4)]);
@@ -1720,7 +1750,7 @@ function detail(s, pa) {
   why += s.g99[i] < 0
     ? ` ${xr('x-gf', 'GF99')} négatif : ce tissu ne contraint pas la remontée ici.`
     : ` ${xr('x-gf', 'GF99')} ${Math.round(s.g99[i])} % : il utilise ${Math.round(s.g99[i])} % de la marge entre la pression ambiante et sa valeur M.`;
-  el.innerHTML = `<b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span><p class="why">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
+  el.innerHTML = `<b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span>${stopBox(s, i, ce)}<p class="why">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
     <p class="why mform"><b class="fm">${xr('x-m', 'Valeur M')} (Bühlmann)</b> : M = a + P<sub>amb</sub> / b = ${f(ea, 4)} + ${f(pa, 3)} / ${f(eb, 4)} = <b class="fm">${f(M, 3)} bar</b>${tx ? ' (a et b pondérés N₂/He)' : ''} ; a et b de ${ZH[i].id} : ${xc('table des coefficients')}. C'est la tension maximale tolérée à la pression ambiante absolue P<sub>amb</sub>.
     <span class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / eb, 3)}, soit ${f(0.1 / eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(ea + PS / eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</span></p>`;
 }
@@ -1847,9 +1877,19 @@ $('play').onclick = () => {
   if (st.cur === 0 && !ackResume) { playAck.clear(); hyperGo = false; }
   ackResume = false; playMode = true;
   $('play').textContent = '❚❚ Pause'; $('play').setAttribute('aria-label', 'Mettre en pause');
-  timer = setInterval(() => { st.cur = Math.min(1000, st.cur + 4); $('cur').value = st.cur; render(); if (st.cur >= 1000) return stop(); dangerStop(); }, 50);
+  runTimer();
   dangerStop();
 };
+/* Vitesse de lecture : 4 pas de curseur toutes les 50 ms au maximum (12,5 s pour la plongée), divisés par st.vit. */
+function runTimer() {
+  clearInterval(timer);
+  const inc = Math.max(1, 4 / st.vit);
+  timer = setInterval(() => { st.cur = Math.min(1000, st.cur + inc); $('cur').value = st.cur; render(); if (st.cur >= 1000) return stop(); dangerStop(); }, 50 * inc * st.vit / 4);
+}
+function vitBtns() { document.querySelectorAll('#vit button').forEach(b => { const on = +b.dataset.v === st.vit; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+if (![1, 2, 4, 8].includes(st.vit)) st.vit = 1;
+$('vit').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.vit = +b.dataset.v; vitBtns(); if (timer) runTimer(); save(); };
+vitBtns();
 const later = fn => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fn); };
 $('cur').oninput = e => { playMode = false; st.cur = +e.target.value; if (st.sync !== 't') { st.sync = 't'; syncChips(); } later(render); };
 $('cur').onchange = save;
