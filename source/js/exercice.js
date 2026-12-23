@@ -55,7 +55,8 @@ function exCheck() {
   $('exapp').hidden = false; EX.done = true;
 }
 function exApply() {
-  const P = EX.P;
+  const P = EX.P; if (timer) stop();
+  if (!st.exo) st.exo = { avant: reglages() }; // rendus par « Quitter et retrouver mes réglages »
   ['dep', 'bot', 'o2', 'he', 'lo', 'hi', 'circ', 'bail'].forEach(k => { st[k] = P[k]; });
   st.deco = P.deco.slice(); st.cmp = 0;
   syncInputs(); recompute();
@@ -63,7 +64,18 @@ function exApply() {
   render(); save();
   scrollToEl($('read'));
 }
-$('exbtn').onclick = () => { const o = $('ex').hidden; $('ex').hidden = !o; $('exbtn').setAttribute('aria-expanded', o ? 'true' : 'false'); if (o && !EX.P) exNew(); if (o) scrollToEl($('ex')); };
+$('exbtn').onclick = () => {
+  if (PC) parcQuit();
+  $('ex').hidden = false; $('exbtn').setAttribute('aria-expanded', 'true'); if (!EX.P) exNew(); scrollToEl($('ex'));
+};
+/* Seul « Voir cette plongée dans le simulateur » change les réglages : sans lui, il n'y a rien à rendre. */
+function exQuit() {
+  if (timer) stop();
+  $('ex').hidden = true; $('exbtn').setAttribute('aria-expanded', 'false');
+  if (st.exo) rendre(st.exo.avant);
+  backBtn.hidden = true; scrollToEl($('exbtn'));
+}
+$('exquit').onclick = exQuit;
 $('exlvl').onclick = e => { const b = e.target.closest('button'); if (!b) return; EX.lvl = b.dataset.l; exLvl(); exNew(); };
 const exLvl = () => document.querySelectorAll('#exlvl button').forEach(b => b.classList.toggle('on', b.dataset.l === EX.lvl));
 exLvl();

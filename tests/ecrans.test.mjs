@@ -237,3 +237,20 @@ test('parcours : « Plouf ! », réglage modifié, réouverture', async () => {
   await p.click('[data-p=set]'); await calme(p); assert.ok(!await p.isVisible('#parc-mod')); assert.equal(await p.innerText('#dep-o'), '30 m');
   await p.click('[data-p=quit]'); await calme(p); assert.equal(await p.innerText('#dep-o'), '42 m'); await saine(p, erreurs, 'sortie'); await ctx.close();
 });
+
+for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : parcours et mode exercice se quittent de la même façon`, async () => {
+  const { ctx, p, erreurs } = await ouvrir(options, { etat: MES_REGLAGES });
+  const rendus = async ou => { await calme(p); const st = await lireEtat(p); for (const [k, v] of Object.entries(MES_REGLAGES)) assert.deepEqual(st[k], v, `${ou}, ${k}`); assert.ok(!st.parc && !st.exo, ou); await saine(p, erreurs, ou); };
+  const seul = async id => { await calme(p); assert.deepEqual([await p.isVisible('#parcours'), await p.isVisible('#ex')], [id === 'parcours', id === 'ex']); };
+  const simuler = async () => { await p.click('#exchk'); await p.click('#exapp'); await calme(p); assert.ok((await lireEtat(p)).exo); };
+  const bouton = b => b.evaluate(e => { const r = e.getBoundingClientRect(), c = e.closest('.box').getBoundingClientRect(); return [e.textContent, Math.round(r.left - c.left), Math.round(r.top - c.top), Math.round(r.width)]; });
+  await p.click('#exbtn'); await seul('ex'); const bEx = await bouton(p.locator('#exquit'));
+  await simuler(); await p.click('#exnew'); await simuler(); await p.click('#exquit'); await seul(''); await rendus('exercice quitté');
+  await p.click('#parcbtn'); await seul('parcours'); assert.deepEqual(await bouton(p.locator('[data-p=quit]')), bEx, 'même bouton, même place'); await p.click('[data-p=quit]'); await seul(''); await rendus('parcours quitté');
+  // D'un mode à l'autre, sans quitter
+  await p.click('#exbtn'); await simuler(); await p.click('#parcbtn'); await seul('parcours'); await p.click('#exbtn'); await seul('ex'); await rendus('parcours puis exercice');
+  await simuler(); await p.click('#parcbtn'); await p.click('[data-p=quit]'); await rendus('exercice puis parcours quitté');
+  // Page rouverte pendant un exercice
+  await p.click('#exbtn'); await simuler(); await p.reload(); await calme(p); await seul(''); await p.click('#exbtn'); await p.click('#exquit'); await rendus('réouverture');
+  await ctx.close();
+});

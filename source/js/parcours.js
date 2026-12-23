@@ -93,15 +93,18 @@ function parcRefresh() {
 function parcSet() { if (timer) stop(); Object.assign(st, parcState(st.parc.n)); parcRefresh(); }
 function parcGo(n) {
   if (timer) stop();
-  if (!st.parc) { const avant = JSON.parse(JSON.stringify(st)); delete avant.vus; delete avant.parc; st.parc = { avant }; }
+  if (!$('ex').hidden) exQuit();
+  if (!st.parc) st.parc = { avant: reglages() };
   st.parc.n = n; parcSet(); parcLoad(); parcDraw(); backBtn.hidden = true; scrollToEl($('parcours'));
 }
-/* Fin du parcours : les réglages d'avant reviennent. */
+/* Parcours et mode exercice se quittent de la même façon : les réglages d'avant reviennent. Un seul des deux est ouvert à la fois. */
+function reglages() { const r = JSON.parse(JSON.stringify(st)); ['vus', 'parc', 'exo'].forEach(k => delete r[k]); return r; }
+function rendre(avant) {
+  const vus = st.vus; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, avant, vus ? { vus } : {}); parcRefresh();
+}
 function parcQuit() {
   if (timer) stop();
-  const { avant } = st.parc, vus = st.vus;
-  Object.keys(st).forEach(k => delete st[k]); Object.assign(st, avant, { vus }); PC = null;
-  parcDraw(); parcRefresh(); scrollToEl($('parcbtn'));
+  PC = null; rendre(st.parc.avant); parcDraw(); backBtn.hidden = true; scrollToEl($('parcbtn'));
 }
 const parcNb = h => h.replace(/ ([:;?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:min|m|bar|L|g\/L)(?![a-zà-ÿ]))/g, '$1\u00a0');
 function parcDraw() {
@@ -163,7 +166,7 @@ $('parcours').onclick = e => {
   if (p === 'set') { parcSet(); parcCheck(); }
   if (p === 'fin') { if (!$('parc-mod').hidden) parcSet(); parcFin(); $('parcpill').hidden = true; scrollToEl($('parc-rep')); }
   if (p === 'voir') parcVoir();
-  if (p === 'ex') { parcQuit(); if ($('ex').hidden) $('exbtn').click(); else scrollToEl($('ex')); }
+  if (p === 'ex') $('exbtn').click();
   if (p === 'play') { parcSet(); $('parcpill').hidden = true; scrollToEl($('read')); $('play').click(); }
 };
 $('parcpill').onclick = () => { $('parcpill').hidden = true; scrollToEl($('parc-rep')); };
@@ -171,5 +174,8 @@ addEventListener('scroll', () => { if (!$('parcpill').hidden && parcSeen()) $('p
 /* Première étape pas encore vue, ou étape en cours. */
 $('parcbtn').onclick = () => { if (PC) return scrollToEl($('parcours')); const i = PARC.findIndex((x, k) => !(st.vus || []).includes(k + 1)); parcGo(i < 0 ? 1 : i + 1); };
 /* À l'ouverture : l'étape en cours reste affichée, avec les réglages laissés par l'utilisateur. */
-function parcStart() { if (parcOn()) { parcLoad(); parcDraw(); } else delete st.parc; }
+function parcStart() {
+  if (st.exo) rendre(st.exo.avant); // page fermée pendant le mode exercice
+  if (parcOn()) { parcLoad(); parcDraw(); } else delete st.parc;
+}
 
