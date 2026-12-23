@@ -43,6 +43,8 @@ Plans comparés palier par palier à la bibliothèque [DecoTengu](https://github
 - trimix en circuit ouvert, 288 profils de 45 à 100 m, 0 à 3 gaz de déco : 288 identiques ;
 - CCR, 306 profils de 30 à 100 m, diluants air à 10/70, setpoints 1,2 et 1,3 : 306 identiques (pression inspirée CCR ajoutée à DecoTengu, qui ne gère que le circuit ouvert).
 
+Écart voulu depuis le 23 décembre 2026 : sur des plongées profondes et très courtes (par exemple 60 m à l'air, 2 min au fond, GF 20/80), le plafond descend encore au début de la remontée. Sur cet exemple, DecoTengu ne donne pas de plan : son contrôle signale que le plafond est dépassé. L'appli s'arrête 3 m plus bas, sous le plafond. Les 3 906 profils recalculés avec l'ancien et le nouveau calcul (10 à 40 min au fond, air, trimix et CCR) donnent le même plan.
+
 Tensions CCR contrôlées en plus par une intégration numérique indépendante (setpoint bas, changement de setpoint, bailout) : écart < 1e-7 bar.
 
 Le moteur de calcul est dans `engine.js` (aussi intégré à `index.html`).

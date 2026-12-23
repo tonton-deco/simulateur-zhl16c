@@ -82,10 +82,11 @@ function makeGas(bottom, deco) {
   return { list, at, asc };
 }
 
-/* Plan de remontée depuis l'état T à la profondeur d (convention Bühlmann/Baker, identique à DecoTengu) :
+/* Plan de remontée depuis l'état T à la profondeur d (convention Bühlmann/Baker, identique à DecoTengu, sauf l'écart voulu ci-dessous) :
    - sans palier si la remontée directe sur le gaz de fond respecte le GF High en surface ;
    - premier palier = plafond au GF Low arrondi aux 3 m supérieurs, recalculé pendant la remontée,
-     avec un arrêt à chaque profondeur de passage de gaz pour changer de gaz ;
+     avec un arrêt à chaque profondeur de passage de gaz pour changer de gaz ; si le plafond est descendu entre-temps
+     (plongée profonde et très courte), on s'arrête plus bas, là où DecoTengu signale une erreur (plafond dépassé) ;
    - on quitte un palier quand le plafond, au GF du palier suivant, est au-dessus du palier suivant. */
 function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
   if (d <= 0 || okAt(seg(T, d, 0, d / ASC, bottom), 0, gfHi))
@@ -94,12 +95,17 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
   const nextSw = c => Math.max(0, ...G.list.map(x => x.sw).filter(s => s < c - 1e-9));
   let cur = d, P = T, t = 0, L = Math.max(lim(P), nextSw(cur));
   while (cur > L) {
-    P = G.asc(P, cur, L); t += (cur - L) / ASC; cur = L;
+    // Les tissus peuvent encore se charger au début de la remontée : si le plafond est plus profond que
+    // l'arrêt visé en y arrivant, on s'arrête un cran de 3 m plus bas.
+    let to = L, Q = G.asc(P, cur, to);
+    while (to < cur && lim(Q) > to) { to = Math.min(cur, Math.floor(to / 3 + 1e-9) * 3 + 3); Q = to < cur ? G.asc(P, cur, to) : P; }
+    if (to >= cur) break;
+    P = Q; t += (cur - to) / ASC; cur = to;
     L = Math.max(lim(P), nextSw(cur));
   }
   if (cur === 0) return { stops: [], first: 0, tts: t };
   if (cur % 3) { const c3 = Math.floor(cur / 3) * 3; P = G.asc(P, cur, c3); t += (cur - c3) / ASC; cur = c3; }
-  const first = cur, gfAt = x => gfHi - (gfHi - gfLo) * x / first, stops = [];
+  const first = cur, gfAt = x => gfHi - (gfHi - gfLo) * x / first, stops = [], arr = evalState(P, first, gfLo);
   while (cur >= 3) {
     const nx = cur - 3, g = gfAt(nx), gas = G.at(cur);
     let m = 0;
@@ -108,7 +114,7 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
     if (m) stops.push({ d: cur, m, gf: gfAt(cur), gas: gas.name });
     t += m + 3 / ASC; P = G.asc(P, cur, nx); cur = nx;
   }
-  return { stops, first, tts: t };
+  return { stops, first, tts: t, arr: { c: arr.ceilM, lead: arr.lead } }; // arr : plafond du plongeur en arrivant au premier palier
 }
 
 /* Temps restant sans palier à profondeur constante d (GF High, remontée sur le gaz de fond). */
@@ -137,9 +143,53 @@ function evalState(T, d, gf) {
     surfMax: Math.max(0, ...surf), g99Max: Math.max(0, ...g99) };
 }
 
+
+/* Toxicité de l'oxygène et densité du gaz (Hamilton 1997, SPUMS J 27(1):43-47 ; Anthony & Mitchell 2016).
+   CNS : table NOAA 1991 (exposition unique), interpolation linéaire entre les lignes, somme des fractions temps / limite.
+   OTU : t × ((PpO₂ − 0,5) / 0,5)^0,83, compté au-dessus de 0,5 bar.
+   Densité : ρ = Σ pᵢ·Mᵢ / (R·T) à 0 °C, sans vapeur d'eau. */
+const NOAA_CNS = [[0.6, 720], [0.7, 570], [0.8, 450], [0.9, 360], [1.0, 300], [1.1, 240], [1.2, 210], [1.3, 180], [1.4, 150], [1.5, 120], [1.6, 45]];
+/* Seuil de danger PpO₂ : 1,6 bar + 0,015 de tolérance. Avec 1,013 bar en surface, l'O₂ à 6 m donne 1,613 bar ;
+   la convention 10 m = 1 bar le compte comme 1,6 bar, comme les profondeurs de passage des gaz de déco. */
+const PO2_HI = 1.615;
+function cnsLimit(p) {
+  if (p < 0.6) return Infinity;
+  if (p >= 1.6) return 45;
+  for (let i = 1; i < NOAA_CNS.length; i++) {
+    const [p1, l1] = NOAA_CNS[i];
+    if (p <= p1) { const [p0, l0] = NOAA_CNS[i - 1]; return l0 + (l1 - l0) * (p - p0) / (p1 - p0); }
+  }
+  return 45;
+}
+const otuRate = p => p > 0.5 ? Math.pow((p - 0.5) / 0.5, 0.83) : 0;
+const RT0 = 0.0831446 * 273.15; // L·bar/mol à 0 °C
+function gasDensity(g, pa) {
+  const po = ppO2(g, pa), rest = Math.max(0, pa - po), fi = 1 - g.o2;
+  const fhe = g.ccr ? (fi > 0 ? g.he / fi : 0) : (fi > 0 ? g.he / fi : 0);
+  return (po * 31.998 + rest * ((1 - fhe) * 28.014 + fhe * 4.003)) / RT0;
+}
+function oxTox(S) {
+  let cns = 0, otu = 0, cnsOver = false, po2Max = 0, rhoMax = 0, rhoD = 0;
+  S.forEach((s, i) => {
+    const g = s.gas, pa = pAmb(s.d);
+    s.po2 = ppO2(g, pa); s.rho = gasDensity(g, pa);
+    if (i) {
+      const q = S[i - 1], dt = s.t - q.t, gs = s.sg || g, pm = (ppO2(gs, pAmb(q.d)) + ppO2(gs, pAmb(s.d))) / 2;
+      cns += dt / cnsLimit(pm) * 100; otu += dt * otuRate(pm);
+      if (pm > PO2_HI) cnsOver = true;
+      const r = Math.max(gasDensity(gs, pAmb(q.d)), gasDensity(gs, pAmb(s.d)));
+      if (r > rhoMax) { rhoMax = r; rhoD = Math.max(q.d, s.d); }
+    }
+    po2Max = Math.max(po2Max, s.po2);
+    s.cns = cns; s.otu = otu; s.cnsOver = cnsOver;
+  });
+  return { cns, otu, cnsOver, po2Max, rhoMax, rhoD };
+}
+
 /* Simulation complète, échantillons toutes les 5 s pour l'affichage.
    bottom = {name, o2, he} ; deco = [{name, o2, he, sw}] */
 function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
+  const VD = opt.vdesc > 0 ? opt.vdesc : DESC;
   // opt.desc = {gas, sw} : gaz de descente jusqu'à sw m (CCR : setpoint bas) ;
   // opt.ascBottom : gaz de début de remontée s'il diffère du gaz de fond (CCR : bailout en circuit ouvert)
   const asc0 = opt.ascBottom || bottom, G = makeGas(asc0, deco), DT = 5 / 60, S = [];
@@ -159,13 +209,20 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   };
   const onBottom = () => bottom, ds = opt.desc && Math.min(opt.desc.sw, depth);
   push(0, 'Surface', gfLo, opt.desc ? opt.desc.gas : bottom);
-  if (ds > 0) run(0, ds, ds / DESC, 'Descente', () => gfLo, () => opt.desc.gas);
-  run(ds || 0, depth, (depth - (ds || 0)) / DESC, 'Descente', () => gfLo, onBottom);
+  if (ds > 0) run(0, ds, ds / VD, 'Descente', () => gfLo, () => opt.desc.gas);
+  run(ds || 0, depth, (depth - (ds || 0)) / VD, 'Descente', () => gfLo, onBottom);
   run(depth, depth, bt, 'Fond', () => gfLo, onBottom);
   const endBottom = S.length - 1, tEnd = t;
   const plan = planAscent(T, depth, gfLo, gfHi, G, asc0);
   const gfAt = x => plan.first ? (x >= plan.first ? gfLo : gfHi - (gfHi - gfLo) * x / plan.first) : gfHi;
-  if (!plan.first) run(depth, 0, depth / ASC, 'Remontée directe', gfAt, () => asc0);
+  if (!plan.first) {
+    // Sans palier sur le gaz de fond seul, sinon grâce au changement de gaz en route
+    const alone = okAt(seg(T, depth, 0, depth / ASC, asc0), 0, gfHi);
+    let c = depth;
+    for (const s of alone ? [0] : [...G.list.map(x => x.sw).filter(s => s > 0 && s < depth), 0].sort((x, y) => y - x)) {
+      run(c, s, (c - s) / ASC, 'Remontée directe', gfAt, alone ? () => asc0 : G.at); c = s;
+    }
+  }
   else {
     const m = Object.fromEntries(plan.stops.map(s => [s.d, s.m]));
     const cuts = [...G.list.map(x => x.sw).filter(s => s > plan.first && s < depth), plan.first].sort((x, y) => y - x);
@@ -177,21 +234,34 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
     }
     S[S.length - 1].gas = G.at(0);
   }
+  // Pendant la remontée : palier en cours (avec le temps restant), sinon prochain palier du plan
+  const stopEnd = {};
+  S.forEach(s => { if (s.phase.startsWith('Palier ')) stopEnd[s.phase] = s.t; });
+  const nextStop = s => {
+    const name = 'Palier ' + s.d + ' m';
+    if (s.phase === name && s.t < stopEnd[name] - 1e-6) return { d: s.d, m: stopEnd[name] - s.t, k: 'now' };
+    const p = plan.stops.find(x => x.d < s.d - 1e-6 || (x.d <= s.d + 1e-6 && s.phase !== name));
+    if (!p) return null;
+    const a = S.find((x, i) => i > endBottom && Math.abs(x.d - p.d) < 1e-6);
+    return { d: p.d, m: p.m, k: 'next', arr: { c: a.ceilM, lead: a.lead } };
+  };
   for (let i = 0; i < S.length; i++) {
     const s = S[i];
     if (i <= endBottom) {
       const U = { n: s.Tn, h: s.Th };
       const p = planAscent(U, s.d, gfLo, gfHi, G, asc0);
       s.tts = p.tts; s.deco = p.stops.length > 0;
+      s.stop = p.stops.length ? { d: p.stops[0].d, m: p.stops[0].m, k: 'est', arr: p.arr } : null;
       s.ndl = s.deco ? 0 : ndlAt(U, s.d, gfHi, s.gas, asc0);
-    } else { s.tts = t - s.t; s.deco = plan.stops.length > 0 && s.t < t - 0.3; s.ndl = null; }
+    } else { s.tts = t - s.t; s.deco = plan.stops.length > 0 && s.t < t - 0.3; s.ndl = null; s.stop = nextStop(s); }
   }
   const relays = [];
   let prev = -1;
   S.forEach(s => { if (s.t > 0 && s.lead !== prev) { relays.push({ t: s.t, d: s.d, i: s.lead }); prev = s.lead; } });
   const switches = [];
   S.forEach((s, i) => { if (i && s.gas !== S[i - 1].gas) switches.push({ t: s.t, d: s.d, name: s.gas.name }); });
-  return { S, plan, endBottom, tEnd, total: t, ascent: t - tEnd, relays, switches };
+  return { S, plan, endBottom, tEnd, total: t, ascent: t - tEnd, relays, switches, ox: oxTox(S) };
 }
 
-if (typeof module !== 'undefined') module.exports = { ZH, seg, insp, ppO2, planAscent, simulate, ceilBar, pAmb, ndlAt, makeGas, switchDepth, PS, PH2O };
+if (typeof module !== 'undefined') module.exports = { cnsLimit, gasDensity, oxTox, ZH, seg, insp, ppO2, planAscent, simulate, ceilBar, pAmb, ndlAt, makeGas, switchDepth, PS, PH2O };
+

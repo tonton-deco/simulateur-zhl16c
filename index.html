@@ -897,8 +897,8 @@ li.hist{list-style:none;margin-left:-1.1em}
       <li id="h-mn90"><b>Comparaison avec les tables MN90</b> : dans les MN90, la durée de plongée se compte du début de l'immersion jusqu'au début de la remontée. La descente est donc traitée comme du temps passé à la profondeur maximale, ce qui surestime la charge des tissus (hypothèse conservatrice). La remontée y est imposée entre 15 et 17 m/min jusqu'au premier palier, puis à 6 m/min entre les paliers et jusqu'à la surface. Ici, la descente est calculée avec Schreiner à la vitesse choisie (20 m/min par défaut) et la durée au fond se compte à partir de l'arrivée au fond ; la remontée se fait à 10 m/min partout. À paramètres égaux, l'appli est donc moins pénalisante que les MN90 pendant la descente, et les deux ne sont pas directement comparables.</li>
       <li><b>Valeur M</b> : M = a + P<sub>amb</sub>/b. <b>Limite GF</b> : P<sub>amb</sub> + GF·(M − P<sub>amb</sub>). <b>Pression ambiante tolérée</b> (Baker) : (P − GF·a) / (GF/b − GF + 1) ; à GF 100 % on retrouve (P − a)·b de Bühlmann. Le plafond est le maximum sur les 16 compartiments.</li>
       <li><b>GF99</b> = (P − P<sub>amb</sub>) / (M<sub>amb</sub> − P<sub>amb</sub>) : sursaturation actuelle à la profondeur du plongeur, en % de la marge jusqu'à la valeur M. <b>SurfGF</b> = (P − P<sub>surf</sub>) / (M<sub>surf</sub> − P<sub>surf</sub>) : GF qu'aurait le tissu en cas de sortie immédiate ; la sortie est permise quand il est ≤ GF High. Le tissu directeur est celui qui impose le plafond le plus profond ; sans plafond, celui qui a le SurfGF le plus élevé.</li>
-      <li><b>Remontée</b> : sans palier si la remontée directe respecte le GF High en surface. Sinon premier palier = plafond au GF Low arrondi aux 3 m supérieurs, recalculé pendant la remontée. GF interpolé linéairement entre le premier palier (GF Low) et la surface (GF High). On quitte un palier quand le plafond, calculé avec le GF du palier suivant, le permet. Paliers à la minute, d'au moins 1 min chacun à partir du premier palier (comme DecoTengu), dernier palier à 3 m. Descente à la vitesse choisie : 20 m/min par défaut, comme la valeur par défaut de DecoTengu ; remontée à 10 m/min.</li>
-      <li><b>Vérification</b> contre la bibliothèque de référence DecoTengu (même jeu de coefficients, 79 % d'azote), plan comparé palier par palier, descente et remontée à 10 m/min : <b>air</b> 60 profils sur 60 identiques (20 à 60 m, 10 à 40 min, GF 100/100, 50/85, 30/70) ; <b>trimix en circuit ouvert</b> 288 sur 288 (45 à 100 m, trimix 21/35, 15/55, 10/70, avec 0 à 3 gaz de déco parmi EAN50, EAN80 et O₂) ; <b>CCR</b> 306 sur 306 (30 à 100 m, diluants air, 21/35, 15/55, 10/70, setpoints 1,2 et 1,3), avec la pression inspirée du CCR ajoutée à DecoTengu, qui ne gère que le circuit ouvert. Tensions CCR contrôlées aussi par une intégration numérique indépendante, y compris setpoint bas, changement de setpoint et bailout : écart inférieur à 0,0000001 bar.</li>
+      <li><b>Remontée</b> : sans palier si la remontée directe respecte le GF High en surface. Sinon premier palier = plafond au GF Low arrondi aux 3 m supérieurs, recalculé pendant la remontée et toujours respecté à l'arrivée. GF interpolé linéairement entre le premier palier (GF Low) et la surface (GF High). On quitte un palier quand le plafond, calculé avec le GF du palier suivant, le permet. Paliers à la minute, d'au moins 1 min chacun à partir du premier palier (comme DecoTengu), dernier palier à 3 m. Descente à la vitesse choisie : 20 m/min par défaut, comme la valeur par défaut de DecoTengu ; remontée à 10 m/min.</li>
+      <li><b>Vérification</b> contre la bibliothèque de référence DecoTengu (même jeu de coefficients, 79 % d'azote), plan comparé palier par palier, descente et remontée à 10 m/min : <b>air</b> 60 profils sur 60 identiques (20 à 60 m, 10 à 40 min, GF 100/100, 50/85, 30/70) ; <b>trimix en circuit ouvert</b> 288 sur 288 (45 à 100 m, trimix 21/35, 15/55, 10/70, avec 0 à 3 gaz de déco parmi EAN50, EAN80 et O₂) ; <b>CCR</b> 306 sur 306 (30 à 100 m, diluants air, 21/35, 15/55, 10/70, setpoints 1,2 et 1,3), avec la pression inspirée du CCR ajoutée à DecoTengu, qui ne gère que le circuit ouvert. Tensions CCR contrôlées aussi par une intégration numérique indépendante, y compris setpoint bas, changement de setpoint et bailout : écart inférieur à 0,0000001 bar. <b>Un écart voulu</b> depuis le 23 décembre 2026 : sur des plongées profondes et très courtes (par exemple 60 m à l'air, 2 min au fond, GF 20/80), les tissus se chargent encore au début de la remontée et le plafond descend. Sur cet exemple, DecoTengu ne donne pas de plan : son contrôle signale que le plafond est dépassé. L'appli s'arrête 3 m plus bas, sous le plafond. Les 3 906 profils recalculés avec l'ancien et le nouveau calcul, de 10 à 40 min au fond, donnent le même plan.</li>
       <li><b>Recycleur CCR à PpO₂ constante</b> : la boucle est supposée tenue exactement au setpoint. Pression de gaz inerte inspirée = (P<sub>amb</sub> − 0,0627) − setpoint, répartie entre N₂ et He dans les proportions du diluant (convention de Subsurface). Deux limites physiques sont prises en compte. <b>Faible profondeur</b> : quand le setpoint dépasse la pression ambiante, la boucle ne peut pas l'atteindre ; elle est en O₂ pur et la PpO₂ réelle vaut la pression ambiante (setpoint 1,3 impossible à moins de 3 m environ ; setpoint 1,6 à 6 m donne 1,6, mais 1,31 à 3 m). <b>Grande profondeur</b> : la boucle ne peut pas être plus pauvre en O₂ que le diluant ; si la PpO₂ du diluant dépasse le setpoint, la boucle est au diluant pur. La PpO₂ réelle est affichée en haut à chaque instant. Setpoint bas pendant la descente jusqu'à la profondeur choisie, puis setpoint haut ; le setpoint de déco s'applique à partir de sa profondeur, sans temps de changement. Non modélisés : variations réelles de PpO₂ (injection, ajouts de diluant à la descente, flushs), oxygène métabolique, CNS et OTU, remontée finale au setpoint bas. <b>Bailout</b> : remontée entière en circuit ouvert depuis la fin du fond, sur le gaz de bailout fond puis les gaz de déco cochés. Besoin = n × F<sub>stress</sub> × RMV × [ t<sub>rés</sub> × P<sub>fond</sub> + Σ (Δt × P<sub>moy</sub>) ] pour chaque gaz, RMV fond pour le bailout fond et RMV déco pour les gaz de déco, sans tiers de réserve supplémentaire. En circuit fermé, la consommation de la boucle n'est pas simulée.</li>
       <li>L'oxygène n'est pas toxicologiquement suivi (pas de CNS ni d'OTU) ; la PpO₂ sert aux alertes (1,4 bar au fond, 0,18 bar minimum) et aux profondeurs de passage. Outil pédagogique : ne sert pas à planifier une plongée réelle.</li>
     </ul>
@@ -1040,10 +1040,11 @@ function makeGas(bottom, deco) {
   return { list, at, asc };
 }
 
-/* Plan de remontée depuis l'état T à la profondeur d (convention Bühlmann/Baker, identique à DecoTengu) :
+/* Plan de remontée depuis l'état T à la profondeur d (convention Bühlmann/Baker, identique à DecoTengu, sauf l'écart voulu ci-dessous) :
    - sans palier si la remontée directe sur le gaz de fond respecte le GF High en surface ;
    - premier palier = plafond au GF Low arrondi aux 3 m supérieurs, recalculé pendant la remontée,
-     avec un arrêt à chaque profondeur de passage de gaz pour changer de gaz ;
+     avec un arrêt à chaque profondeur de passage de gaz pour changer de gaz ; si le plafond est descendu entre-temps
+     (plongée profonde et très courte), on s'arrête plus bas, là où DecoTengu signale une erreur (plafond dépassé) ;
    - on quitte un palier quand le plafond, au GF du palier suivant, est au-dessus du palier suivant. */
 function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
   if (d <= 0 || okAt(seg(T, d, 0, d / ASC, bottom), 0, gfHi))
@@ -1052,7 +1053,12 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
   const nextSw = c => Math.max(0, ...G.list.map(x => x.sw).filter(s => s < c - 1e-9));
   let cur = d, P = T, t = 0, L = Math.max(lim(P), nextSw(cur));
   while (cur > L) {
-    P = G.asc(P, cur, L); t += (cur - L) / ASC; cur = L;
+    // Les tissus peuvent encore se charger au début de la remontée : si le plafond est plus profond que
+    // l'arrêt visé en y arrivant, on s'arrête un cran de 3 m plus bas.
+    let to = L, Q = G.asc(P, cur, to);
+    while (to < cur && lim(Q) > to) { to = Math.min(cur, Math.floor(to / 3 + 1e-9) * 3 + 3); Q = to < cur ? G.asc(P, cur, to) : P; }
+    if (to >= cur) break;
+    P = Q; t += (cur - to) / ASC; cur = to;
     L = Math.max(lim(P), nextSw(cur));
   }
   if (cur === 0) return { stops: [], first: 0, tts: t };
@@ -1167,7 +1173,14 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   const endBottom = S.length - 1, tEnd = t;
   const plan = planAscent(T, depth, gfLo, gfHi, G, asc0);
   const gfAt = x => plan.first ? (x >= plan.first ? gfLo : gfHi - (gfHi - gfLo) * x / plan.first) : gfHi;
-  if (!plan.first) run(depth, 0, depth / ASC, 'Remontée directe', gfAt, () => asc0);
+  if (!plan.first) {
+    // Sans palier sur le gaz de fond seul, sinon grâce au changement de gaz en route
+    const alone = okAt(seg(T, depth, 0, depth / ASC, asc0), 0, gfHi);
+    let c = depth;
+    for (const s of alone ? [0] : [...G.list.map(x => x.sw).filter(s => s > 0 && s < depth), 0].sort((x, y) => y - x)) {
+      run(c, s, (c - s) / ASC, 'Remontée directe', gfAt, alone ? () => asc0 : G.at); c = s;
+    }
+  }
   else {
     const m = Object.fromEntries(plan.stops.map(s => [s.d, s.m]));
     const cuts = [...G.list.map(x => x.sw).filter(s => s > plan.first && s < depth), plan.first].sort((x, y) => y - x);
