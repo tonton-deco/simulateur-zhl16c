@@ -1380,6 +1380,10 @@ function recompute() {
 
 
 /* Consommation : litres par gaz, cumulés à chaque échantillon. */
+/* Nombre sans décimale inutile : 2 → « 2 », 1,5 → « 1,5 ». */
+const num = x => String(+x.toFixed(1)).replace('.', ',');
+/* Débit d'un plongeur sous stress, avec son calcul. */
+const stressRate = (rmv, name) => `${num(rmv * st.rbf)} L/min (${name}${st.rbf > 1 ? ` de ${num(rmv)} L/min × facteur de stress de ${num(st.rbf)}` : ', sans majoration pour le stress'})`;
 const NUMS = ['sacb', 'sacd', 'vb', 'pb', 'rbt', 'rbf', 'rbn'];
 /* Un bloc (volume, pression) par gaz de déco. */
 const dV = n => (st.dv || {})[n] || st.vd || 7, dP = n => (st.dp || {})[n] || st.pd || 200;
@@ -1436,7 +1440,7 @@ function gasPlan() {
         : pEnd >= rbBar
         ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - rbBar)} bar au-dessus du rock bottom (${rbBar} bar). On remonte à l'heure prévue.</p>`
         : `<p><b>Ici, c'est le gaz :</b> le manomètre touche le rock bottom (${rbBar} bar) à ${mmss(tRB)}, après ${fond(tRB)} min de fond sur ${st.bot} prévues. Il faut remonter à ce moment-là, même s'il reste du temps : au-delà, le bloc ne suffit plus pour ramener ${qui} en cas de panne. Pour tenir le plan : raccourcir le fond, prendre un bloc plus gros ou plonger moins profond.</p>`)
-        + (pSurf >= 0 ? `<p><b>${pEnd >= rbBar ? 'À retenir' : 'Attention au piège'} :</b> l'arrivée en surface (${Math.round(pSurf)} bar) suppose que tout se passe bien, en suivant le plan saisi. Le rock bottom couvre l'autre cas : une panne au pire moment, en fin de fond, à ${st.rbn} sur un seul bloc et sous stress, soit ${Math.round(rbL)} L (${rbBar} bar).</p>` : '')
+        + (pSurf >= 0 ? `<p><b>${pEnd >= rbBar ? 'À retenir' : 'Attention au piège'} :</b> l'arrivée en surface (${Math.round(pSurf)} bar) suppose que tout se passe bien, en suivant le plan saisi. Le rock bottom couvre l'autre cas : une panne au pire moment, en fin de fond, ${st.rbn > 1 ? `à ${st.rbn} sur un seul bloc et ` : ''}sous stress, soit ${Math.round(rbL)} L (${rbBar} bar).</p>` : '')
       : `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le premier tiers du bloc. Le demi-tour est à ${Math.round(turn)} bar (${st.pb} − ${st.pb} ÷ 3). On quitte le fond à la première atteinte.</p>` + (pEnd >= turn - 1e-9
         ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - turn)} bar avant le demi-tour.</p>`
         : `<p><b>Ici, c'est le gaz :</b> le tiers est consommé à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. On remonte à ce moment-là.</p>`)
@@ -1478,7 +1482,7 @@ function bailPlan() {
     cyl.push({ g, name: g.name.replace(' bailout', '') + (isB ? ' (bailout fond)' : ' (bailout déco)'), V, P0, need: l, pSurf: P0 - bar, turn: P0 - bar, ok: l <= V * P0 + 1e-9,
       note: `Besoin ${Math.round(l)} L, soit ${Math.round(bar)} bar${isB && st.rbt ? `, dont ${f(st.rbt, 1)} min de résolution au fond` : ''}. ${l <= V * P0 + 1e-9 ? `Reste ${Math.round(P0 - bar)} bar à l'arrivée.` : 'Bloc trop petit.'}` });
   }
-  $('ccrcons').textContent = `Gaz de secours pour quitter le fond en circuit ouvert au pire moment, la fin du fond : ${f(st.rbt, 1)} min de résolution à ${st.dep} m puis toute la remontée en bailout, paliers compris, à ${st.rbn} plongeur${st.rbn > 1 ? 's' : ''} sur le gaz, avec un facteur de stress de ${f(st.rbf, 1)}. RMV fond pour le bailout fond, RMV déco pour les gaz de déco.`;
+  $('ccrcons').textContent = `Gaz de secours pour quitter le fond en circuit ouvert au pire moment, la fin du fond : ${st.rbt > 0 ? `${num(st.rbt)} min de résolution à ${st.dep} m, puis ` : ''}toute la remontée en bailout, paliers compris. Il est prévu pour ${st.rbn > 1 ? st.rbn + ' plongeurs qui respirent chacun' : '1 plongeur qui respire'} ${stressRate(st.sacb, 'RMV fond')} sur le bailout fond et ${stressRate(st.sacd, 'RMV déco')} sur les gaz de déco.`;
   GP = { cum, cyl, rbBar: 0 };
   renderGas();
 }
@@ -1498,7 +1502,7 @@ function renderGas() {
   if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
   $('rbset').hidden = st.meth !== 'rb';
   $('methnote').textContent = st.meth === 'rb'
-    ? `Rock bottom : gaz pour ${st.rbn} plongeur${st.rbn > 1 ? 's' : ''} à ${st.sacb} × ${f(st.rbf, 1)} L/min, ${f(st.rbt, 1)} min de résolution à ${st.dep} m puis la remontée prévue sur le gaz de fond, paliers compris.`
+    ? `Rock bottom : gaz pour ${st.rbn > 1 ? st.rbn + ' plongeurs qui respirent chacun' : '1 plongeur qui respire'} ${stressRate(st.sacb, 'RMV fond')}. Il couvre ${st.rbt > 0 ? `${num(st.rbt)} min de résolution à ${st.dep} m, puis ` : ''}la remontée prévue sur le gaz de fond, paliers compris.`
     : 'Règle des tiers : le fond ne doit pas consommer plus d\'un tiers du bloc, la plongée entière pas plus de deux tiers.';
   document.querySelectorAll('#meth button').forEach(b => b.classList.toggle('on', b.dataset.m === st.meth));
 }
