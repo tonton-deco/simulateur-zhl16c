@@ -52,6 +52,20 @@ function stopWhy(s, sn, same, bottom, min) {
   return ['À gauche, sans rien prévoir de la suite. À droite, le plan, qui compte en minutes entières.', `Pourquoi ${p.d} m ?`,
     [s.ceilM > 0 ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : il ${sn ? `permet déjà le palier de ${sn} m` : 'n\'impose plus de palier'}.` : now, `<b>Le plan compte en minutes entières</b>, avec au moins 1 min par palier. ${p.k === 'now' ? `Il reste donc ${min(p.m)} à ${p.d} m.` : `Il prévoit donc ${min(p.m)} à ${p.d} m.`}`]];
 }
+/* « Et sur un ordinateur de plongée ? » : ne parle que des cases affichées à l'écran. Une seule case : les deux calculs donnent le même palier. */
+function pcTip(same, sn, p, cap) {
+  const now = `<p><b>« ${cap(NOWK)} »</b> : le plafond du moment, arrondi aux 3 m supérieurs. Rien n'est prévu de la suite.</p>`;
+  const guess = 'supposer que vous remontez tout de suite, à une vitesse donnée, avec les gaz réglés. C\'est ainsi qu\'il estime le TTS.';
+  if (same) return `${now}
+      <p><b>Un ordinateur peut aussi prévoir la remontée.</b> Il lui suffit de ${guess}</p>
+      <p><b>Selon le modèle</b>, l'ordinateur peut afficher l'un ou l'autre de ces calculs. À cet instant, les deux donnent le même résultat dans l'appli : ${sn ? `palier à ${sn} m` : 'aucun palier'}.</p>`;
+  const other = p && p.k === 'est'
+    ? `le premier palier que vous feriez en remontant tout de suite. Un ordinateur peut faire ce même calcul : il lui suffit de ${guess}`
+    : `l'appli connaît toute votre plongée d'avance, durée de fond comprise. Un ordinateur, lui, ne la connaît pas. Il peut quand même prévoir : il lui suffit de ${guess}`;
+  return `${now}
+      <p><b>« ${cap(p ? PLANK[p.k] : PLANK.next)} »</b> : ${other}</p>
+      <p><b>Selon le modèle</b>, l'ordinateur peut donc afficher l'une ou l'autre de ces deux valeurs. Sa notice précise en principe ce qu'il affiche.</p>`;
+}
 /* Encadré du détail : palier à l'instant affiché, et palier prévu dans une seconde case seulement s'il est différent.
    La phrase du dessous est toujours remplie, à hauteur réservée, pour que la page ne saute pas pendant la lecture. */
 function stopBox(s) {
@@ -70,10 +84,7 @@ function stopBox(s) {
     <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol></div></div>
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-inst" aria-expanded="${open}" aria-controls="tip-inst" title="Et sur un ordinateur de plongée ?" aria-label="Tonton explique ce qu'affiche un ordinateur de plongée"></button>Et sur un ordinateur de plongée ?</div>
     <div class="ttpop" id="tip-inst"${open ? '' : ' hidden'}><div class="tt-say">
-      <p><b>« D'après vos tissus maintenant »</b> : le plafond du moment, arrondi aux 3 m supérieurs. Rien n'est prévu de la suite.</p>
-      <p><b>La seconde case</b> s'affiche quand sa valeur est différente. Pendant la remontée, c'est le palier du plan. L'appli connaît toute votre plongée d'avance, durée de fond comprise. Un ordinateur, lui, ne la connaît pas.</p>
-      <p><b>Un ordinateur peut quand même prévoir.</b> Il lui suffit de supposer que vous remontez tout de suite, à une vitesse donnée, avec les gaz réglés. C'est ainsi qu'il estime le TTS. Au fond, l'appli fait ce même calcul : c'est la case « Si vous remontez maintenant ».</p>
-      <p><b>Selon le modèle</b>, l'ordinateur peut donc afficher l'une ou l'autre de ces deux valeurs. Sa notice précise en principe ce qu'il affiche.</p>
+      ${pcTip(same, sn, p, cap)}
       <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.1" target="_blank" rel="noopener">§ 6.1, p. 68</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/m8Ll7ZfNsds?t=25" target="_blank" rel="noopener">Pilotage et décompression, à 0:25</a></p></div></div>`;
 }
 function detail(s, pa) {

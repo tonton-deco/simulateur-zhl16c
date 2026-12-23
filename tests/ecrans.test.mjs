@@ -144,6 +144,23 @@ test('gaz dangereux : alerte affichée et lecture interrompue', async () => {
   await p.click('#stopdlg-go'); await calme(p); assert.ok(!await p.isVisible('#stopdlg')); await p.click('#play'); await saine(p, erreurs, 'reprise'); await ctx.close();
 });
 
+test('fiche du compartiment : une case absente de l\'écran n\'est jamais citée', async () => {
+  const { ctx, p, erreurs } = await ouvrir({}, { etat: { dep: 60, bot: 15, lo: 30, hi: 70 } });
+  await p.locator('#bars [data-i="0"]').last().dispatchEvent('click');
+  for (const b of ['stopwhy', 'tip-inst']) await p.click(`.ttq[data-tip="${b}"]`);
+  const vus = new Set();
+  for (let i = 0; i <= 1000; i += 20) {
+    await regler(p, 'cur', i); await calme(p);
+    const { cases, texte } = await p.evaluate(() => ({ cases: [...document.querySelectorAll('.stopbox .sb-k')].map(e => e.textContent), texte: ['stopwhy', 'tip-inst'].map(x => document.getElementById(x).innerText).join(' ') + document.querySelector('.sb-up').innerText }));
+    vus.add(cases.length);
+    const cites = [...texte.matchAll(/«\u00a0([^»]+)\u00a0»/g)].map(m => m[1]);
+    assert.deepEqual(cites.filter(c => !cases.includes(c)), [], `instant ${i}`);
+    assert.equal(cites.length, cases.length, `instant ${i} : chaque case affichée est expliquée`);
+    if (cases.length === 1) assert.doesNotMatch(texte, /seconde case|À gauche|À droite|deux valeurs/, `instant ${i}`);
+  }
+  assert.deepEqual([...vus].sort(), [1, 2]); await saine(p, erreurs, 'fiche'); await ctx.close();
+});
+
 test('liens du support PDF : la bonne rubrique s\'ouvre', async () => {
   for (const id of ['x-m', 'x-gf', 'x-o2', 'coef', 'ex', 'cmp', 'cons-t', 'reglages']) {
     const { ctx, p, erreurs } = await ouvrir({}, { hash: '#' + id });
