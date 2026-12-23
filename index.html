@@ -318,6 +318,7 @@ label output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .calc th{text-align:left;white-space:normal;padding-right:10px}.calc td+td{padding-left:12px}
 .calc small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
 .calc .tot>*{font-weight:700;border-bottom:0}.calc p{font-size:14px;margin:6px 0 0;max-width:none}.calc p b.yel{color:var(--yel)}
+#scen-t{display:none;grid-column:1/-1;font-size:15px;line-height:1.45}#scen-t p{margin:0 0 6px;max-width:none}#scen-t ul{margin:0;padding-left:20px}#scen-t li{margin:3px 0}#rbset.scen #scen-t{display:block}#rbset.scen .rbhead,#rbset.scen #tip-rb{display:none}
 .s50{margin:8px 0;font-size:15px}.s50 th,.s50 td{padding:5px 9px;border-color:#9cc7e4}.s50 th{white-space:normal;text-align:center}.s50 .me td{font-weight:700;background:#c4e6fa}.tt-say ul{margin:4px 0 8px;padding-left:20px}
 .ok{color:var(--grn);font-weight:600}.ko{color:var(--cor);font-weight:600}
 /* Paliers */
@@ -797,9 +798,10 @@ li.hist{list-style:none;margin-left:-1.1em}
       <label>Pression fond (bar)<input type="number" inputmode="numeric" id="pb" min="50" max="300" step="10"></label>
     </div>
     <div class="num" id="decoset"></div>
-    <button type="button" class="calcq" id="scenq" data-calc="rbset" aria-expanded="false" aria-controls="rbset" hidden>Scénario de panne utilisé pour vérifier la règle</button>
+    <button type="button" class="calcq" id="scenq" data-calc="rbset" aria-expanded="false" aria-controls="rbset" hidden></button>
     <div class="num" id="rbset">
-      <div class="rbhead"><span id="rbhead-t">Réglages du rock bottom</span><button type="button" class="tt-av ttq" data-tip="tip-rb" aria-expanded="false" aria-controls="tip-rb" title="Résolution au fond et facteur de stress" aria-label="Tonton explique : résolution au fond et facteur de stress"></button></div>
+      <div id="scen-t"></div>
+      <div class="rbhead">Réglages du rock bottom<button type="button" class="tt-av ttq" data-tip="tip-rb" aria-expanded="false" aria-controls="tip-rb" title="Résolution au fond et facteur de stress" aria-label="Tonton explique : résolution au fond et facteur de stress"></button></div>
       <div class="ttpop" id="tip-rb" hidden style="grid-column:1/-1;margin:0"><div class="tt-say">
       <p><b>Résolution au fond</b> : le temps passé à la profondeur maximale pour régler le problème avant de commencer à remonter : repérer la panne, passer sur le détendeur de l'équipier, se stabiliser, donner le signe de remontée. Le support compte 1 minute. Chaque minute y coûte le plus cher, car elle se respire à la pression maximale.</p>
       <p><b>Facteur de stress</b> : sous stress, on respire plus vite. Le facteur multiplie le RMV fond pendant toute la crise, résolution au fond comprise. Le support retient 25 L/min pour un plongeur stressé contre 15 L/min au calme, soit environ × 1,7. Avec un RMV de 20 L/min, le × 2 par défaut donne 40 L/min par plongeur, ce qui est plus prudent.</p>
@@ -1432,6 +1434,12 @@ function depth50(V, safe) {
   while (d < 100) { const [need, has] = rb(d + 1); if (has < need - 1e-9) break; d++; }
   return d;
 }
+/* Cas de panne servant à vérifier la règle, expliqué avec les réglages en cours. */
+const scenAsk = () => st.rbn > 1 ? 'Et si votre binôme tombe en panne d\'air ?' : 'Et en cas de problème au fond ?';
+const scenTxt = () => `<p>La règle des 50 bar suppose que tout se passe bien. Pour savoir si elle suffit aussi en cas de problème, l'appli imagine le pire moment : à la fin du fond, ${st.rbn > 1 ? 'votre binôme n\'a plus d\'air et respire sur votre bloc' : 'un problème survient et vous restez seul sur votre bloc'}. Réglez ici ce scénario :</p>
+  <ul><li><b>Résolution au fond</b> : ${st.rbt > 0 ? `${num(st.rbt)} min passée${st.rbt >= 2 ? 's' : ''} au fond à régler le problème avant de remonter.` : '0 = vous remontez aussitôt.'}</li>
+  <li><b>Facteur de stress</b> : ${num(st.rbf)} = ${st.rbf > 1 ? `on respire ${st.rbf === 2 ? 'deux' : num(st.rbf)} fois plus vite que d'habitude.` : 'on respire comme d\'habitude.'}</li>
+  <li><b>Plongeurs sur le bloc</b> : ${st.rbn > 1 ? '2 = vous et votre binôme.' : '1 = vous seul.'}</li></ul>`;
 function tip50({ t50, rbBar, V, after }) {
   const who = `${st.rbn > 1 ? st.rbn + ' plongeurs' : '1 plongeur'} sur le bloc, RMV de ${num(st.sacb)} L/min, stress × ${num(st.rbf)}, ${num(st.rbt)} min de résolution au fond`;
   const cell = d => d >= 100 ? '100 m et plus' : d ? d + ' m' : 'jamais', vols = [...new Set([10, 12, 15, 18, V])].sort((a, b) => a - b);
@@ -1447,7 +1455,7 @@ function tip50({ t50, rbBar, V, after }) {
       : st.dep <= d0 ? `vous êtes dans ce cadre pour une remontée directe, mais pas si vous ajoutez 3 min à 5 m.`
       : `vous êtes trop profond pour ce bloc. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`}</p>
     <p><b>En dehors de ce cadre</b>, elle peut suffire si tout se passe bien, mais plus pour remonter ${team} après une panne. Le rock bottom prend ce cas en compte.</p>
-    <p><b>Comment le tableau est calculé</b> : à chaque profondeur, on compare la pression où la règle fait quitter le fond (50 bar + la remontée normale) au rock bottom, arrondi comme partout aux 10 bar supérieurs. Pour changer le cas de panne : « Scénario de panne », plus bas.</p>
+    <p><b>Comment le tableau est calculé</b> : à chaque profondeur, on compare la pression où la règle fait quitter le fond (50 bar + la remontée normale) au rock bottom, arrondi comme partout aux 10 bar supérieurs. Pour changer le cas de panne, ouvrez « ${scenAsk()} », plus bas.</p>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.2" target="_blank" rel="noopener">§ 6.2, p. 70</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/1Qylh6n_BCU" target="_blank" rel="noopener">Rock Bottom</a></p>`;
 }
 /* Détail d'un besoin sous stress : débit, résolution au fond, remontée sur ce gaz. Les lignes tombent juste sur le total affiché. */
@@ -1473,7 +1481,7 @@ function gasPlan() {
   const ccr = st.circ === 'ccr';
   decoInputs();
   $('methrow').hidden = ccr; if (ccr) { $('tip-meth').hidden = true; document.querySelector('[data-tip=tip-meth]').setAttribute('aria-expanded', 'false'); } $('numset').hidden = $('rbset').hidden = ccr && !st.bail;
-  const s50 = !ccr && st.meth === 's'; $('s50line').hidden = $('scenq').hidden = !s50; $('rbhead-t').textContent = s50 ? 'Résolution, stress et plongeurs' : 'Réglages du rock bottom'; $('tip-s50').hidden = !(s50 && openTips.has('tip-s50'));
+  const s50 = !ccr && st.meth === 's'; $('s50line').hidden = $('scenq').hidden = !s50; $('rbset').classList.toggle('scen', s50); if (s50) { $('scenq').textContent = scenAsk(); $('scen-t').innerHTML = scenTxt(); } $('tip-s50').hidden = !(s50 && openTips.has('tip-s50'));
   $('ccrcons').hidden = !ccr; $('cons-t').textContent = ccr ? 'Bailout' : 'Consommation';
   if (ccr) return bailPlan();
   const S = sim.S, eb = sim.endBottom, bottom = S[0].gas, used = new Map(), cum = [new Map()];
