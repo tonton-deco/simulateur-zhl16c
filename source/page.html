@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’atelier de Tonton · simulateur ZH-L16C</title>
+<meta name="claude:search" content="Simulateur pédagogique du modèle de décompression Bühlmann ZH-L16C avec facteurs de gradient. On règle la profondeur, la durée au fond, le gaz de fond (air, nitrox, trimix), les gaz de déco et les GF, puis on fait défiler la plongée pour voir la tension en azote et hélium des 16 compartiments, le plafond, le tissu directeur et les paliers. Interface sombre façon ordinateur de plongée, avec histogramme des tissus et profil de plongée.">
+<meta name="description" content="Simulateur pédagogique et gratuit du modèle de décompression Bühlmann ZH-L16C : compartiments, paliers et facteurs de gradient, instant par instant. Ne pas utiliser pour planifier une plongée réelle.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tonton Déco">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://tonton-deco.github.io/simulateur-zhl16c/">
+<meta property="og:title" content="L’atelier de Tonton · simulateur de décompression">
+<meta property="og:description" content="Simulateur pédagogique et gratuit du modèle de décompression Bühlmann ZH-L16C : compartiments, paliers et facteurs de gradient, instant par instant. Ne pas utiliser pour planifier une plongée réelle.">
+<meta property="og:image" content="https://tonton-deco.github.io/simulateur-zhl16c/partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="L’atelier de Tonton, simulateur de décompression ZH-L16C, avec le plongeur Tonton Déco">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6cb8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-tonton-32.png">
+<link rel="icon" sizes="any" href="favicon-tonton.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="L’atelier de TD">
+<style>
+@inclure styles/base.css
+@inclure styles/decor.css
+@inclure styles/page.css
+@inclure styles/tableau-de-bord.css
+@inclure styles/exercice.css
+@inclure styles/bulles.css
+@inclure styles/oxygene.css
+@inclure styles/graphiques.css
+@inclure styles/fiche-compartiment.css
+@inclure styles/lecteur.css
+@inclure styles/reglages.css
+@inclure styles/consommation.css
+@inclure styles/paliers-et-tableaux.css
+</style>
+</head>
+<body>
+@inclure html/decor.html
+@inclure html/entete.html
+@inclure html/exercice.html
+@inclure html/tableau-de-bord.html
+@inclure html/graphiques.html
+@inclure html/comparaison.html
+@inclure html/plongee-et-plan.html
+@inclure html/consommation.html
+@inclure html/pour-comprendre.html
+@inclure html/pied-de-page.html
+<script>
+@inclure moteur.js
+</script><script>
+{
+@inclure js/etat.js
+@inclure js/saisie.js
+@inclure js/calcul.js
+@inclure js/consommation.js
+@inclure js/tableau-de-bord.js
+@inclure js/graphiques.js
+@inclure js/fiche-compartiment.js
+@inclure js/comparaison.js
+@inclure js/oxygene.js
+@inclure js/plan-de-remontee.js
+@inclure js/lecture.js
+@inclure js/commandes.js
+@inclure js/exercice.js
+@inclure js/liens-profonds.js
+@inclure js/arret-danger.js
+@inclure js/demarrage.js
+}
+
+@inclure js/sigles.js
+@inclure js/defilement.js
+@inclure js/plongeur-du-curseur.js
+</script>
+<script>
+@inclure js/compteur-de-visites.js
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body></html>

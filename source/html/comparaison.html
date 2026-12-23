@@ -1,0 +1,28 @@
+<section class="band" id="cmp" hidden>
+  <div class="box">
+    <h2>Comparaison : réglage A et réglage B</h2>
+    <p class="sm mut" style="margin-top:0">Même plongée (profondeur et durée de A), second réglage B superposé sur le profil en orange. A = les réglages de la section « Plongée », plus bas ; B = ci-dessous.</p>
+    <div class="cmpgrid">
+      <div>
+        <label>Circuit B</label>
+        <div class="chips" id="bcirc" role="group" aria-label="Circuit B"><button type="button" data-c="oc">Circuit ouvert</button><button type="button" data-c="ccr" class="wip" title="Mode recycleur en chantier : encore expérimental, résultats à vérifier">Recycleur CCR</button></div>
+        <p class="sm mut" id="bccr-n" hidden>CCR B : mêmes setpoints que A (section « Plongée »), remontée sur la boucle.</p>
+        <label id="bgasB-l">Gaz de fond B</label>
+        <div class="chips" id="bgasB"></div>
+        <div id="bdeco-w"><label>Gaz de déco B</label><div class="chips" id="bdeco"></div></div>
+        <label>Facteurs de gradient B</label>
+        <div class="chips" id="bgfp"></div>
+        <div class="ctl">
+          <div><label for="bgfl">GF Low B <output id="bgfl-o">30 %</output></label><input type="range" id="bgfl" min="10" max="100" step="5" value="30"></div>
+          <div><label for="bgfh">GF High B <output id="bgfh-o">70 %</output></label><input type="range" id="bgfh" min="30" max="100" step="5" value="70"></div>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table id="cmptab" class="cmptab"></table>
+        <p class="sm" id="cmpnote" style="color:#ffd666;margin:8px 0 0"></p>
+      </div>
+    </div>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.4.3" target="_blank" rel="noopener">§ 4.3, p. 50</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#page=62" target="_blank" rel="noopener">encart p. 55 bis</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/_qD_-5n6vLo" target="_blank" rel="noopener">Décompression moderne</a></p>
+  </div>
+</section>
+

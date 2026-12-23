@@ -1,0 +1,33 @@
+<section class="band charts" style="padding-top:4px">
+  <div class="box">
+    <h2 id="b-title">Tension d'azote des 16 compartiments (bar)</h2>
+    <div class="ttrow"><div class="chips" id="mode" role="group" aria-label="Vue"><button type="button" data-m="t">Tensions</button><button type="button" data-m="c">Plafond de chaque compartiment</button></div><div class="ttline" style="margin:0;font-size:inherit"><button type="button" class="tt-av ttq" data-tip="tip-view" aria-expanded="false" aria-controls="tip-view" title="Quelle vue choisir ?" aria-label="Tonton explique quelle vue choisir"></button>Quelle vue choisir ?</div></div>
+    <div class="ttpop" id="tip-view" hidden><div class="tt-say">
+      <p>Ce sont les mêmes 16 compartiments, au même instant. Seule la question change.</p>
+      <p><b>Tensions</b> : combien de gaz inerte chaque compartiment contient-il ? Vous voyez lesquels se chargent, lesquels désaturent, et la marge qui reste avant la limite. C'est la vue la plus parlante à la descente et au fond.</p>
+      <p><b>Plafond de chaque compartiment</b> : jusqu'où chacun vous laisse-t-il remonter ? La tension est convertie en profondeur, et vous voyez tout de suite qui impose le palier. C'est la vue la plus parlante à la remontée.</p>
+      <p><b>Pourquoi les deux ?</b> Le compartiment le plus chargé n'est pas forcément celui qui commande : chacun a sa propre tolérance. Au premier palier, passez d'une vue à l'autre pour le vérifier.</p>
+      <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.2.2" target="_blank" rel="noopener">§ 2.2, p. 21</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.3.3" target="_blank" rel="noopener">§ 3.3, p. 36</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/agKEEcW7RSI?t=192" target="_blank" rel="noopener">Algorithme ZH-L16C, à 3:12</a></p>
+    </div></div>
+    <div class="key" id="key-t"><span><i style="background:var(--yel)"></i>Directeur</span><span><i style="background:var(--aqua)"></i>N₂</span><span><i style="background:var(--he)"></i>He</span><span><i style="background:var(--cor)"></i>Au-delà de la limite GF</span><span><i class="ln" style="background:var(--ink)"></i>Limite GF</span><span><i class="ln" style="background:var(--cor)"></i>Valeur M (GF 100 %) <a class="q" href="#x-m" data-open="x-m" title="Valeur M : qu'est-ce que c'est ?" aria-label="Valeur M : qu'est-ce que c'est ?">?</a></span><span><i class="ln" style="background:var(--grn)"></i>Gaz inerte inspiré <a class="q" href="#x-sat" data-open="x-sat" title="Se charger, désaturer, être sursaturé : quelle différence ?" aria-label="Se charger, désaturer, être sursaturé : quelle différence ?">?</a></span></div>
+    <div class="key" id="key-c" hidden><span><i style="background:var(--yel)"></i>Directeur : la barre la plus courte</span><span><i style="background:var(--aqua)"></i>Autres</span><span><i style="background:var(--cor)"></i>Plongeur au-dessus de ce plafond</span><span><i class="ln" style="background:var(--ink)"></i>Profondeur actuelle</span></div>
+    <div id="cmpsync" hidden><span class="sm mut">Comparer B (barres orange) à A :</span><div class="chips" id="cmpsync-b" style="margin:4px 0 8px"></div></div>
+    <svg id="bars" height="270" aria-label="Histogramme des tensions des 16 compartiments"></svg>
+    <div id="cuewrap"><button type="button" id="tapcue"><span id="tapcue-t">Touchez une barre pour voir le détail complet du compartiment : tensions, valeur M, gradient, GF99, plafond…</span></button></div>
+    <div class="ttline" id="cueline"><button type="button" class="tt-av ttq" id="cueav" data-tip="tip-bars" aria-expanded="false" aria-controls="tip-bars" title="Comment lire ces barres ?" aria-label="Tonton explique comment lire ces barres"></button>Comment lire ces barres ?</div>
+    <div class="ttpop" id="tip-bars" hidden><div class="tt-say" id="tip-bars-t"></div></div>
+    <div id="detail"></div>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.2.1" target="_blank" rel="noopener">§ 2.1-2.2, p. 19-21</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/0auqineAJc4" target="_blank" rel="noopener">La révolution de Haldane</a> ; <a href="https://youtu.be/agKEEcW7RSI" target="_blank" rel="noopener">Algorithme ZH-L16C</a></p>
+  </div>
+  <div class="box">
+    <h2>Profil et plafond</h2>
+    <div class="key"><span><i class="ln" style="background:var(--aqua)"></i>Profondeur</span><span><i style="background:var(--cor);opacity:.5"></i>Zone interdite (plafond)</span><span><i class="ln" style="background:var(--yel)"></i>Instant affiché</span></div>
+    <div class="key" id="key-b" hidden><span><i class="ln" style="background:var(--cmpb)"></i>Profondeur B (tirets)</span><span><i style="background:repeating-linear-gradient(45deg,var(--cmpb) 0 2px,transparent 2px 5px)"></i>Zone interdite B (hachures)</span></div>
+    <div class="chips" style="margin:4px 0 6px"><button type="button" id="zoom" aria-pressed="false">🔍 Zoom sur la remontée</button></div>
+    <svg id="prof" height="270" aria-label="Profil de plongée, touchez pour vous déplacer dans le temps"></svg>
+    <p class="sm mut" style="margin:6px 0 0">Touchez ou glissez sur le profil pour vous déplacer dans la plongée.</p>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.3.3" target="_blank" rel="noopener">§ 3.3, p. 36</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/agKEEcW7RSI" target="_blank" rel="noopener">Algorithme ZH-L16C</a></p>
+    <button type="button" id="cmpbtn" class="cmpbtn" aria-controls="cmp" aria-expanded="false">⇄ Comparer deux réglages</button>
+  </div>
+</section>
+

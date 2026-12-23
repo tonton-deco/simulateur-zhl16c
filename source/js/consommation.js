@@ -1,0 +1,232 @@
+/* Consommation : litres par gaz, cumulés à chaque échantillon. */
+/* Nombre sans décimale inutile : 2 → « 2 », 1,5 → « 1,5 ». */
+const num = x => String(+x.toFixed(1)).replace('.', ',');
+/* Débit d'un plongeur sous stress, avec son calcul. */
+const stressRate = (rmv, name) => `${num(rmv * st.rbf)} L/min (${name}${st.rbf > 1 ? ` de ${num(rmv)} L/min × facteur de stress de ${num(st.rbf)}` : ', sans majoration pour le stress'})`;
+const NUMS = ['sacb', 'sacd', 'vb', 'pb', 'rbt', 'rbf', 'rbn'];
+/* Un bloc (volume, pression) par gaz de déco. */
+const dV = n => (st.dv || {})[n] || st.vd || 7, dP = n => (st.dp || {})[n] || st.pd || 200;
+function decoInputs() {
+  const names = st.circ === 'ccr' && !st.bail ? [] : (sim.G.list || []).map(g => g.name);
+  const el = $('decoset'), key = names.join();
+  el.hidden = !names.length;
+  if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  el.innerHTML = names.map(n => `<label>Bloc ${n} (L)<input type="number" inputmode="decimal" data-n="${n}" data-f="v" min="2" max="20" step="0.5" value="${dV(n)}"></label><label>Pression ${n} (bar)<input type="number" inputmode="numeric" data-n="${n}" data-f="p" min="50" max="300" step="10" value="${dP(n)}"></label>`).join('');
+}
+let GP = null;
+const calcRow = (t, d, l, b, c = '') => `<tr${c}><th scope="row">${t}${d ? `<small>${d.replace(/(\d) (?=(?:min|s|m|bar|L)(?![a-z]))/g, '$1\u00a0')}</small>` : ''}</th><td>${l}</td><td>${b}</td></tr>`;
+/* Remontée en toutes lettres, puis son calcul : débit × pression moyenne × durée. */
+function ascTxt(asc, rate) {
+  const sec = Math.round(asc.min * 60), dur = [Math.floor(sec / 60) ? Math.floor(sec / 60) + ' min' : '', sec % 60 ? sec % 60 + ' s' : ''].filter(Boolean).join(' ');
+  return `De ${num(asc.from)} m à ${asc.to < .05 ? 'la surface' : num(asc.to) + ' m'} en ${dur}${asc.stop ? ', paliers compris' : ''}<br>${num(rate)} × ${f(asc.pm / asc.min, 2)} bar en moyenne × ${f(asc.min, 2)} min`;
+}
+/* Règle des 50 bar : pression à laquelle quitter le fond pour arriver en surface avec 50 bar, seul et au calme. */
+const S50 = 50;
+function calc50(name, asc, V, rbBar, after) {
+  const L = asc.pm * st.sacd, tB = Math.ceil((S50 + L / V) * 10 - 1e-9), rL = Math.round(S50 * V), tL = Math.ceil(S50 * V + L - 1e-9);
+  return `<table>${calcRow(`Remontée (${name})`, '1 plongeur, RMV déco<br>' + ascTxt(asc, st.sacd), (tL - rL) + ' L', f(tB / 10 - S50, 1) + ' bar')}${calcRow('Réserve en surface', `50 bar × ${num(V)} L`, rL + ' L', '50,0 bar')}${calcRow('Quitter le fond à', `En bar : litres ÷ bloc de ${num(V)} L`, tL + ' L', f(tB / 10, 1) + ' bar', ' class="tot"')}</table><p>Arrondi au bar supérieur : <b class="yel">${Math.ceil(S50 + L / V - 1e-9)} bar</b>. Rock bottom avec vos réglages : <b>${rbBar} bar</b>.</p>${after ? `<p>Au-dessus de ${num(after.d)} m, la remontée continue sur ${after.g.name} : le bloc de fond ne baisse plus.</p>` : ''}<p class="mut">Pressions et durées arrondies à l'affichage : le calcul garde toutes les décimales.</p>`;
+}
+/* Jusqu'à quelle profondeur (en mètres entiers) la règle des 50 bar donne au moins le rock bottom,
+   pour une remontée directe sans palier obligatoire, avec ou sans 3 min de palier de sécurité à 5 m. 0 : dès 1 m, elle ne suffit pas. */
+function depth50(V, safe) {
+  const rb = d => { const pm = d / ASC * (PS + pAmb(d)) / 2 + (safe ? 3 * pAmb(5) : 0); return [Math.ceil((st.rbt * pAmb(d) + pm) * st.sacb * st.rbf * st.rbn / V / 10) * 10, S50 + pm * st.sacd / V]; };
+  let d = 0;
+  while (d < 100) { const [need, has] = rb(d + 1); if (has < need - 1e-9) break; d++; }
+  return d;
+}
+/* Cas de panne servant à vérifier la règle, expliqué avec les réglages en cours. */
+const scenAsk = () => st.rbn > 1 ? 'Et si votre binôme tombe en panne d\'air ?' : 'Et en cas de problème au fond ?';
+const scenTxt = () => `<p>La règle des 50 bar suppose que tout se passe bien. Pour savoir si elle suffit aussi en cas de problème, l'appli imagine le pire moment : à la fin du fond, ${st.rbn > 1 ? 'votre binôme n\'a plus d\'air et respire sur votre bloc' : 'un problème survient et vous restez seul sur votre bloc'}. Réglez ici ce scénario :</p>
+  <ul><li><b>Résolution au fond</b> : ${st.rbt > 0 ? `${num(st.rbt)} min passée${st.rbt >= 2 ? 's' : ''} au fond à régler le problème avant de remonter.` : '0 = vous remontez aussitôt.'}</li>
+  <li><b>Facteur de stress</b> : ${num(st.rbf)} = ${st.rbf > 1 ? `on respire ${st.rbf === 2 ? 'deux' : num(st.rbf)} fois plus vite que d'habitude.` : 'on respire comme d\'habitude.'}</li>
+  <li><b>Plongeurs sur le bloc</b> : ${st.rbn > 1 ? '2 = vous et votre binôme.' : '1 = vous seul.'}</li></ul>`;
+function tip50({ t50, rbBar, V, after }) {
+  const who = `${st.rbn > 1 ? st.rbn + ' plongeurs' : '1 plongeur'} sur le bloc, RMV de ${num(st.sacb)} L/min, stress × ${num(st.rbf)}, ${num(st.rbt)} min de résolution au fond`;
+  const cell = d => d >= 100 ? '100 m et plus' : d ? d + ' m' : 'jamais', vols = [...new Set([10, 12, 15, 18, V])].sort((a, b) => a - b);
+  const stops = sim.plan.stops.length > 0, d0 = depth50(V, false), d1 = depth50(V, true), team = st.rbn > 1 ? `à ${st.rbn} sur le même bloc` : 'seul, sous stress';
+  return `<p><b>Ce qu'elle suppose</b> : une remontée normale, seul sur son bloc et au calme. Les 50 bar sont la marge pour l'imprévu.</p>
+    <p><b>Le cadre où elle suffit, d'après ce calcul :</b></p>
+    <ul><li>pleine eau, avec un accès direct à la surface ;</li><li>aucun palier obligatoire ;</li><li>une profondeur qui ne dépasse pas celle du tableau, pour votre bloc.</li></ul>
+    <p>Dans ce cadre, le gaz restant couvre aussi une panne en fin de fond : ${who}.</p>
+    <table class="mini s50"><tr><th>Bloc</th><th>Profondeur max., remontée directe</th><th>Profondeur max., avec 3 min à 5 m</th></tr>${vols.map(v => `<tr${v === V ? ' class="me"' : ''}><td>${num(v)} L</td><td>${cell(depth50(v, false))}</td><td>${(d => d < 5 ? 'ne suffit pas' : cell(d))(depth50(v, true))}</td></tr>`).join('')}</table>
+    <p><b>Sur votre plongée</b> (${st.dep} m, bloc de ${num(V)} L) : ${stops
+      ? `il y a des paliers obligatoires, vous êtes hors de ce cadre. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`
+      : st.dep <= d1 ? `vous êtes dans ce cadre, même avec 3 min à 5 m.`
+      : st.dep <= d0 ? `vous êtes dans ce cadre pour une remontée directe, mais pas si vous ajoutez 3 min à 5 m.`
+      : `vous êtes trop profond pour ce bloc. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`}</p>
+    <p><b>En dehors de ce cadre</b>, elle peut suffire si tout se passe bien, mais plus pour remonter ${team} après une panne. Le rock bottom prend ce cas en compte.</p>
+    <p><b>Comment le tableau est calculé</b> : à chaque profondeur, on compare la pression où la règle fait quitter le fond (50 bar + la remontée normale) au rock bottom, arrondi comme partout aux 10 bar supérieurs. Pour changer le cas de panne, ouvrez « ${scenAsk()} », plus bas.</p>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.2" target="_blank" rel="noopener">§ 6.2, p. 70</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/1Qylh6n_BCU" target="_blank" rel="noopener">Rock Bottom</a></p>`;
+}
+/* Détail d'un besoin sous stress : débit, résolution au fond, remontée sur ce gaz. Les lignes tombent juste sur le total affiché. */
+function calcHtml({ rmv, name, asc, res, L, V, rb, next }) {
+  const up = rb ? Math.ceil : Math.round, rate = rmv * st.rbf * st.rbn, tL = up(L), tB = up(L / V * 10), rows = [];
+  const rL = res ? st.rbt * pAmb(st.dep) * rate : 0, resL = asc.min ? Math.round(rL) : tL, resB = asc.min ? Math.round(rL / V * 10) : tB;
+  const row = (...a) => rows.push(calcRow(...a));
+  row('Débit', `${st.rbn} plongeur${st.rbn > 1 ? 's' : ''} × ${num(rmv)} L/min × stress ${num(st.rbf)}`, num(rate) + ' L/min', '');
+  if (rL) row('Résolution au fond', `${num(st.rbt)} min à ${st.dep} m<br>${num(rate)} × ${f(pAmb(st.dep), 2)} bar × ${num(st.rbt)} min`, resL + ' L', f(resB / 10, 1) + ' bar');
+  if (asc.min) row(`Remontée (${name})`, ascTxt(asc, rate), (rL ? tL - resL : tL) + ' L', f((rL ? tB - resB : tB) / 10, 1) + ' bar');
+  row(rb ? 'Rock bottom' : 'Besoin', `En bar : litres ÷ bloc de ${num(V)} L`, tL + ' L', f(tB / 10, 1) + ' bar', ' class="tot"');
+  return `<table>${rows.join('')}</table>${rb ? `<p>Arrondi aux 10 bar supérieurs : <b class="yel">${rb} bar</b>.</p>` : ''}<p>${next}</p><p class="mut">Pressions et durées arrondies à l'affichage : le calcul garde toutes les décimales.</p>`;
+}
+/* Ajoute le pas i de la remontée au cumul a (durée, pression × durée, profondeurs). */
+function addStep(a, S, i) {
+  const dt = S[i].t - S[i - 1].t;
+  if (!a.min) a.from = S[i - 1].d;
+  a.min += dt; a.pm += dt * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2; a.to = S[i].d;
+  if (dt > 0 && S[i].d > 0 && S[i].d === S[i - 1].d) a.stop = true;
+}
+const ascNew = () => ({ min: 0, pm: 0, from: 0, to: 0, stop: false });
+function gasPlan() {
+  const ccr = st.circ === 'ccr';
+  decoInputs();
+  $('methrow').hidden = ccr; if (ccr) { $('tip-meth').hidden = true; document.querySelector('[data-tip=tip-meth]').setAttribute('aria-expanded', 'false'); } $('numset').hidden = $('rbset').hidden = ccr && !st.bail;
+  const s50 = !ccr && st.meth === 's'; $('s50line').hidden = $('scenline').hidden = !s50; $('rbset').classList.toggle('scen', s50); if (s50) { $('scenq').textContent = $('scenb').title = scenAsk(); $('scenb').setAttribute('aria-label', 'Tonton explique : ' + scenAsk()); $('scenb').setAttribute('aria-expanded', openTips.has('rbset')); $('scen-i').innerHTML = scenTxt(); } $('tip-s50').hidden = !(s50 && openTips.has('tip-s50'));
+  $('ccrcons').hidden = !ccr; $('cons-t').textContent = ccr ? 'Bailout' : 'Consommation';
+  if (ccr) return bailPlan();
+  const S = sim.S, eb = sim.endBottom, bottom = S[0].gas, used = new Map(), cum = [new Map()];
+  for (let i = 1; i < S.length; i++) {
+    const dt = S[i].t - S[i - 1].t, g = S[i - 1].gas, sac = i <= eb ? st.sacb : st.sacd;
+    const l = sac * dt * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2;
+    used.set(g, (used.get(g) || 0) + l);
+    cum.push(new Map(used));
+  }
+  const capB = st.vb * st.pb, atEnd = cum[eb].get(bottom) || 0, total = used.get(bottom) || 0;
+  // Rock bottom : résolution au fond + partie de la remontée sur le gaz de fond, à n plongeurs sous stress
+  const asc = ascNew(); let after = null;
+  for (let i = eb + 1; i < S.length; i++) if (S[i - 1].gas === bottom) addStep(asc, S, i); else after = after || { g: S[i - 1].gas, d: S[i - 1].d };
+  let rbL = st.rbt * pAmb(st.dep) + asc.pm;
+  rbL *= st.sacb * st.rbf * st.rbn;
+  const rbBar = Math.ceil(rbL / st.vb / 10) * 10;
+  const cyl = [];
+  {
+    const pEnd = st.pb - atEnd / st.vb, pSurf = st.pb - total / st.vb;
+    const t50raw = S50 + (total - atEnd) / st.vb, t50 = Math.ceil(t50raw - 1e-9), short50 = st.meth === 's' && t50raw < rbBar;
+    const turn = st.meth === 'rb' ? rbBar : st.meth === 's' ? t50raw : st.pb * 2 / 3;
+    if (st.meth === 's') $('tip-s50-t').innerHTML = tip50({ t50, rbBar, V: st.vb, after });
+    const ok = st.meth === 'rb' ? pEnd >= rbBar - 1e-9 && pSurf >= 0 : st.meth === 's' ? pSurf >= S50 - 1e-9 : atEnd <= capB / 3 + 1e-9 && total <= capB * 2 / 3 + 1e-9;
+    let tRB = sim.tEnd;
+    for (let i = 1; i <= eb; i++) if (st.pb - (cum[i].get(bottom) || 0) / st.vb < rbBar) { tRB = S[i].t; break; }
+    let tTurn = sim.tEnd;
+    for (let i = 1; i <= eb; i++) if (st.pb - (cum[i].get(bottom) || 0) / st.vb < turn) { tTurn = S[i].t; break; }
+    const figs = st.meth === 's'
+      ? [['Quitter le fond à', t50 + ' bar', 'pour garder 50 bar en surface', 'yel'],
+         ['Fin du fond prévue', barTxt(pEnd), (ok ? 'marge +' : 'dépassement ') + Math.abs(Math.round(pEnd - turn)) + ' bar', ok ? 'grn' : 'cor'],
+         ['Arrivée en surface', barTxt(pSurf), pSurf < 0 ? manque(pSurf, st.vb) : 'objectif : au moins 50 bar', ok ? '' : 'cor']]
+      : st.meth === 'rb'
+      ? [['Rock bottom', rbBar + ' bar', 'remontée obligatoire dès ' + rbBar + ' bar', 'yel'],
+         pEnd >= rbBar
+           ? ['Limite atteinte en premier', 'Temps de fond', `${Math.round(pEnd)} bar restants à la fin des ${st.bot} min, RB jamais atteint`, 'grn']
+           : ['Limite atteinte en premier', 'RB à ' + mmss(tRB), `plan à raccourcir : RB atteint après ${Math.max(0, Math.floor(tRB - st.dep / st.vdesc))} min de fond sur ${st.bot} prévues`, 'cor'],
+         ['Arrivée en surface', barTxt(pSurf), pSurf >= 0 ? 'consommation normale' : manque(pSurf, st.vb), pSurf >= 0 ? '' : 'cor']]
+      : [['Demi-tour', Math.round(turn) + ' bar', 'un tiers consommé : on remonte', 'yel'],
+         ['Fin du fond prévue', barTxt(pEnd), (pEnd >= turn - 1e-9 ? 'marge +' : 'dépassement ') + Math.abs(Math.round(pEnd - turn)) + ' bar', pEnd >= turn - 1e-9 ? 'grn' : 'cor'],
+         ['Arrivée en surface', barTxt(pSurf), pSurf < 0 ? manque(pSurf, st.vb) : 'réserve visée ≥ ' + Math.round(st.pb / 3) + ' bar', pSurf >= st.pb / 3 - 1e-9 ? '' : 'cor']];
+    const fond = t => Math.max(0, Math.floor(t - st.dep / st.vdesc)), qui = st.rbn > 1 ? st.rbn + ' plongeurs' : 'le plongeur';
+    let tip = st.meth === 's'
+      ? `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le gaz, avec un départ du fond à ${t50} bar. On quitte le fond à la première atteinte.</p>` + (ok
+        ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, et ${Math.round(pSurf)} bar en surface.</p>`
+        : `<p><b>Ici, c'est le gaz :</b> le manomètre passe sous ${t50} bar à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. En restant jusqu'au bout, ${pSurf < 0 ? 'le bloc serait vide avant la surface' : `il ne resterait que ${Math.round(pSurf)} bar en surface`}.</p>`)
+        + `<p><b>À comparer :</b> avec vos réglages, le rock bottom fait quitter le fond à ${rbBar} bar. ${short50 ? 'Il prévoit une panne en fin de fond, la règle des 50 bar non.' : 'Ici, la règle des 50 bar est donc au moins aussi prudente.'}</p>`
+      : st.meth === 'rb'
+      ? `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le gaz. On quitte le fond à la première atteinte.</p>` + (rbBar > st.pb
+        ? `<p><b>Ici, rien ne tient :</b> le rock bottom (${rbBar} bar) dépasse la pression du bloc (${st.pb} bar). Même en remontant tout de suite, le bloc ne suffirait pas à ramener ${qui} en cas de panne. Il faut un plus gros bloc, ou une plongée moins profonde.</p>`
+        : pEnd >= rbBar
+        ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - rbBar)} bar au-dessus du rock bottom (${rbBar} bar). On remonte à l'heure prévue.</p>`
+        : `<p><b>Ici, c'est le gaz :</b> le manomètre touche le rock bottom (${rbBar} bar) à ${mmss(tRB)}, après ${fond(tRB)} min de fond sur ${st.bot} prévues. Il faut remonter à ce moment-là, même s'il reste du temps : au-delà, le bloc ne suffit plus pour ramener ${qui} en cas de panne. Pour tenir le plan : raccourcir le fond, prendre un bloc plus gros ou plonger moins profond.</p>`)
+        + (pSurf >= 0 ? `<p><b>${pEnd >= rbBar ? 'À retenir' : 'Attention au piège'} :</b> l'arrivée en surface (${Math.round(pSurf)} bar) suppose que tout se passe bien, en suivant le plan saisi. Le rock bottom couvre l'autre cas : une panne au pire moment, en fin de fond, ${st.rbn > 1 ? `à ${st.rbn} sur un seul bloc et ` : ''}sous stress, soit ${Math.ceil(rbL)} L (${rbBar} bar).</p>` : '')
+      : `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le premier tiers du bloc. Le demi-tour est à ${Math.round(turn)} bar (${st.pb} − ${st.pb} ÷ 3). On quitte le fond à la première atteinte.</p>` + (pEnd >= turn - 1e-9
+        ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - turn)} bar avant le demi-tour.</p>`
+        : `<p><b>Ici, c'est le gaz :</b> le tiers est consommé à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. On remonte à ce moment-là.</p>`)
+        + `<p>Le dernier tiers est la réserve : il devrait rester au moins ${Math.round(st.pb / 3)} bar en surface (ici ${Math.round(pSurf)} bar). La règle des tiers est faite pour la plongée sous plafond. En pleine eau avec paliers, le rock bottom est plus adapté.</p>`;
+    cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, figs, tip,
+      calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc, res: true, L: rbL, V: st.vb, rb: rbBar, next: after
+        ? `<b>Jusqu'où va ce calcul ?</b> Jusqu'à ${num(after.d)} m, au passage sur ${after.g.name}. Ensuite, chaque plongeur est supposé respirer son propre bloc de déco. La perte d'un bloc de déco n'est donc pas couverte par ce rock bottom.`
+        : `<b>Jusqu'où va ce calcul ?</b> Jusqu'à la surface : toute la remontée prévue se fait sur le bloc de fond.` }) : st.meth === 's' ? calc50(bottom.name, asc, st.vb, rbBar, after) : '',
+      note: (st.meth === 'rb' && rbBar > st.pb ? 'Rock bottom supérieur au contenu du bloc : plan infaisable avec ce bloc. ' : '') + (short50 ? `Quitter le fond à ${t50} bar suffit si tout se passe bien, pas pour remonter ${st.rbn > 1 ? `à ${st.rbn} sur ce bloc` : 'sous stress'} après une panne : avec vos réglages, il faudrait quitter le fond à ${rbBar} bar (rock bottom). ` : '') + (pSurf < 0 ? 'Bloc vide avant la surface. ' : '') });
+  }
+  for (const [g, l] of used) {
+    if (g === bottom) continue;
+    const V = dV(g.name), P0 = dP(g.name), pSurf = P0 - l / V, need15 = l * 1.5;
+    cyl.push({ g, name: g.name + ' (déco)', V, P0, need: l, pSurf, turn: P0 - need15 / V, ok: need15 <= V * P0 + 1e-9,
+      note: `Besoin ${Math.round(l)} L, ${Math.round(l / V)} bar ; avec la réserve d'un tiers ${Math.round(need15)} L, ${Math.round(need15 / V)} bar. Reste ${Math.round(pSurf)} bar en surface.` });
+  }
+  GP = { cum, cyl, rbBar };
+  renderGas();
+}
+/* CCR : la boucle consomme l'O2 métabolique (≈ 1 L/min) quelle que soit la profondeur : non simulée.
+   Bailout : gaz pour remonter en circuit ouvert depuis la fin du fond (point le plus défavorable d'un profil carré). */
+function bailPlan() {
+  const S = sim.S, eb = sim.endBottom, used = new Map(), cum = [new Map()], ascs = new Map();
+  if (!st.bail) {
+    $('ccrcons').textContent = 'Sur la boucle, la consommation ne dépend pas de la profondeur : le plongeur consomme son O₂ métabolique (environ 1 L/min) et un peu de diluant à chaque descente. Elle n\'est pas simulée. Choisis « En bailout » dans les réglages pour calculer le gaz de secours.';
+    GP = { cum: S.map(() => new Map()), cyl: [], rbBar: 0 };
+    $('cyls').innerHTML = '<p class="sm mut">Aucun bloc à dimensionner en remontée sur la boucle.</p>';
+    return;
+  }
+  const k = st.rbf * st.rbn, b0 = sim.bottom;
+  used.set(b0, st.rbt * pAmb(st.dep) * st.sacb * k);
+  for (let i = 1; i < S.length; i++) {
+    if (i > eb) {
+      const g = S[i].sg, sac = g === b0 ? st.sacb : st.sacd;
+      if (!ascs.has(g)) ascs.set(g, ascNew());
+      addStep(ascs.get(g), S, i);
+      used.set(g, (used.get(g) || 0) + sac * k * (S[i].t - S[i - 1].t) * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2);
+    }
+    cum.push(new Map(i > eb ? used : []));
+  }
+  const cyl = [];
+  for (const [g, l] of used) {
+    const isB = g === b0, V = isB ? st.vb : dV(g.name), P0 = isB ? st.pb : dP(g.name), bar = l / V;
+    cyl.push({ g, name: g.name.replace(' bailout', '') + (isB ? ' (bailout fond)' : ' (bailout déco)'), V, P0, need: l, pSurf: P0 - bar, turn: P0 - bar, ok: l <= V * P0 + 1e-9,
+      calc: calcHtml({ rmv: isB ? st.sacb : st.sacd, name: g.name.replace(' bailout', ''), asc: ascs.get(g) || ascNew(), res: isB, L: l, V, rb: 0, next: used.size > 1
+        ? 'Chaque gaz est compté sur sa partie de la remontée. La perte d\'un bloc de bailout n\'est pas couverte.'
+        : 'Ce gaz est compté jusqu\'à la surface.' }),
+      note: `Besoin ${Math.round(l)} L, soit ${Math.round(bar)} bar${isB && st.rbt ? `, dont ${f(st.rbt, 1)} min de résolution au fond` : ''}. ${l <= V * P0 + 1e-9 ? `Reste ${Math.round(P0 - bar)} bar à l'arrivée.` : 'Bloc trop petit.'}` });
+  }
+  $('ccrcons').textContent = `Gaz de secours pour quitter le fond en circuit ouvert au pire moment, la fin du fond : ${st.rbt > 0 ? `${num(st.rbt)} min de résolution à ${st.dep} m, puis ` : ''}toute la remontée en bailout, paliers compris. Il est prévu pour ${st.rbn > 1 ? st.rbn + ' plongeurs qui respirent chacun' : '1 plongeur qui respire'} ${stressRate(st.sacb, 'RMV fond')} sur le bailout fond et ${stressRate(st.sacd, 'RMV déco')} sur les gaz de déco.`;
+  GP = { cum, cyl, rbBar: 0 };
+  renderGas();
+}
+function renderGas() {
+  const calc = (c, i) => c.calc ? `<button type="button" class="calcq" data-calc="calc-${i}" aria-expanded="${openTips.has('calc-' + i)}" aria-controls="calc-${i}">Voir le calcul</button><div class="calc" id="calc-${i}"${openTips.has('calc-' + i) ? '' : ' hidden'}>${c.calc}</div>` : '';
+  $('cyls').innerHTML = GP.cyl.map((c, i) => {
+    const pct = v => Math.max(0, Math.min(100, v / c.P0 * 100));
+    if (c.figs) return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${st.meth === 's' ? (c.ok ? 'règle respectée' : 'règle non respectée') : c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>
+      <div class="figs">${c.figs.map(x => `<div><div class="k">${x[0]}</div><div class="v ${x[3]}">${x[1]}</div><div class="n">${x[2]}</div></div>`).join('')}</div>${calc(c, i)}
+      <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pEnd)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
+      ${c.note ? `<div class="tt ttwarn" role="alert"><span class="tt-av"></span><div class="tt-say">${c.note}</div></div>` : ''}<div class="n">Barre : pression en fin de fond ; repère jaune : ${st.meth === 'rb' ? 'rock bottom' : st.meth === 's' ? 'pression à laquelle quitter le fond' : 'demi-tour'}.</div>
+      <div class="ttline" style="margin-top:8px"><button type="button" class="tt-av ttq" data-tip="tip-gas" aria-expanded="${openTips.has('tip-gas')}" aria-controls="tip-gas" title="Qu'est-ce qui fait remonter en premier ?" aria-label="Tonton explique ce qui fait remonter en premier"></button>Qu'est-ce qui fait remonter en premier ?</div>
+      <div class="ttpop" id="tip-gas"${openTips.has('tip-gas') ? '' : ' hidden'}><div class="tt-say">${c.tip}</div></div></div>`;
+    return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>
+      <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pSurf)}%"></div><div class="use" style="width:${100 - pct(c.pSurf)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
+      <div class="n">${c.note}</div>${calc(c, i)}</div>`;
+  }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '');
+  if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
+  $('rbset').hidden = st.meth === 't' || (st.meth === 's' && !openTips.has('rbset'));
+  $('methnote').textContent = st.meth === 's' ? 'Règle des 50 bar : quitter le fond à temps pour arriver en surface avec 50 bar.' : st.meth === 'rb'
+    ? 'Détail du calcul : « Voir le calcul », dans « Bilan des blocs ».'
+    : 'Règle des tiers : le fond ne doit pas consommer plus d\'un tiers du bloc, la plongée entière pas plus de deux tiers.';
+  document.querySelectorAll('#meth button').forEach(b => b.classList.toggle('on', b.dataset.m === st.meth));
+}
+function gasNow(i) {
+  const s = sim.S[i], gq = s.gas.ccr ? ['x-o2', 'Comment est calculée la PpO₂ de la boucle ?'] : [st.circ === 'ccr' ? 'cons-t' : 'methrow', 'Pression du bloc et rock bottom : que veut dire cette case ?'];
+  if ($('gasq').dataset.open !== gq[0]) { $('gasq').dataset.open = gq[0]; $('gasq').href = '#' + gq[0]; $('gasq').title = gq[1]; $('gasq').setAttribute('aria-label', gq[1]); }
+  if (s.gas.ccr) {
+    const pa = pAmb(s.d), pp = ppO2(s.gas, pa);
+    $('r-gas-k').textContent = 'PpO₂ de la boucle';
+    const el = $('r-gas'); el.textContent = f(pp, 2) + ' bar'; el.className = 'v aq';
+    $('r-gas-n').textContent = pp < s.gas.sp - 1e-3 ? (pa <= s.gas.sp + 1e-9 ? `setpoint ${spf(s.gas.sp)} impossible : O₂ pur à ${f(pa, 2)} bar ambiants` : `setpoint ${spf(s.gas.sp)}`) : pp > s.gas.sp + 1e-3 ? `au-dessus du setpoint ${spf(s.gas.sp)} : diluant pur` : `setpoint ${spf(s.gas.sp)} · diluant ${s.gas.dil}`;
+    return;
+  }
+  if (st.circ === 'ccr' && !GP.cyl.length) return;
+  const c = GP.cyl.find(x => x.g === s.gas) || GP.cyl[0], l = GP.cum[i].get(c.g) || 0, p = c.P0 - l / c.V;
+  $('r-gas-k').textContent = 'Bloc en cours · ' + c.g.name;
+  const el = $('r-gas'); el.textContent = barTxt(p);
+  el.className = 'v ' + (p < 0 ? 'cor' : c === GP.cyl[0] && st.meth === 'rb' && p < GP.rbBar && s.t <= sim.tEnd + 1e-9 ? 'cor' : 'aq');
+  const b = GP.cyl[0], pb = b.P0 - (GP.cum[i].get(b.g) || 0) / b.V;
+  $('r-gas-n').textContent = c !== b ? `fond ${Math.round(pb)} bar` : s.t <= sim.tEnd + 1e-9 ? (st.meth === 'rb' ? `rock bottom ${Math.round(b.turn)} bar` : st.meth === 's' ? `50 bar en surface : remontée à ${Math.ceil(b.turn - 1e-9)} bar` : `tiers : remontée à ${Math.round(b.turn)} bar`) : `${Math.round((GP.cum[i].get(c.g) || 0))} L consommés`;
+  if (p < 0) $('r-gas-n').textContent = manque(p, c.V);
+}
+

@@ -1,0 +1,53 @@
+/* Contrôle des fichiers mis en ligne : assemblage, liste du cache hors ligne, liens internes. */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+import vm from 'node:vm';
+import { assembler, construireApercu } from '../outils/construire.mjs';
+
+const RACINE = join(import.meta.dirname, '..'), SITE = join(RACINE, 'site');
+const lire = f => readFileSync(join(SITE, f), 'utf8'), page = lire('index.html');
+
+test('tous les morceaux de source/ sont utilisés, une seule fois', () => {
+  const dir = d => readdirSync(join(RACINE, 'source', d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? dir(join(d, e.name)) : [join(d, e.name)]);
+  const textes = dir('').filter(f => !f.endsWith('.png')).map(f => readFileSync(join(RACINE, 'source', f), 'utf8')).join('\n');
+  for (const f of dir('').filter(f => f !== 'page.html')) {
+    const n = f.endsWith('.png') ? Math.min(1, textes.split(`@image(${f})`).length - 1) : textes.split(`@inclure ${f}\n`).length - 1;
+    assert.equal(n, 1, `source/${f} inclus ${n} fois`);
+  }
+  assert.equal(page, assembler());
+});
+
+test('le code de la page est lisible par le navigateur', () => {
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(scripts.length >= 4);
+  scripts.forEach(s => new vm.Script(s));
+  new vm.Script(lire('sw.js'));
+});
+
+test('hors ligne : chaque fichier de la liste existe, et la page n\'en demande aucun autre', () => {
+  const liste = vm.runInNewContext(lire('sw.js').match(/const FILES = (\[[\s\S]*?\]);/)[1]).map(f => f.replace('./', ''));
+  for (const f of liste) assert.ok(existsSync(join(SITE, f)), `${f} est dans sw.js mais pas dans site/`);
+  const demandes = [...page.matchAll(/<(?:link|img|script)\b[^>]*?\b(?:href|src)="([^":]+)"/g)].map(m => m[1])
+    .concat([...lire('fonts/fonts.css').matchAll(/url\(['"]?([^'")]+)/g)].map(m => 'fonts/' + m[1].replace('./', '')),
+      JSON.parse(lire('manifest.webmanifest')).icons.map(i => i.src));
+  assert.ok(demandes.length > 10);
+  for (const f of demandes) assert.ok(liste.includes(f), `${f} est utilisé mais absent de la liste de sw.js`);
+});
+
+test('chaque identifiant est unique et chaque lien interne mène quelque part', () => {
+  const html = page.replace(/<script>[\s\S]*?<\/script>/g, ''), ids = [...html.matchAll(/\sid="([^"$]+)"/g)].map(m => m[1]);
+  assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), []);
+  const cibles = [...page.matchAll(/(?:href="#|data-open="|data-tip="|aria-controls="|xr\(')([\w-]+)["']/g)].map(m => m[1]);
+  // Encadrés créés par le code
+  const parLeCode = [...page.matchAll(/id="([\w-]+)"/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(cibles)].filter(c => !ids.includes(c) && !parLeCode.includes(c)), []);
+});
+
+test('la page d\'aperçu se construit, sans compteur ni installation', () => {
+  construireApercu();
+  const a = readFileSync(join(RACINE, 'apercu/index.html'), 'utf8');
+  assert.doesNotMatch(a, /goatcounter|serviceWorker|manifest\.webmanifest|fonts\/fonts\.css/i);
+  assert.match(a, /<\/body><\/html>\n$/);
+});

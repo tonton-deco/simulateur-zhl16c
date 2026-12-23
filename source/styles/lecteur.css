@@ -1,0 +1,46 @@
+/* Lecteur */
+.player{display:flex;gap:10px;align-items:center;margin-top:8px}
+button{font:600 16px Barlow,sans-serif;color:var(--ink);background:var(--line);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button.on{background:var(--aqua);color:var(--deep)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#vit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 0}#vit span{color:var(--mut);font-size:14px}#vit button{font-size:14px;padding:0 12px}
+#play{min-width:112px;white-space:nowrap;background:var(--yel);color:var(--deep)}
+input[type=range]{width:100%;height:44px;accent-color:var(--aqua);margin:0}
+#cur{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}
+#cur::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(79,209,217,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+#cur::-moz-range-track{height:8px;border-radius:4px;background:rgba(79,209,217,.45)}
+#cur::-webkit-slider-thumb{-webkit-appearance:none;width:62px;height:26px;margin-top:-9px;border:0;background:url(@image(images/plongeur.png)) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#cur::-moz-range-thumb{width:62px;height:26px;border:0;border-radius:0;background:url(@image(images/plongeur.png)) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#cur.narc::-webkit-slider-thumb{background-image:none;filter:none}
+#cur.narc::-moz-range-thumb{background-image:none;filter:none}
+#cur.dead::-webkit-slider-thumb{background-image:url(@image(images/tete-de-mort.png))}
+#cur.dead::-moz-range-thumb{background-image:url(@image(images/tete-de-mort.png))}
+#cur.coffin::-webkit-slider-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 124 52%22%3E%3Cpath d=%22M4 17 38 5 120 14V38L38 47 4 35Z%22 fill=%22%237a4a24%22 stroke=%22%232c1708%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M11 20.5 39 11 113 18.5V33.5L39 41 11 31.500Z%22 fill=%22%2396602f%22 stroke=%22%2357310f%22 stroke-width=%221.500%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M25 26H72M42 17V35%22 stroke=%22%23f0d48a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}
+#cur.coffin::-moz-range-thumb{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 124 52%22%3E%3Cpath d=%22M4 17 38 5 120 14V38L38 47 4 35Z%22 fill=%22%237a4a24%22 stroke=%22%232c1708%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M11 20.5 39 11 113 18.5V33.5L39 41 11 31.500Z%22 fill=%22%2396602f%22 stroke=%22%2357310f%22 stroke-width=%221.500%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M25 26H72M42 17V35%22 stroke=%22%23f0d48a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}
+.curw{position:relative;flex:1;min-width:0;display:flex;align-items:center}.curw #cur{flex:1;width:100%}
+#curfx{position:absolute;top:50%;left:0;width:87px;height:36px;margin:-18px 0 0 -43px;pointer-events:none;z-index:2}
+#curfx .dv{position:absolute;inset:0;background:url(@image(images/plongeur-narcose.png)) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transform-origin:50% 60%;animation:ivre 1.4s ease-in-out infinite}
+#curfx .orb{position:absolute;left:76%;top:-12px;width:34px;height:34px;margin-left:-17px;animation:orb 1.8s linear infinite}
+#curfx .orb i{position:absolute;font-style:normal;font-size:13px;line-height:1;color:#ffd23f;text-shadow:0 0 2px #3a2a00}
+#curfx .orb i:nth-child(1){left:11px;top:-6px}#curfx .orb i:nth-child(2){left:30px;top:20px;color:#fff0a8}#curfx .orb i:nth-child(3){left:-8px;top:20px}
+#curfx .hic{position:absolute;top:-8px;left:calc(100% + 6px);background:#fff;color:#0b2540;font:800 13px/1 var(--hd);padding:4px 8px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#curfx .hic::after{content:"";position:absolute;right:100%;top:50%;margin-top:-5px;border:5px solid transparent;border-right-color:#fff}
+#curfx.ouf .dv,#curfx.ouf .orb,#curfx.ouf .hic,#curfx:not(.ouf) .ouft{display:none}
+#curfx .ouft{position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);background:#fff;color:#0b2540;font:800 14px/1 var(--hd);padding:6px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#curfx .ouft::after{content:"";position:absolute;top:100%;left:calc(50% - var(--dx,0px));margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+@keyframes ivre{0%,100%{transform:rotate(-12deg) translateY(-2px)}50%{transform:rotate(10deg) translateY(3px)}}
+@keyframes orb{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#curfx .dv,#curfx .orb{animation:none}#curfx .dv{transform:rotate(-10deg)}}
+.planwarn{border:2px solid var(--cor);background:#3a0d0d;color:#ffd9d3;border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:15px;max-width:none}
+.stops.danger,.sum.danger{background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,107,87,.10) 10px 20px);border-radius:8px}
+.cmptab .nodive{color:#ff8a7a;font-weight:700;white-space:nowrap}
+#stopdlg{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(2,12,28,.6);padding:16px}
+#stopdlg[hidden]{display:none}
+#stopdlg .box2{max-width:420px;background:#b3120a;color:#fff;border:2px solid #ff8a7a;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#stopdlg h3{margin:0 0 6px;font:800 19px var(--hd);letter-spacing:.03em}
+#stopdlg p{margin:0 0 12px;font-size:15px}
+#stopdlg .acts{display:flex;gap:10px;flex-wrap:wrap}
+#stopdlg .acts button{flex:1 1 150px;background:#fff;color:#7d1a0c}
+#stopdlg .acts button.sec{background:transparent;color:#fff;border:2px solid #fff}
+#cur:focus-visible{outline:2px solid var(--yel);outline-offset:2px;border-radius:6px}
+

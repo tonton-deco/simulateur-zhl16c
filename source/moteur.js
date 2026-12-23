@@ -264,4 +264,3 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
 }
 
 if (typeof module !== 'undefined') module.exports = { cnsLimit, gasDensity, oxTox, ZH, seg, insp, ppO2, planAscent, simulate, ceilBar, pAmb, ndlAt, makeGas, switchDepth, PS, PH2O };
-

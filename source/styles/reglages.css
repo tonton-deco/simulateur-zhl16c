@@ -1,0 +1,26 @@
+.ctl{display:grid;gap:4px 18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:flex;justify-content:space-between;font-size:15px;color:var(--mut)}
+label output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chips button{font-size:15px;padding:0 12px}
+.warn{color:var(--cor);font-size:14px;min-height:1em}
+.tip{background:var(--card);border-radius:10px;padding:8px 12px;font-size:15px;margin:4px 0 0;max-width:none}
+.tip a{color:var(--yel);font-weight:600;white-space:nowrap}
+.sig{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
+.sig:hover,.sig[aria-expanded="true"]{text-decoration-style:solid;color:var(--aqua)}
+.sig:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+#sigpop{position:absolute;z-index:1000;width:min(340px,calc(100vw - 16px));background:#eaf7ff;color:#06264a;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#sigpop::before{content:"";position:absolute;left:var(--ax,20px);border:7px solid transparent}
+#sigpop.dn::before{top:-7px;border-top:0;border-bottom-color:#eaf7ff}
+#sigpop.up::before{bottom:-7px;border-bottom:0;border-top-color:#eaf7ff}
+#sigpop b{color:#0b6cb8}#sigpop p{margin:0}
+#sigpop .all{display:inline-block;margin-top:6px;color:#0b6cb8;font-weight:600;font-size:14px}
+.ptitle{margin:0 0 4px}.ptxt{margin:0 0 6px;font-size:15px;max-width:none}
+#backbtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:900;min-height:44px;padding:0 18px;border-radius:22px;background:var(--yel);color:#0b2540;font:700 16px var(--hd);box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}
+.sigles{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:8px 0 4px;font-size:15px}.sigles dt{font-weight:700;color:var(--aqua)}.sigles dd{margin:0}
+@media(max-width:520px){.sigles{grid-template-columns:1fr;gap:2px}.sigles dd{margin:0 0 8px}}
+.gfx{margin-top:8px;padding:8px 12px}
+.gfx summary{font-size:16px;min-height:28px}
+.gfx p{font-size:15px;max-width:none;margin:6px 0}
+.legal{border:1.5px solid var(--cor);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:15px;margin:6px 0;max-width:none}

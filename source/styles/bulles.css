@@ -1,0 +1,39 @@
+.tt-av{flex:none;width:46px;height:46px;border-radius:50%;background:url(@image(images/avatar.png)) center/cover;box-shadow:0 2px 8px rgba(0,10,30,.45);position:relative}
+.tt-av.big{width:84px;height:84px}
+.tt-av.doubt::after{content:"🤔";position:absolute;right:-6px;bottom:-4px;font-size:22px;line-height:1;background:#fff;border-radius:50%;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tt-av.ok::after{content:"👌";position:absolute;right:-6px;bottom:-4px;font-size:22px;line-height:1;background:#fff;border-radius:50%;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:16px;margin:0 0 8px}
+.brand h1{font:200 clamp(36px,8vw,58px)/1.02 'Fira Sans',var(--hd);color:#dff4ff;text-shadow:0 0 14px rgba(120,200,255,.55);margin:0}
+.brand .h1sub{margin:2px 0 0}
+.tt{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.tt-say{position:relative;background:#eaf7ff;color:#0a3a6b;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.4;max-width:62ch}
+.tt-say::before{content:"";position:absolute;left:-7px;top:14px;border:7px solid transparent;border-right-color:#eaf7ff;border-left:0}
+.tt-say b{color:#0a3a6b}
+.tt-say a{color:#0b5cad}
+.ttq{width:44px;height:44px;border:0;padding:0;cursor:pointer;margin:0}
+.ttq::after{content:"!";position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#e03131;color:#fff;font:700 12px/18px var(--hd);text-align:center;border:2px solid var(--card)}
+.ttq[aria-expanded=true]::after{content:"×"}
+.ttq:focus-visible{outline:2px solid var(--yel);outline-offset:3px}
+.ttrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.ttrow .ttq{margin:6px 0 2px}
+.ttrow .chips{margin:0}
+.ttpop{margin:10px 0 12px}
+.ttpop .tt-say{max-width:none}
+.ttpop .tt-say::before{left:var(--ax,14px);top:-7px;border:7px solid transparent;border-bottom-color:#eaf7ff;border-top:0}
+.ttpop .tt-say p{margin:0 0 .5em}.ttpop .tt-say p:last-child{margin:0}
+.ttpop .refs{margin:.6em 0 0;color:#3b6a96}.ttpop .refs a{color:#0b5cad}
+.wip{position:relative}
+.wip::after{content:"🚧";position:absolute;top:-10px;right:-8px;font-size:15px;line-height:1;background:var(--card);border-radius:50%;padding:2px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ttline{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}
+#detail .ttline{margin:12px 0}
+.autopause{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;padding:10px 12px;border:1.5px solid var(--yel);border-radius:10px;font-size:15px;line-height:1.4}.autopause span{flex:1 1 220px}
+#resume{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--aqua);color:var(--deep);cursor:pointer}
+.rbhead{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:6px 0 2px;color:var(--mut);font-size:14px}
+.ttdead .skull{flex:none;width:46px;height:46px;border-radius:50%;background:#b3120a;color:#fff;font:400 32px/42px "DejaVu Sans","Segoe UI Symbol",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 0 0 3px #b3120a}
+.ttdead .tt-say{background:#b3120a;color:#fff;border:2px solid #ff8a7a;font-weight:600}
+.ttdead .tt-say::before{border-right-color:#ff8a7a;left:-9px}
+.ttdead .tt-say p{margin:0 0 .45em}.ttdead .tt-say p:last-child{margin:0}
+.ttdead strong{font-weight:800;letter-spacing:.04em}
+.ttwarn .tt-say{background:#fff0ed;color:#7d1a0c;border:2px solid var(--cor);font-weight:600}
+.ttwarn .tt-say::before{border-right-color:var(--cor);left:-9px}
+.ttwarn .tt-say p{margin:0 0 .45em}.ttwarn .tt-say p:last-child{margin:0}
+.ttwarn .tt-say .ko{color:inherit}

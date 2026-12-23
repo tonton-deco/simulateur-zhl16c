@@ -1,0 +1,33 @@
+/* Gaz */
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:6px 0 10px}
+@media(min-width:560px){.num{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.num label{display:block;font-size:14px}
+.num input{display:block;width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--deep);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;margin-top:3px}
+.cyl{margin:10px 0 14px}
+.cyl .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+.cyl .hd b{font:600 18px var(--hd)}
+.tank{position:relative;height:26px;background:var(--deep);border-radius:6px;overflow:hidden;margin:5px 0}
+.tank .use{position:absolute;top:0;bottom:0;right:0;background:var(--aqua);opacity:.35}
+.tank .left{position:absolute;top:0;bottom:0;left:0;background:var(--aqua)}
+.tank .rb{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--yel)}
+.tank.ko .left{background:var(--cor)}
+.cyl .n{font-size:14px;color:var(--mut)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+@media(max-width:559px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs>div:nth-child(2){grid-column:1/-1;order:-1}}
+.figs>div{background:var(--deep);border-radius:10px;padding:8px 10px}
+.figs .k{font-size:13px;color:var(--mut)}
+.figs .v{font:600 clamp(22px,6vw,28px)/1.1 var(--hd)}
+.figs .n{font-size:13px}
+.figs .v.yel{color:var(--yel)}.figs .v.grn{color:var(--grn)}.figs .v.cor{color:var(--cor)}
+/* Détail du calcul de gaz */
+.calcq{font:600 15px Barlow,sans-serif;color:var(--aqua);background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;margin:8px 0 6px;cursor:pointer;text-align:left}
+.calcq::before{content:'▸';display:inline-block;margin-right:8px}.calcq[aria-expanded=true]::before{transform:rotate(90deg)}
+.calc{background:var(--deep);border-radius:10px;padding:6px 12px 10px;margin:0 0 10px}
+.calc table{width:100%;border-collapse:collapse;font-size:15px}
+.calc th,.calc td{padding:8px 0;text-align:right;vertical-align:top;white-space:nowrap;font-weight:500;border-bottom:1px solid var(--line)}
+.calc th{text-align:left;white-space:normal;padding-right:10px}.calc td+td{padding-left:12px}
+.calc small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.calc .tot>*{font-weight:700;border-bottom:0}.calc p{font-size:14px;margin:6px 0 0;max-width:none}.calc p b.yel{color:var(--yel)}
+.scenline{margin:12px 0 8px}#scen-t{display:none;grid-column:1/-1;margin:0}#scen-t p{margin:0 0 6px;max-width:none}#scen-t ul{margin:0;padding-left:20px}#scen-t li{margin:3px 0}#rbset.scen #scen-t{display:block}#rbset.scen .rbhead,#rbset.scen #tip-rb{display:none}
+.s50{margin:8px 0;font-size:15px}.s50 th,.s50 td{padding:5px 9px;border-color:#9cc7e4}.s50 th{white-space:normal;text-align:center}.s50 .me td{font-weight:700;background:#c4e6fa}.tt-say ul{margin:4px 0 8px;padding-left:20px}
+.ok{color:var(--grn);font-weight:600}.ko{color:var(--cor);font-weight:600}

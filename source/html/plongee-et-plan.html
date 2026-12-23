@@ -1,0 +1,72 @@
+<section class="band charts" id="reglages">
+  <div class="box">
+    <h2>Plongée</h2>
+    <div class="ctl">
+      <div><label for="dep">Profondeur <output id="dep-o">30 m</output></label><input type="range" id="dep" min="10" max="100" step="1" value="30"></div>
+      <div><label for="bot">Durée au fond <output id="bot-o">15 min</output></label><input type="range" id="bot" min="5" max="60" step="1" value="15"></div>
+      <div><label for="vdesc">Vitesse de descente <output id="vdesc-o">20 m/min</output></label><input type="range" id="vdesc" min="5" max="30" step="1" value="20"></div>
+    </div>
+    <label style="margin-top:6px">Circuit</label>
+    <div class="chips" id="circ" role="group" aria-label="Circuit"><button type="button" data-c="oc">Circuit ouvert</button><button type="button" data-c="ccr" class="wip" title="Mode recycleur en chantier : encore expérimental, résultats à vérifier">Recycleur CCR (PpO₂ constante)</button></div>
+    <label style="margin-top:6px" id="gas-l">Gaz de fond</label>
+    <div class="chips" id="gas"></div>
+    <div class="ctl">
+      <div><label for="fo2">O₂ <output id="fo2-o">21 %</output></label><input type="range" id="fo2" min="8" max="40" step="1" value="21"></div>
+      <div><label for="fhe">Hélium <output id="fhe-o">0 %</output></label><input type="range" id="fhe" min="0" max="80" step="1" value="0"></div>
+    </div>
+    <p class="sm" id="gasinfo" style="margin:2px 0 4px"></p>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.1.4" target="_blank" rel="noopener">§ 1.4, p. 8</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.2" target="_blank" rel="noopener">§ 7.2, p. 77</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/XLG2ElAkzHA" target="_blank" rel="noopener">Physique de la plongée</a></p>
+    <div id="moddead" class="tt ttdead" hidden role="alert"><span class="skull" aria-hidden="true">☠︎</span><div class="tt-say" id="moddead-t"></div></div>
+    <div id="modbox" class="tt ttwarn" hidden role="alert"><span class="tt-av"></span><div class="tt-say" id="mod"></div></div>
+    <div id="ccrset" hidden>
+      <div class="ctl">
+        <div><label for="spl">Setpoint bas (descente) <output id="spl-o">0,7</output></label><input type="range" id="spl" min="0.4" max="1.0" step="0.05" value="0.7"></div>
+        <div><label for="spsw">Passage au setpoint haut à <output id="spsw-o">10 m</output></label><input type="range" id="spsw" min="0" max="30" step="1" value="10"></div>
+        <div><label for="sph">Setpoint haut (fond et remontée) <output id="sph-o">1,3</output></label><input type="range" id="sph" min="1.0" max="1.5" step="0.05" value="1.3"></div>
+        <div id="spd-w"><label for="spd">Setpoint de déco <output id="spd-o">1,3</output></label><input type="range" id="spd" min="1.0" max="1.6" step="0.05" value="1.3"></div>
+        <div id="spdd-w"><label for="spdd">Setpoint de déco à partir de <output id="spdd-o">6 m</output></label><input type="range" id="spdd" min="3" max="30" step="3" value="6"></div>
+      </div>
+      <label style="margin-top:6px">Remontée</label>
+      <div class="chips" id="bail" role="group" aria-label="Remontée"><button type="button" data-b="0">Sur la boucle</button><button type="button" data-b="1">En bailout (circuit ouvert)</button></div>
+      <div id="bgas-w" hidden>
+        <label>Gaz de bailout fond</label>
+        <div class="chips" id="bgas"></div>
+        <p class="sm" id="bgasinfo" style="margin:2px 0 4px"></p>
+      </div>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.3" target="_blank" rel="noopener">§ 7.3, p. 79</a></p>
+    </div>
+    <div id="deco-w">
+    <label style="margin-top:8px" id="deco-l">Gaz de déco (passage à PpO₂ ≤ 1,6 bar)</label>
+    <div class="chips" id="deco"></div>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.5.1" target="_blank" rel="noopener">§ 5.1-5.2, p. 56-58</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/fJGPYGG0CKI" target="_blank" rel="noopener">La fenêtre oxygène</a> ; <a href="https://youtu.be/jH2O4gNbzk4" target="_blank" rel="noopener">Physiologie avancée</a></p>
+    </div>
+    <div class="ttrow"><label style="margin:0">Facteurs de gradient</label><button type="button" class="tt-av ttq" data-tip="tip-gfp" aria-expanded="false" aria-controls="tip-gfp" title="À quoi servent GF Low et GF High ?" aria-label="Tonton explique : à quoi servent GF Low et GF High"></button></div>
+    <div class="ttpop" id="tip-gfp" hidden><div class="tt-say"><p>Deux chiffres, notés GF Low/GF High (par exemple 85/85). <b>GF Low</b> fixe la part de la marge jusqu'à la valeur M que l'on s'autorise au premier palier : plus il est bas, plus le premier palier est profond. <b>GF High</b> fixe la part autorisée à la sortie de l'eau : plus il est bas, plus les derniers paliers sont longs.</p><p>Entre les deux, le GF autorisé croît en ligne droite pendant la remontée : <a class="xr" href="#rampline" id="rampgo">voir la rampe, palier par palier</a>.</p><p><a class="xr" href="#x-who" data-open="x-who">GF réglé, GF mesuré, tissu directeur : qui est qui ?</a></p></div></div>
+    <div class="chips" id="gfp"></div>
+    <p class="mut" style="margin:.3em 0 .5em;font-size:.88em">Préréglages des organismes : air et nitrox 90/90, 85/85 (FFESSM, CMAS), 80/80 (CMAS) ; mélanges à l'hélium 50/80, 30/70 (CMAS) ; 100/100 = Bühlmann brut, référence pédagogique, non recommandé. <a class="xr" href="#x-src" data-open="x-src">Sources</a></p>
+    <div id="gfwarnbox" class="tt" role="status" hidden><span class="tt-av"></span><div class="tt-say" id="gfwarn"></div></div>
+    <div id="gfnote" class="tt" hidden><span class="tt-av"></span><div class="tt-say"><b>Bon à savoir.</b> GF asymétriques sans hélium : à l'air et au nitrox, la FFESSM et la CMAS recommandent des GF égaux (GF Low = GF High), un GF Low bas imposant des paliers profonds. <a class="xr" href="#h-gf" data-open="h-gf">Voir les repères publiés</a></div></div>
+    <div class="ctl">
+      <div><label for="gfl">GF Low <output id="gfl-o">85 %</output></label><input type="range" id="gfl" min="10" max="100" step="5" value="85"></div>
+      <div><label for="gfh">GF High <output id="gfh-o">85 %</output></label><input type="range" id="gfh" min="30" max="100" step="5" value="85"></div>
+    </div>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.4.2" target="_blank" rel="noopener">§ 4.2, p. 47-49</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/GPAG5jj7kgw" target="_blank" rel="noopener">Facteurs de gradient</a> ; <a href="https://youtu.be/pT58QVMPL7I" target="_blank" rel="noopener">Maîtriser ses Gradient Factors</a></p>
+  </div>
+  <div class="box">
+    <h2>Plan de remontée</h2>
+    <p id="planwarn" class="planwarn" hidden>⛔ <b>Plan théorique, à ne pas plonger.</b> La PpO₂ sort de la plage de 0,16 à 1,6 bar pendant cette plongée.</p>
+    <div class="stops" id="stops"></div>
+    <div class="ttline" id="rampline" style="margin:12px 0 0"><button type="button" class="tt-av ttq" data-tip="tip-ramp" aria-expanded="false" aria-controls="tip-ramp" title="Comment le GF évolue-t-il d'un palier à l'autre ?" aria-label="Tonton explique comment le GF évolue d'un palier à l'autre"></button>Comment le GF évolue-t-il d'un palier à l'autre ?</div>
+    <div class="ttpop" id="tip-ramp" hidden><div class="tt-say" id="tip-ramp-t"></div></div>
+    <div class="sum" id="sum"></div>
+    <div id="oxdeadbox" class="tt ttdead" hidden role="alert"><span class="skull" aria-hidden="true">☠︎</span><div class="tt-say" id="oxdead"></div></div>
+    <div id="oxwarnbox" class="tt ttwarn" hidden role="alert"><span class="tt-av"></span><div class="tt-say" id="oxwarn"></div></div>
+    <div id="oxtip" class="tt" hidden><span class="tt-av"></span><div class="tt-say"></div></div>
+    <h2 style="margin-top:14px;font-size:18px">Passages de relais du tissu directeur</h2>
+    <div class="relays" id="relays"></div>
+  </div>
+</section>
+
+
+
+

@@ -1,0 +1,922 @@
+[
+ {
+  "plongee": "20 m, 30 min, O2 21 %, GF 85/85, descente 10 m/min",
+  "paliers": "",
+  "remontee": 2,
+  "total": 34,
+  "tts": 2,
+  "relais": "C1b 0.08 C2 15.33 C3 26",
+  "changements": "",
+  "cns": 4.5194,
+  "otu": 10.207,
+  "ppo2": 0.6327,
+  "densite": 3.8275,
+  "finDuFond": {
+   "plafond": 0,
+   "surfGF": 82.6544,
+   "gf99": 0,
+   "arret": null
+  },
+  "ndl": "99 32 27 22 17 12 7"
+ },
+ {
+  "plongee": "20 m, 30 min, O2 21 %, GF 85/85, descente 20 m/min",
+  "paliers": "",
+  "remontee": 2,
+  "total": 33,
+  "tts": 2,
+  "relais": "C1b 0.08 C2 14.83 C3 25.5",
+  "changements": "",
+  "cns": 4.5074,
+  "otu": 10.15,
+  "ppo2": 0.6327,
+  "densite": 3.8275,
+  "finDuFond": {
+   "plafond": 0,
+   "surfGF": 82.0268,
+   "gf99": 0,
+   "arret": null
+  },
+  "ndl": "99 31 26 21 16 11 6"
+ },
+ {
+  "plongee": "20 m, 30 min, O2 21 %, GF 30/70, descente 10 m/min",
+  "paliers": "9 m 1 min O2 21 % GF 30 | 6 m 1 min O2 21 % GF 43.33 | 3 m 2 min O2 21 % GF 56.67",
+  "remontee": 6,
+  "total": 38,
+  "tts": 6,
+  "relais": "C1b 0.08 C2 22.17 C3 34.25 C4 36.7",
+  "changements": "",
+  "cns": 4.5198,
+  "otu": 10.2067,
+  "ppo2": 0.6327,
+  "densite": 3.8275,
+  "finDuFond": {
+   "plafond": 6.439,
+   "surfGF": 82.6544,
+   "gf99": 0,
+   "arret": "9 m 1 min"
+  },
+  "ndl": "99 20 15 10 5 0 0"
+ },
+ {
+  "plongee": "20 m, 30 min, O2 21 %, GF 30/70, descente 20 m/min",
+  "paliers": "9 m 1 min O2 21 % GF 30 | 6 m 1 min O2 21 % GF 43.33 | 3 m 2 min O2 21 % GF 56.67",
+  "remontee": 6,
+  "total": 37,
+  "tts": 6,
+  "relais": "C1b 0.08 C2 21.67 C3 33.25 C4 35.87",
+  "changements": "",
+  "cns": 4.5078,
+  "otu": 10.1497,
+  "ppo2": 0.6327,
+  "densite": 3.8275,
+  "finDuFond": {
+   "plafond": 6.3988,
+   "surfGF": 82.0268,
+   "gf99": 0,
+   "arret": "9 m 1 min"
+  },
+  "ndl": "99 20 15 10 5 0 0"
+ },
+ {
+  "plongee": "30 m, 15 min, O2 21 %, GF 85/85, descente 10 m/min",
+  "paliers": "3 m 2 min O2 21 % GF 85",
+  "remontee": 5,
+  "total": 23,
+  "tts": 5,
+  "relais": "C1b 0.08 C2 14.83 C3 21.37",
+  "changements": "",
+  "cns": 4.0803,
+  "otu": 12.2668,
+  "ppo2": 0.8427,
+  "densite": 5.0979,
+  "finDuFond": {
+   "plafond": 1.5669,
+   "surfGF": 99.7825,
+   "gf99": 0,
+   "arret": "3 m 2 min"
+  },
+  "ndl": "99 11 6 1"
+ },
+ {
+  "plongee": "30 m, 15 min, O2 21 %, GF 85/85, descente 20 m/min",
+  "paliers": "3 m 1 min O2 21 % GF 85",
+  "remontee": 4,
+  "total": 20.5,
+  "tts": 4,
+  "relais": "C1b 0.08 C2 14.08 C3 20.12",
+  "changements": "",
+  "cns": 3.9719,
+  "otu": 11.9413,
+  "ppo2": 0.8427,
+  "densite": 5.0979,
+  "finDuFond": {
+   "plafond": 1.3131,
+   "surfGF": 97.3883,
+   "gf99": 0,
+   "arret": "3 m 1 min"
+  },
+  "ndl": "99 10 5 0"
+ },
+ {
+  "plongee": "30 m, 15 min, O2 21 %, GF 30/70, descente 10 m/min",
+  "paliers": "12 m 1 min O2 21 % GF 30 | 9 m 1 min O2 21 % GF 40 | 6 m 1 min O2 21 % GF 50 | 3 m 3 min O2 21 % GF 60",
+  "remontee": 9,
+  "total": 27,
+  "tts": 9,
+  "relais": "C1b 0.08 C2 20.47 C3 23.47 C4 27",
+  "changements": "",
+  "cns": 4.0753,
+  "otu": 12.2672,
+  "ppo2": 0.8427,
+  "densite": 5.0979,
+  "finDuFond": {
+   "plafond": 10.2888,
+   "surfGF": 99.7825,
+   "gf99": 0,
+   "arret": "12 m 1 min"
+  },
+  "ndl": "99 6 1 0"
+ },
+ {
+  "plongee": "30 m, 15 min, O2 21 %, GF 30/70, descente 20 m/min",
+  "paliers": "12 m 1 min O2 21 % GF 30 | 9 m 1 min O2 21 % GF 40 | 6 m 1 min O2 21 % GF 50 | 3 m 3 min O2 21 % GF 60",
+  "remontee": 9,
+  "total": 25.5,
+  "tts": 9,
+  "relais": "C1b 0.08 C2 19.13 C3 22.05",
+  "changements": "",
+  "cns": 3.9669,
+  "otu": 11.9418,
+  "ppo2": 0.8427,
+  "densite": 5.0979,
+  "finDuFond": {
+   "plafond": 10.0859,
+   "surfGF": 97.3883,
+   "gf99": 0,
+   "arret": "12 m 1 min"
+  },
+  "ndl": "99 6 1 0"
+ },
+ {
+  "plongee": "40 m, 20 min, O2 21 %, GF 85/85, descente 10 m/min",
+  "paliers": "9 m 1 min O2 21 % GF 85 | 6 m 6 min O2 21 % GF 85 | 3 m 13 min O2 21 % GF 85",
+  "remontee": 24,
+  "total": 48,
+  "tts": 24,
+  "relais": "C1b 0.08 C2 16.75 C3 27.1 C4 31.73 C5 38.03 C6 44.28",
+  "changements": "",
+  "cns": 8.4955,
+  "otu": 24.861,
+  "ppo2": 1.0527,
+  "densite": 6.3682,
+  "finDuFond": {
+   "plafond": 7.6628,
+   "surfGF": 157.2937,
+   "gf99": 0,
+   "arret": "9 m 1 min"
+  },
+  "ndl": "99 5 0 0 0"
+ },
+ {
+  "plongee": "40 m, 20 min, O2 21 %, GF 85/85, descente 20 m/min",
+  "paliers": "9 m 1 min O2 21 % GF 85 | 6 m 5 min O2 21 % GF 85 | 3 m 12 min O2 21 % GF 85",
+  "remontee": 22,
+  "total": 44,
+  "tts": 22,
+  "relais": "C1b 0.08 C2 15.75 C3 25.35 C4 30.07 C5 36.12 C6 42.12",
+  "changements": "",
+  "cns": 8.2352,
+  "otu": 24.0799,
+  "ppo2": 1.0527,
+  "densite": 6.3682,
+  "finDuFond": {
+   "plafond": 7.3824,
+   "surfGF": 154.6479,
+   "gf99": 0,
+   "arret": "9 m 1 min"
+  },
+  "ndl": "99 4 0 0 0"
+ },
+ {
+  "plongee": "40 m, 20 min, O2 21 %, GF 30/70, descente 10 m/min",
+  "paliers": "18 m 1 min O2 21 % GF 30 | 15 m 1 min O2 21 % GF 36.67 | 12 m 3 min O2 21 % GF 43.33 | 9 m 4 min O2 21 % GF 50 | 6 m 8 min O2 21 % GF 56.67 | 3 m 21 min O2 21 % GF 63.33",
+  "remontee": 42,
+  "total": 66,
+  "tts": 42,
+  "relais": "C1b 0.08 C2 25.44 C3 29.72 C4 35.85 C5 43.9 C6 51.2",
+  "changements": "",
+  "cns": 8.4868,
+  "otu": 25.1947,
+  "ppo2": 1.0527,
+  "densite": 6.3682,
+  "finDuFond": {
+   "plafond": 17.4042,
+   "surfGF": 157.2937,
+   "gf99": 0,
+   "arret": "18 m 1 min"
+  },
+  "ndl": "99 3 0 0 0"
+ },
+ {
+  "plongee": "40 m, 20 min, O2 21 %, GF 30/70, descente 20 m/min",
+  "paliers": "18 m 1 min O2 21 % GF 30 | 15 m 1 min O2 21 % GF 36.67 | 12 m 2 min O2 21 % GF 43.33 | 9 m 4 min O2 21 % GF 50 | 6 m 8 min O2 21 % GF 56.67 | 3 m 19 min O2 21 % GF 63.33",
+  "remontee": 39,
+  "total": 61,
+  "tts": 39,
+  "relais": "C1b 0.08 C2 23.69 C3 27.97 C4 33.4 C5 41.55 C6 48.95",
+  "changements": "",
+  "cns": 8.2264,
+  "otu": 24.4136,
+  "ppo2": 1.0527,
+  "densite": 6.3682,
+  "finDuFond": {
+   "plafond": 17.2355,
+   "surfGF": 154.6479,
+   "gf99": 0,
+   "arret": "18 m 1 min"
+  },
+  "ndl": "99 2 0 0 0"
+ },
+ {
+  "plongee": "50 m, 25 min, O2 21 %, GF 85/85, descente 10 m/min",
+  "paliers": "15 m 1 min O2 21 % GF 85 | 12 m 5 min O2 21 % GF 85 | 9 m 7 min O2 21 % GF 85 | 6 m 16 min O2 21 % GF 85 | 3 m 33 min O2 21 % GF 85",
+  "remontee": 67,
+  "total": 97,
+  "tts": 67,
+  "relais": "C1b 0.08 C2 18.08 C3 32.08 C4 37.55 C5 46.35 C6 55.15 C7 74.53",
+  "changements": "",
+  "cns": 15.0172,
+  "otu": 41.2209,
+  "ppo2": 1.2627,
+  "densite": 7.6386,
+  "finDuFond": {
+   "plafond": 13.8121,
+   "surfGF": 225.7615,
+   "gf99": 0,
+   "arret": "15 m 1 min"
+  },
+  "ndl": "99 2 0 0 0 0 0"
+ },
+ {
+  "plongee": "50 m, 25 min, O2 21 %, GF 85/85, descente 20 m/min",
+  "paliers": "15 m 1 min O2 21 % GF 85 | 12 m 4 min O2 21 % GF 85 | 9 m 7 min O2 21 % GF 85 | 6 m 14 min O2 21 % GF 85 | 3 m 31 min O2 21 % GF 85",
+  "remontee": 62,
+  "total": 89.5,
+  "tts": 62,
+  "relais": "C1b 0.08 C2 16.83 C3 30 C4 35.47 C5 44.07 C6 52.73 C7 71.7",
+  "changements": "",
+  "cns": 14.532,
+  "otu": 39.8124,
+  "ppo2": 1.2627,
+  "densite": 7.6386,
+  "finDuFond": {
+   "plafond": 13.5396,
+   "surfGF": 220.9925,
+   "gf99": 0,
+   "arret": "15 m 1 min"
+  },
+  "ndl": "99 1 0 0 0 0"
+ },
+ {
+  "plongee": "50 m, 25 min, O2 21 %, GF 30/70, descente 10 m/min",
+  "paliers": "24 m 2 min O2 21 % GF 30 | 21 m 2 min O2 21 % GF 35 | 18 m 3 min O2 21 % GF 40 | 15 m 5 min O2 21 % GF 45 | 12 m 7 min O2 21 % GF 50 | 9 m 12 min O2 21 % GF 55 | 6 m 24 min O2 21 % GF 60 | 3 m 50 min O2 21 % GF 65",
+  "remontee": 110,
+  "total": 140,
+  "tts": 110,
+  "relais": "C1b 0.08 C2 28.25 C3 35.57 C4 42.42 C5 53.1 C6 65.25 C7 87.23 C8 113.7",
+  "changements": "",
+  "cns": 15.6878,
+  "otu": 44.0619,
+  "ppo2": 1.2627,
+  "densite": 7.6386,
+  "finDuFond": {
+   "plafond": 24.6233,
+   "surfGF": 225.7615,
+   "gf99": 0,
+   "arret": "24 m 2 min"
+  },
+  "ndl": "99 1 0 0 0 0 0"
+ },
+ {
+  "plongee": "50 m, 25 min, O2 21 %, GF 30/70, descente 20 m/min",
+  "paliers": "24 m 1 min O2 21 % GF 30 | 21 m 2 min O2 21 % GF 35 | 18 m 3 min O2 21 % GF 40 | 15 m 4 min O2 21 % GF 45 | 12 m 7 min O2 21 % GF 50 | 9 m 11 min O2 21 % GF 55 | 6 m 22 min O2 21 % GF 60 | 3 m 47 min O2 21 % GF 65",
+  "remontee": 102,
+  "total": 129.5,
+  "tts": 102,
+  "relais": "C1b 0.08 C2 26.92 C3 33.4 C4 40.17 C5 50.35 C6 61.57 C7 83.03 C8 110.28",
+  "changements": "",
+  "cns": 15.0208,
+  "otu": 42.0631,
+  "ppo2": 1.2627,
+  "densite": 7.6386,
+  "finDuFond": {
+   "plafond": 24.2818,
+   "surfGF": 220.9925,
+   "gf99": 0,
+   "arret": "24 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0"
+ },
+ {
+  "plongee": "60 m, 5 min, O2 21 %, GF 85/85, descente 10 m/min",
+  "paliers": "6 m 3 min O2 21 % GF 85 | 3 m 6 min O2 21 % GF 85",
+  "remontee": 15,
+  "total": 26,
+  "tts": 15,
+  "relais": "C1b 0.08 C2 15.15 C3 19.15 C4 23.62",
+  "changements": "",
+  "cns": 7.1086,
+  "otu": 17.4816,
+  "ppo2": 1.4727,
+  "densite": 8.9089,
+  "finDuFond": {
+   "plafond": 7.1207,
+   "surfGF": 145.4204,
+   "gf99": 0,
+   "arret": "6 m 3 min"
+  },
+  "ndl": "99 2 0"
+ },
+ {
+  "plongee": "60 m, 5 min, O2 21 %, GF 85/85, descente 20 m/min",
+  "paliers": "6 m 2 min O2 21 % GF 85 | 3 m 4 min O2 21 % GF 85",
+  "remontee": 12,
+  "total": 20,
+  "tts": 12,
+  "relais": "C1b 0.08 C2 12.74 C3 16.53",
+  "changements": "",
+  "cns": 6.306,
+  "otu": 15.2833,
+  "ppo2": 1.4727,
+  "densite": 8.9089,
+  "finDuFond": {
+   "plafond": 5.15,
+   "surfGF": 128.6989,
+   "gf99": 0,
+   "arret": "6 m 2 min"
+  },
+  "ndl": "99 0"
+ },
+ {
+  "plongee": "60 m, 5 min, O2 21 %, GF 30/70, descente 10 m/min",
+  "paliers": "21 m 1 min O2 21 % GF 30 | 18 m 1 min O2 21 % GF 35.71 | 15 m 1 min O2 21 % GF 41.43 | 12 m 1 min O2 21 % GF 47.14 | 9 m 2 min O2 21 % GF 52.86 | 6 m 4 min O2 21 % GF 58.57 | 3 m 10 min O2 21 % GF 64.29",
+  "remontee": 26,
+  "total": 37,
+  "tts": 26,
+  "relais": "C1b 0.08 C2 17.35 C3 21.85 C4 26.87 C5 33.37",
+  "changements": "",
+  "cns": 7.2609,
+  "otu": 18.1906,
+  "ppo2": 1.4727,
+  "densite": 8.9089,
+  "finDuFond": {
+   "plafond": 18.394,
+   "surfGF": 145.4204,
+   "gf99": 0,
+   "arret": "21 m 1 min"
+  },
+  "ndl": "99 1 0"
+ },
+ {
+  "plongee": "60 m, 5 min, O2 21 %, GF 30/70, descente 20 m/min",
+  "paliers": "18 m 1 min O2 21 % GF 30 | 15 m 1 min O2 21 % GF 36.67 | 12 m 1 min O2 21 % GF 43.33 | 9 m 1 min O2 21 % GF 50 | 6 m 3 min O2 21 % GF 56.67 | 3 m 6 min O2 21 % GF 63.33",
+  "remontee": 19,
+  "total": 27,
+  "tts": 19,
+  "relais": "C1b 0.08 C2 14.65 C3 18.73 C4 23.53",
+  "changements": "",
+  "cns": 6.3007,
+  "otu": 15.6166,
+  "ppo2": 1.4727,
+  "densite": 8.9089,
+  "finDuFond": {
+   "plafond": 15.7291,
+   "surfGF": 128.6989,
+   "gf99": 0,
+   "arret": "18 m 1 min"
+  },
+  "ndl": "99 0"
+ },
+ {
+  "plongee": "25 m, 40 min, O2 32 %, GF 90/90, descente 20 m/min",
+  "paliers": "3 m 1 min O2 32 % GF 90",
+  "remontee": 3.5,
+  "total": 44.75,
+  "tts": 3.5,
+  "relais": "C1b 0.08 C2 15 C3 25.58 C4 38",
+  "changements": "",
+  "cns": 17.8296,
+  "otu": 50.0071,
+  "ppo2": 1.1242,
+  "densite": 4.5305,
+  "finDuFond": {
+   "plafond": 0.4035,
+   "surfGF": 94.8604,
+   "gf99": 0,
+   "arret": "3 m 1 min"
+  },
+  "ndl": "99 35 30 25 20 15 10 5 0"
+ },
+ {
+  "plongee": "25 m, 40 min, O2 32 % + O2 50 %, GF 90/90, descente 20 m/min",
+  "paliers": "",
+  "remontee": 2.5,
+  "total": 43.75,
+  "tts": 2.5,
+  "relais": "C1b 0.08 C2 15 C3 25.58 C4 38",
+  "changements": "O2 50 % 21 m",
+  "cns": 18.3894,
+  "otu": 51.3135,
+  "ppo2": 1.5565,
+  "densite": 4.5305,
+  "finDuFond": {
+   "plafond": 0.4035,
+   "surfGF": 94.8604,
+   "gf99": 0,
+   "arret": null
+  },
+  "ndl": "99 35 30 25 20 15 10 5 0"
+ },
+ {
+  "plongee": "33 m, 30 min, O2 32 %, GF 90/90, descente 20 m/min",
+  "paliers": "3 m 6 min O2 32 % GF 90",
+  "remontee": 9.3,
+  "total": 40.95,
+  "tts": 9.3,
+  "relais": "C1b 0.08 C2 14.32 C3 26.48 C4 35.15 C5 39.48",
+  "changements": "",
+  "cns": 20.5079,
+  "otu": 51.5741,
+  "ppo2": 1.3802,
+  "densite": 5.5622,
+  "finDuFond": {
+   "plafond": 2.6941,
+   "surfGF": 118.9803,
+   "gf99": 0,
+   "arret": "3 m 6 min"
+  },
+  "ndl": "99 16 11 6 1 0 0"
+ },
+ {
+  "plongee": "33 m, 30 min, O2 32 % + O2 50 %, GF 90/90, descente 20 m/min",
+  "paliers": "3 m 4 min O2 50 % GF 90",
+  "remontee": 7.3,
+  "total": 38.95,
+  "tts": 7.3,
+  "relais": "C1b 0.08 C2 14.32 C3 26.48 C4 34.82 C5 38.8",
+  "changements": "O2 50 % 21 m",
+  "cns": 21.6984,
+  "otu": 54.4058,
+  "ppo2": 1.5565,
+  "densite": 5.5622,
+  "finDuFond": {
+   "plafond": 2.6941,
+   "surfGF": 118.9803,
+   "gf99": 0,
+   "arret": "3 m 4 min"
+  },
+  "ndl": "99 16 11 6 1 0 0"
+ },
+ {
+  "plongee": "45 m, 20 min, Tx 21/35, GF 50/80, descente 20 m/min",
+  "paliers": "15 m 2 min Tx 21/35 GF 50 | 12 m 3 min Tx 21/35 GF 56 | 9 m 5 min Tx 21/35 GF 62 | 6 m 10 min Tx 21/35 GF 68 | 3 m 24 min Tx 21/35 GF 74",
+  "remontee": 48.5,
+  "total": 70.75,
+  "tts": 48.5,
+  "relais": "C1b 0.08 C2 11.33 C3 22.83 C4 26.33 C5 31.27 C6 36.32 C7 46.23 C8 57.95",
+  "changements": "",
+  "cns": 10.0738,
+  "otu": 28.5159,
+  "ppo2": 1.1577,
+  "densite": 4.9634,
+  "finDuFond": {
+   "plafond": 16.0121,
+   "surfGF": 186.7597,
+   "gf99": 0,
+   "arret": "15 m 2 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "45 m, 20 min, Tx 21/35 + O2 50 %, GF 50/80, descente 20 m/min",
+  "paliers": "15 m 1 min O2 50 % GF 50 | 12 m 1 min O2 50 % GF 56 | 9 m 3 min O2 50 % GF 62 | 6 m 5 min O2 50 % GF 68 | 3 m 9 min O2 50 % GF 74",
+  "remontee": 23.5,
+  "total": 45.75,
+  "tts": 23.5,
+  "relais": "C1b 0.08 C2 11.33 C3 22.91 C4 25.75 C5 29.02 C6 32.57 C7 39.28",
+  "changements": "O2 50 % 21 m",
+  "cns": 15.2719,
+  "otu": 42.4612,
+  "ppo2": 1.5565,
+  "densite": 4.9634,
+  "finDuFond": {
+   "plafond": 16.0121,
+   "surfGF": 186.7597,
+   "gf99": 0,
+   "arret": "15 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "45 m, 20 min, Tx 21/35 + O2 50 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "15 m 1 min O2 50 % GF 50 | 12 m 1 min O2 50 % GF 56 | 9 m 3 min O2 50 % GF 62 | 6 m 4 min O2 100 % GF 68 | 3 m 6 min O2 100 % GF 74",
+  "remontee": 19.5,
+  "total": 41.75,
+  "tts": 19.5,
+  "relais": "C1b 0.08 C2 11.33 C3 22.91 C4 25.75 C5 29.02 C6 32.32 C7 37.45",
+  "changements": "O2 50 % 21 m O2 100 % 6 m",
+  "cns": 25.3621,
+  "otu": 53.1242,
+  "ppo2": 1.613,
+  "densite": 4.9634,
+  "finDuFond": {
+   "plafond": 16.0121,
+   "surfGF": 186.7597,
+   "gf99": 0,
+   "arret": "15 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "45 m, 20 min, Tx 21/35 + O2 50 % + O2 80 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "15 m 1 min O2 50 % GF 50 | 12 m 1 min O2 50 % GF 56 | 9 m 2 min O2 80 % GF 62 | 6 m 4 min O2 100 % GF 68 | 3 m 7 min O2 100 % GF 74",
+  "remontee": 19.5,
+  "total": 41.75,
+  "tts": 19.5,
+  "relais": "C1b 0.08 C2 11.33 C3 22.91 C4 25.75 C5 28.85 C6 31.73 C7 36.87",
+  "changements": "O2 50 % 21 m O2 80 % 9 m O2 100 % 6 m",
+  "cns": 27.1962,
+  "otu": 55.7381,
+  "ppo2": 1.613,
+  "densite": 4.9634,
+  "finDuFond": {
+   "plafond": 16.0121,
+   "surfGF": 186.7597,
+   "gf99": 0,
+   "arret": "15 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "60 m, 25 min, Tx 18/45, GF 50/80, descente 20 m/min",
+  "paliers": "27 m 1 min Tx 18/45 GF 50 | 24 m 3 min Tx 18/45 GF 53.33 | 21 m 3 min Tx 18/45 GF 56.67 | 18 m 4 min Tx 18/45 GF 60 | 15 m 7 min Tx 18/45 GF 63.33 | 12 m 12 min Tx 18/45 GF 66.67 | 9 m 20 min Tx 18/45 GF 70 | 6 m 36 min Tx 18/45 GF 73.33 | 3 m 99 min Tx 18/45 GF 76.67",
+  "remontee": 191,
+  "total": 219,
+  "tts": 191,
+  "relais": "C1b 0.08 C2 11.17 C3 22.08 C4 30.8 C5 36.65 C6 43.2 C7 53.97 C8 69.52 C9 93.15 C10 119.95 C11 148.95 C12 183.45",
+  "changements": "",
+  "cns": 15.3522,
+  "otu": 42.3171,
+  "ppo2": 1.2623,
+  "densite": 5.5355,
+  "finDuFond": {
+   "plafond": 27.8144,
+   "surfGF": 296.9556,
+   "gf99": 0,
+   "arret": "27 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0"
+ },
+ {
+  "plongee": "60 m, 25 min, Tx 18/45 + O2 50 %, GF 50/80, descente 20 m/min",
+  "paliers": "27 m 1 min Tx 18/45 GF 50 | 24 m 3 min Tx 18/45 GF 53.33 | 21 m 1 min O2 50 % GF 56.67 | 18 m 2 min O2 50 % GF 60 | 15 m 4 min O2 50 % GF 63.33 | 12 m 4 min O2 50 % GF 66.67 | 9 m 7 min O2 50 % GF 70 | 6 m 13 min O2 50 % GF 73.33 | 3 m 24 min O2 50 % GF 76.67",
+  "remontee": 65,
+  "total": 93,
+  "tts": 65,
+  "relais": "C1b 0.08 C2 11.17 C3 22.08 C4 30.8 C5 36.32 C6 39.92 C7 47.13 C8 57.23 C9 72.78 C10 88.95",
+  "changements": "O2 50 % 21 m",
+  "cns": 31.4317,
+  "otu": 83.5858,
+  "ppo2": 1.5565,
+  "densite": 5.5355,
+  "finDuFond": {
+   "plafond": 27.8144,
+   "surfGF": 296.9556,
+   "gf99": 0,
+   "arret": "27 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0"
+ },
+ {
+  "plongee": "60 m, 25 min, Tx 18/45 + O2 50 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "27 m 1 min Tx 18/45 GF 50 | 24 m 3 min Tx 18/45 GF 53.33 | 21 m 1 min O2 50 % GF 56.67 | 18 m 2 min O2 50 % GF 60 | 15 m 4 min O2 50 % GF 63.33 | 12 m 4 min O2 50 % GF 66.67 | 9 m 7 min O2 50 % GF 70 | 6 m 9 min O2 100 % GF 73.33 | 3 m 17 min O2 100 % GF 76.67",
+  "remontee": 54,
+  "total": 82,
+  "tts": 54,
+  "relais": "C1b 0.08 C2 11.17 C3 22.08 C4 30.8 C5 36.32 C6 39.92 C7 47.13 C8 56.82 C9 68.45 C10 80.37",
+  "changements": "O2 50 % 21 m O2 100 % 6 m",
+  "cns": 54.7169,
+  "otu": 109.3811,
+  "ppo2": 1.613,
+  "densite": 5.5355,
+  "finDuFond": {
+   "plafond": 27.8144,
+   "surfGF": 296.9556,
+   "gf99": 0,
+   "arret": "27 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0"
+ },
+ {
+  "plongee": "60 m, 25 min, Tx 18/45 + O2 50 % + O2 80 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "27 m 1 min Tx 18/45 GF 50 | 24 m 3 min Tx 18/45 GF 53.33 | 21 m 1 min O2 50 % GF 56.67 | 18 m 2 min O2 50 % GF 60 | 15 m 4 min O2 50 % GF 63.33 | 12 m 4 min O2 50 % GF 66.67 | 9 m 6 min O2 80 % GF 70 | 6 m 9 min O2 100 % GF 73.33 | 3 m 16 min O2 100 % GF 76.67",
+  "remontee": 52,
+  "total": 80,
+  "tts": 52,
+  "relais": "C1b 0.08 C2 11.17 C3 22.08 C4 30.8 C5 36.32 C6 39.92 C7 47.13 C8 55.65 C9 67.2 C10 79.03",
+  "changements": "O2 50 % 21 m O2 80 % 9 m O2 100 % 6 m",
+  "cns": 58.3039,
+  "otu": 112.5816,
+  "ppo2": 1.613,
+  "densite": 5.5355,
+  "finDuFond": {
+   "plafond": 27.8144,
+   "surfGF": 296.9556,
+   "gf99": 0,
+   "arret": "27 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0"
+ },
+ {
+  "plongee": "75 m, 20 min, Tx 15/55, GF 50/80, descente 20 m/min",
+  "paliers": "36 m 1 min Tx 15/55 GF 50 | 33 m 2 min Tx 15/55 GF 52.5 | 30 m 2 min Tx 15/55 GF 55 | 27 m 2 min Tx 15/55 GF 57.5 | 24 m 4 min Tx 15/55 GF 60 | 21 m 6 min Tx 15/55 GF 62.5 | 18 m 7 min Tx 15/55 GF 65 | 15 m 12 min Tx 15/55 GF 67.5 | 12 m 20 min Tx 15/55 GF 70 | 9 m 34 min Tx 15/55 GF 72.5 | 6 m 72 min Tx 15/55 GF 75 | 3 m 195 min Tx 15/55 GF 77.5",
+  "remontee": 364.5,
+  "total": 388.25,
+  "tts": 364.5,
+  "relais": "C1b 0.08 C2 10.92 C3 20.75 C4 27.32 C5 33.72 C6 40.4 C7 52.2 C8 68.3 C9 93.27 C10 122.65 C11 156.65 C12 197.2 C13 245.2 C14 302.37",
+  "changements": "",
+  "cns": 13.5655,
+  "otu": 37.1755,
+  "ppo2": 1.277,
+  "densite": 5.7746,
+  "finDuFond": {
+   "plafond": 37.4514,
+   "surfGF": 368.237,
+   "gf99": 0,
+   "arret": "36 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "75 m, 20 min, Tx 15/55 + O2 50 %, GF 50/80, descente 20 m/min",
+  "paliers": "36 m 1 min Tx 15/55 GF 50 | 33 m 2 min Tx 15/55 GF 52.5 | 30 m 2 min Tx 15/55 GF 55 | 27 m 2 min Tx 15/55 GF 57.5 | 24 m 4 min Tx 15/55 GF 60 | 21 m 3 min O2 50 % GF 62.5 | 18 m 3 min O2 50 % GF 65 | 15 m 4 min O2 50 % GF 67.5 | 12 m 6 min O2 50 % GF 70 | 9 m 10 min O2 50 % GF 72.5 | 6 m 17 min O2 50 % GF 75 | 3 m 35 min O2 50 % GF 77.5",
+  "remontee": 96.5,
+  "total": 120.25,
+  "tts": 96.5,
+  "relais": "C1b 0.08 C2 10.92 C3 20.75 C4 27.32 C5 33.72 C6 40.32 C7 46.6 C8 56.55 C9 71.73 C10 88.7 C11 108.7",
+  "changements": "O2 50 % 21 m",
+  "cns": 37.2893,
+  "otu": 96.4493,
+  "ppo2": 1.5565,
+  "densite": 5.7746,
+  "finDuFond": {
+   "plafond": 37.4514,
+   "surfGF": 368.237,
+   "gf99": 0,
+   "arret": "36 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "75 m, 20 min, Tx 15/55 + O2 50 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "36 m 1 min Tx 15/55 GF 50 | 33 m 2 min Tx 15/55 GF 52.5 | 30 m 2 min Tx 15/55 GF 55 | 27 m 2 min Tx 15/55 GF 57.5 | 24 m 4 min Tx 15/55 GF 60 | 21 m 3 min O2 50 % GF 62.5 | 18 m 3 min O2 50 % GF 65 | 15 m 4 min O2 50 % GF 67.5 | 12 m 6 min O2 50 % GF 70 | 9 m 10 min O2 50 % GF 72.5 | 6 m 13 min O2 100 % GF 75 | 3 m 24 min O2 100 % GF 77.5",
+  "remontee": 81.5,
+  "total": 105.25,
+  "tts": 81.5,
+  "relais": "C1b 0.08 C2 10.92 C3 20.75 C4 27.32 C5 33.72 C6 40.32 C7 46.6 C8 56.55 C9 70.82 C10 83.78 C11 98.78",
+  "changements": "O2 50 % 21 m O2 100 % 6 m",
+  "cns": 70.8062,
+  "otu": 133.636,
+  "ppo2": 1.613,
+  "densite": 5.7746,
+  "finDuFond": {
+   "plafond": 37.4514,
+   "surfGF": 368.237,
+   "gf99": 0,
+   "arret": "36 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "75 m, 20 min, Tx 15/55 + O2 50 % + O2 80 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "36 m 1 min Tx 15/55 GF 50 | 33 m 2 min Tx 15/55 GF 52.5 | 30 m 2 min Tx 15/55 GF 55 | 27 m 2 min Tx 15/55 GF 57.5 | 24 m 4 min Tx 15/55 GF 60 | 21 m 3 min O2 50 % GF 62.5 | 18 m 3 min O2 50 % GF 65 | 15 m 4 min O2 50 % GF 67.5 | 12 m 6 min O2 50 % GF 70 | 9 m 9 min O2 80 % GF 72.5 | 6 m 12 min O2 100 % GF 75 | 3 m 23 min O2 100 % GF 77.5",
+  "remontee": 78.5,
+  "total": 102.25,
+  "tts": 78.5,
+  "relais": "C1b 0.08 C2 10.92 C3 20.75 C4 27.32 C5 33.72 C6 40.32 C7 46.6 C8 56.55 C9 69.32 C10 82.12 C11 97.03",
+  "changements": "O2 50 % 21 m O2 80 % 9 m O2 100 % 6 m",
+  "cns": 74.3375,
+  "otu": 137.5792,
+  "ppo2": 1.613,
+  "densite": 5.7746,
+  "finDuFond": {
+   "plafond": 37.4514,
+   "surfGF": 368.237,
+   "gf99": 0,
+   "arret": "36 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "100 m, 15 min, Tx 10/70, GF 50/80, descente 20 m/min",
+  "paliers": "51 m 1 min Tx 10/70 GF 50 | 48 m 2 min Tx 10/70 GF 51.76 | 45 m 1 min Tx 10/70 GF 53.53 | 42 m 2 min Tx 10/70 GF 55.29 | 39 m 2 min Tx 10/70 GF 57.06 | 36 m 3 min Tx 10/70 GF 58.82 | 33 m 4 min Tx 10/70 GF 60.59 | 30 m 6 min Tx 10/70 GF 62.35 | 27 m 7 min Tx 10/70 GF 64.12 | 24 m 10 min Tx 10/70 GF 65.88 | 21 m 15 min Tx 10/70 GF 67.65 | 18 m 21 min Tx 10/70 GF 69.41 | 15 m 35 min Tx 10/70 GF 71.18 | 12 m 62 min Tx 10/70 GF 72.94 | 9 m 113 min Tx 10/70 GF 74.71 | 6 m 254 min Tx 10/70 GF 76.47 | 3 m 456 min Tx 10/70 GF 78.24",
+  "remontee": 1004,
+  "total": 1024,
+  "tts": 1004,
+  "relais": "C1b 0.08 C2 10.83 C3 19.42 C4 24.65 C5 31.8 C6 39.28 C7 51.8 C8 69.82 C9 98.45 C10 132.25 C11 173.05 C12 219.68 C13 288.77 C14 354.07 C15 446.9 C16 560.23",
+  "changements": "",
+  "cns": 8.3293,
+  "otu": 24.2535,
+  "ppo2": 1.1013,
+  "densite": 5.6274,
+  "finDuFond": {
+   "plafond": 54.8594,
+   "surfGF": 494.3165,
+   "gf99": 0,
+   "arret": "51 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "100 m, 15 min, Tx 10/70 + O2 50 %, GF 50/80, descente 20 m/min",
+  "paliers": "51 m 1 min Tx 10/70 GF 50 | 48 m 2 min Tx 10/70 GF 51.76 | 45 m 1 min Tx 10/70 GF 53.53 | 42 m 2 min Tx 10/70 GF 55.29 | 39 m 2 min Tx 10/70 GF 57.06 | 36 m 3 min Tx 10/70 GF 58.82 | 33 m 4 min Tx 10/70 GF 60.59 | 30 m 6 min Tx 10/70 GF 62.35 | 27 m 7 min Tx 10/70 GF 64.12 | 24 m 10 min Tx 10/70 GF 65.88 | 21 m 5 min O2 50 % GF 67.65 | 18 m 6 min O2 50 % GF 69.41 | 15 m 8 min O2 50 % GF 71.18 | 12 m 11 min O2 50 % GF 72.94 | 9 m 19 min O2 50 % GF 74.71 | 6 m 32 min O2 50 % GF 76.47 | 3 m 66 min O2 50 % GF 78.24",
+  "remontee": 195,
+  "total": 215,
+  "tts": 195,
+  "relais": "C1b 0.08 C2 10.83 C3 19.42 C4 24.65 C5 31.8 C6 39.28 C7 51.8 C8 67.57 C9 80.42 C10 97.43 C11 118.65 C12 142.15 C13 172.87 C14 205.95",
+  "changements": "O2 50 % 21 m",
+  "cns": 51.8454,
+  "otu": 133.8332,
+  "ppo2": 1.5565,
+  "densite": 5.6274,
+  "finDuFond": {
+   "plafond": 54.8594,
+   "surfGF": 494.3165,
+   "gf99": 0,
+   "arret": "51 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "100 m, 15 min, Tx 10/70 + O2 50 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "51 m 1 min Tx 10/70 GF 50 | 48 m 2 min Tx 10/70 GF 51.76 | 45 m 1 min Tx 10/70 GF 53.53 | 42 m 2 min Tx 10/70 GF 55.29 | 39 m 2 min Tx 10/70 GF 57.06 | 36 m 3 min Tx 10/70 GF 58.82 | 33 m 4 min Tx 10/70 GF 60.59 | 30 m 6 min Tx 10/70 GF 62.35 | 27 m 7 min Tx 10/70 GF 64.12 | 24 m 10 min Tx 10/70 GF 65.88 | 21 m 5 min O2 50 % GF 67.65 | 18 m 6 min O2 50 % GF 69.41 | 15 m 8 min O2 50 % GF 71.18 | 12 m 11 min O2 50 % GF 72.94 | 9 m 19 min O2 50 % GF 74.71 | 6 m 24 min O2 100 % GF 76.47 | 3 m 44 min O2 100 % GF 78.24",
+  "remontee": 165,
+  "total": 185,
+  "tts": 165,
+  "relais": "C1b 0.08 C2 10.83 C3 19.42 C4 24.65 C5 31.8 C6 39.28 C7 51.8 C8 67.57 C9 80.42 C10 97.43 C11 118.15 C12 136.4 C13 159.95 C14 184.12",
+  "changements": "O2 50 % 21 m O2 100 % 6 m",
+  "cns": 112.9068,
+  "otu": 200.5181,
+  "ppo2": 1.613,
+  "densite": 5.6274,
+  "finDuFond": {
+   "plafond": 54.8594,
+   "surfGF": 494.3165,
+   "gf99": 0,
+   "arret": "51 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "100 m, 15 min, Tx 10/70 + O2 50 % + O2 80 % + O2 100 %, GF 50/80, descente 20 m/min",
+  "paliers": "51 m 1 min Tx 10/70 GF 50 | 48 m 2 min Tx 10/70 GF 51.76 | 45 m 1 min Tx 10/70 GF 53.53 | 42 m 2 min Tx 10/70 GF 55.29 | 39 m 2 min Tx 10/70 GF 57.06 | 36 m 3 min Tx 10/70 GF 58.82 | 33 m 4 min Tx 10/70 GF 60.59 | 30 m 6 min Tx 10/70 GF 62.35 | 27 m 7 min Tx 10/70 GF 64.12 | 24 m 10 min Tx 10/70 GF 65.88 | 21 m 5 min O2 50 % GF 67.65 | 18 m 6 min O2 50 % GF 69.41 | 15 m 8 min O2 50 % GF 71.18 | 12 m 11 min O2 50 % GF 72.94 | 9 m 16 min O2 80 % GF 74.71 | 6 m 23 min O2 100 % GF 76.47 | 3 m 43 min O2 100 % GF 78.24",
+  "remontee": 160,
+  "total": 180,
+  "tts": 160,
+  "relais": "C1b 0.08 C2 10.83 C3 19.42 C4 24.65 C5 31.8 C6 39.28 C7 51.8 C8 67.57 C9 80.42 C10 97.35 C11 115.32 C12 133.48 C13 156.87",
+  "changements": "O2 50 % 21 m O2 80 % 9 m O2 100 % 6 m",
+  "cns": 120.8798,
+  "otu": 208.8732,
+  "ppo2": 1.613,
+  "densite": 5.6274,
+  "finDuFond": {
+   "plafond": 54.8594,
+   "surfGF": 494.3165,
+   "gf99": 0,
+   "arret": "51 m 1 min"
+  },
+  "ndl": "99 0 0 0 0"
+ },
+ {
+  "plongee": "30 m, 40 min, CCR 21/0, GF 50/80, descente 20 m/min",
+  "paliers": "6 m 2 min CCR GF 50 | 3 m 4 min CCR GF 65",
+  "remontee": 9,
+  "total": 50.5,
+  "tts": 9,
+  "relais": "C1b 0.08 C2 17.83 C3 34.75 C4 44.48 C5 47.45 C6 50.35",
+  "changements": "CCR 11.67 m",
+  "cns": 27.8343,
+  "otu": 74.0252,
+  "ppo2": 1.3,
+  "densite": 5.1781,
+  "finDuFond": {
+   "plafond": 6.7951,
+   "surfGF": 117.5931,
+   "gf99": 0,
+   "arret": "6 m 2 min"
+  },
+  "ndl": "99 20 15 10 5 0 0 0 0"
+ },
+ {
+  "plongee": "30 m, 40 min, CCR 21/0 + O2 50 % + O2 100 %, bailout, GF 50/80, descente 20 m/min",
+  "paliers": "9 m 1 min O2 50 % GF 50 | 6 m 1 min O2 100 % GF 60 | 3 m 4 min O2 100 % GF 70",
+  "remontee": 9,
+  "total": 50.5,
+  "tts": 9,
+  "relais": "C1b 0.08 C2 17.83 C3 34.75 C4 44.75 C5 47.45 C6 50.43",
+  "changements": "CCR 11.67 m O2 21 % 29.18 m O2 50 % 21 m O2 100 % 6 m",
+  "cns": 29.0168,
+  "otu": 72.9766,
+  "ppo2": 1.613,
+  "densite": 5.1781,
+  "finDuFond": {
+   "plafond": 6.7951,
+   "surfGF": 117.5931,
+   "gf99": 0,
+   "arret": "9 m 1 min"
+  },
+  "ndl": "99 16 11 6 1 0 0 0 0"
+ },
+ {
+  "plongee": "60 m, 30 min, CCR 18/45, GF 50/80, descente 20 m/min",
+  "paliers": "27 m 2 min CCR GF 50 | 24 m 1 min CCR GF 53.33 | 21 m 3 min CCR GF 56.67 | 18 m 3 min CCR GF 60 | 15 m 4 min CCR GF 63.33 | 12 m 6 min CCR GF 66.67 | 9 m 8 min CCR GF 70 | 6 m 12 min CCR GF 73.33 | 3 m 20 min CCR GF 76.67",
+  "remontee": 65,
+  "total": 98,
+  "tts": 65,
+  "relais": "C1b 0.08 C2 11.42 C3 22.33 C4 34.4 C5 39.43 C6 43.95 C7 51.55 C8 61.27 C9 74.15 C10 86.37",
+  "changements": "CCR 11.67 m",
+  "cns": 54.2232,
+  "otu": 144.189,
+  "ppo2": 1.3,
+  "densite": 5.5639,
+  "finDuFond": {
+   "plafond": 28.5265,
+   "surfGF": 316.4888,
+   "gf99": 0,
+   "arret": "27 m 2 min"
+  },
+  "ndl": "99 0 0 0 0 0 0"
+ },
+ {
+  "plongee": "60 m, 30 min, CCR 18/45 + O2 50 % + O2 100 %, bailout, GF 50/80, descente 20 m/min",
+  "paliers": "30 m 1 min Tx 18/45 GF 50 | 27 m 1 min Tx 18/45 GF 53 | 24 m 2 min Tx 18/45 GF 56 | 21 m 2 min O2 50 % GF 59 | 18 m 3 min O2 50 % GF 62 | 15 m 3 min O2 50 % GF 65 | 12 m 6 min O2 50 % GF 68 | 9 m 8 min O2 50 % GF 71 | 6 m 11 min O2 100 % GF 74 | 3 m 21 min O2 100 % GF 77",
+  "remontee": 64,
+  "total": 97,
+  "tts": 64,
+  "relais": "C1b 0.08 C2 11.42 C3 22.33 C4 34.58 C5 40.52 C6 44.03 C7 50.97 C8 61.52 C9 74.32 C10 86.78",
+  "changements": "CCR 11.67 m Tx 18/45 59.17 m O2 50 % 21 m O2 100 % 6 m",
+  "cns": 68.5772,
+  "otu": 135.9549,
+  "ppo2": 1.613,
+  "densite": 5.5639,
+  "finDuFond": {
+   "plafond": 28.5265,
+   "surfGF": 316.4888,
+   "gf99": 0,
+   "arret": "30 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0 0"
+ },
+ {
+  "plongee": "100 m, 20 min, CCR 10/70, GF 50/80, descente 20 m/min",
+  "paliers": "54 m 1 min CCR GF 50 | 51 m 1 min CCR GF 51.67 | 48 m 1 min CCR GF 53.33 | 45 m 1 min CCR GF 55 | 42 m 2 min CCR GF 56.67 | 39 m 2 min CCR GF 58.33 | 36 m 2 min CCR GF 60 | 33 m 3 min CCR GF 61.67 | 30 m 3 min CCR GF 63.33 | 27 m 5 min CCR GF 65 | 24 m 5 min CCR GF 66.67 | 21 m 6 min CCR GF 68.33 | 18 m 9 min CCR GF 70 | 15 m 10 min CCR GF 71.67 | 12 m 13 min CCR GF 73.33 | 9 m 19 min CCR GF 75 | 6 m 27 min CCR GF 76.67 | 3 m 42 min CCR GF 78.33",
+  "remontee": 162,
+  "total": 187,
+  "tts": 162,
+  "relais": "C1b 0.08 C2 11.08 C3 19.67 C4 27.76 C5 33.83 C6 39.9 C7 49.22 C8 61.82 C9 79 C10 97.55 C11 117.25 C12 136.23 C13 159.45 C14 182.37",
+  "changements": "CCR 11.67 m",
+  "cns": 103.6676,
+  "otu": 275.6539,
+  "ppo2": 1.3,
+  "densite": 5.8256,
+  "finDuFond": {
+   "plafond": 56.7872,
+   "surfGF": 528.1409,
+   "gf99": 0,
+   "arret": "54 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0"
+ },
+ {
+  "plongee": "100 m, 20 min, CCR 10/70 + O2 50 % + O2 100 %, bailout, GF 50/80, descente 20 m/min",
+  "paliers": "54 m 1 min Tx 10/70 GF 50 | 51 m 2 min Tx 10/70 GF 51.67 | 48 m 1 min Tx 10/70 GF 53.33 | 45 m 2 min Tx 10/70 GF 55 | 42 m 3 min Tx 10/70 GF 56.67 | 39 m 3 min Tx 10/70 GF 58.33 | 36 m 5 min Tx 10/70 GF 60 | 33 m 5 min Tx 10/70 GF 61.67 | 30 m 8 min Tx 10/70 GF 63.33 | 27 m 9 min Tx 10/70 GF 65 | 24 m 15 min Tx 10/70 GF 66.67 | 21 m 6 min O2 50 % GF 68.33 | 18 m 8 min O2 50 % GF 70 | 15 m 10 min O2 50 % GF 71.67 | 12 m 16 min O2 50 % GF 73.33 | 9 m 24 min O2 50 % GF 75 | 6 m 31 min O2 100 % GF 76.67 | 3 m 57 min O2 100 % GF 78.33",
+  "remontee": 216,
+  "total": 241,
+  "tts": 216,
+  "relais": "C1b 0.08 C2 11.08 C3 19.67 C4 28.01 C5 35 C6 42.68 C7 55.33 C8 74.02 C9 93.37 C10 109.42 C11 130.35 C12 154.15 C13 179.57 C14 206.37 C15 240.93",
+  "changements": "CCR 11.67 m Tx 10/70 99.16 m O2 50 % 21 m O2 100 % 6 m",
+  "cns": 150.2462,
+  "otu": 269.7099,
+  "ppo2": 1.613,
+  "densite": 5.8256,
+  "finDuFond": {
+   "plafond": 56.7872,
+   "surfGF": 528.1409,
+   "gf99": 0,
+   "arret": "54 m 1 min"
+  },
+  "ndl": "99 0 0 0 0 0"
+ }
+]

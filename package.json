@@ -1,0 +1,15 @@
+{
+  "name": "simulateur-zhl16c",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "construire": "node outils/construire.mjs",
+    "apercu": "node outils/construire.mjs --apercu",
+    "test": "node outils/construire.mjs && node --test tests/moteur.test.mjs tests/references.test.mjs tests/fichiers.test.mjs tests/ecrans.test.mjs",
+    "test:calcul": "node --test tests/moteur.test.mjs tests/references.test.mjs",
+    "figer-temoins": "node tests/temoins.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

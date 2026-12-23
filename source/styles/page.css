@@ -1,0 +1,9 @@
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:18px max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,6vw,44px)/1.05 var(--hd);margin:0 0 2px}
+.h1sub{margin:0 0 8px;font:600 clamp(15px,3.6vw,19px) var(--hd);letter-spacing:.03em;color:#9fd9f5}
+h2{font:600 22px/1.15 var(--hd);margin:0 0 10px}
+p{margin:0 0 10px;max-width:70ch}
+.mut{color:var(--mut)}
+small,.sm{font-size:13px}
+header.band{padding-top:22px;padding-bottom:6px}
