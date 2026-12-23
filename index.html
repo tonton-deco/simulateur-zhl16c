@@ -155,6 +155,9 @@ header.band{padding-top:22px;padding-bottom:6px}
 .wip{position:relative}
 .wip::after{content:"🚧";position:absolute;top:-10px;right:-8px;font-size:15px;line-height:1;background:var(--card);border-radius:50%;padding:2px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .ttline{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}
+#detail .ttline{margin:12px 0}
+.autopause{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;padding:10px 12px;border:1.5px solid var(--yel);border-radius:10px;font-size:15px;line-height:1.4}.autopause span{flex:1 1 220px}
+#resume{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--aqua);color:var(--deep);cursor:pointer}
 .rbhead{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:6px 0 2px;color:var(--mut);font-size:14px}
 .ttdead .skull{flex:none;width:46px;height:46px;border-radius:50%;background:#b3120a;color:#fff;font:400 32px/42px "DejaVu Sans","Segoe UI Symbol",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 0 0 3px #b3120a}
 .ttdead .tt-say{background:#b3120a;color:#fff;border:2px solid #ff8a7a;font-weight:600}
@@ -1299,6 +1302,8 @@ st.B = Object.assign({ circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 }, 
 const hot = window.claude && window.claude.hot;
 
 let sim = null, timer = null, raf = 0;
+// Pause automatique à la 1re apparition de la seconde case de palier : état au pas précédent, et curseur où la lecture s'est arrêtée.
+let twoBefore = false, pausedAt = -1;
 
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
@@ -1388,7 +1393,7 @@ function build(P) {
 let simB = null;
 const stB = () => Object.assign({}, st, st.B, { bail: 0 });
 function recompute() {
-  playAck.clear(); endPlay();
+  playAck.clear(); endPlay(); twoBefore = false; pausedAt = -1;
   $('gfnote').hidden = !(st.lo < st.hi && !(st.he > 0));
   sim = build(st);
   simB = st.cmp ? build(stB()) : null;
@@ -1889,7 +1894,7 @@ function stopBox(s) {
   const plan = same ? '' : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && a.lead !== s.lead ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
   const open = openTips.has('tip-inst');
   return `<div class="stopbox${same ? ' one' : ''}"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
-    ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
+    ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : une seconde case vient d'apparaître, car les deux paliers sont maintenant différents.</span><button type="button" id="resume">▶ Reprendre</button></div>` : ''}
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy" title="${ask}" aria-label="Tonton explique : ${ask}"></button>${ask}</div>
     <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol></div></div>
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-inst" aria-expanded="${open}" aria-controls="tip-inst" title="Et sur un ordinateur de plongée ?" aria-label="Tonton explique ce qu'affiche un ordinateur de plongée"></button>Et sur un ordinateur de plongée ?</div>
@@ -2063,16 +2068,30 @@ $('play').onclick = () => {
   if (st.sync !== 't') { st.sync = 't'; syncChips(); }
   if (st.cur >= 1000) st.cur = 0;
   if (st.cur === 0 && !ackResume) { playAck.clear(); hyperGo = false; }
+  if (!ackResume) twoBefore = twoBoxes(sim.S[idx()]);
   ackResume = false; playMode = true;
   $('play').textContent = '❚❚ Pause'; $('play').setAttribute('aria-label', 'Mettre en pause');
   runTimer();
   dangerStop();
 };
+/* Deux cases de palier affichées, donc deux valeurs différentes, à l'instant s. */
+const twoBoxes = s => (s.stop ? s.stop.d : 0) !== stopNow(s);
+/* Pause de « Plouf ! » quand la seconde case apparaît : une fois par lecture, et seulement si la fiche est ouverte et visible à l'écran.
+   Une alerte de danger passe avant : la pause attend alors la reprise. */
+function twoStop() {
+  if (!timer) return;
+  const two = twoBoxes(sim.S[idx()]), fresh = two && !twoBefore; twoBefore = two;
+  if (!fresh || playAck.has('two') || st.sel < 0) return;
+  const b = document.querySelector('#detail .stopbox'), q = b && b.getBoundingClientRect();
+  if (!q || !q.height || q.bottom < 40 || q.top > innerHeight - 40) return;
+  playAck.add('two'); pausedAt = st.cur; stop(); render();
+}
+document.addEventListener('click', e => { if (!e.target.closest('#resume')) return; $('play').focus({ preventScroll: true }); $('play').click(); });
 /* Vitesse de lecture : 4 pas de curseur toutes les 50 ms au maximum (12,5 s pour la plongée), divisés par st.vit. */
 function runTimer() {
   clearInterval(timer);
   const inc = Math.max(1, 4 / st.vit);
-  timer = setInterval(() => { st.cur = Math.min(1000, st.cur + inc); $('cur').value = st.cur; render(); if (st.cur >= 1000) return stop(); dangerStop(); }, 50 * inc * st.vit / 4);
+  timer = setInterval(() => { st.cur = Math.min(1000, st.cur + inc); $('cur').value = st.cur; render(); if (st.cur >= 1000) return stop(); dangerStop(); twoStop(); }, 50 * inc * st.vit / 4);
 }
 function vitBtns() { document.querySelectorAll('#vit button').forEach(b => { const on = +b.dataset.v === st.vit; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 if (![1, 2, 4, 8].includes(st.vit)) st.vit = 1;
