@@ -22,3 +22,4 @@
 .parc-tab th,.parc-tab td{padding:6px 14px 6px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .parc-tab th{font-weight:500;color:var(--mut)}.parc-tab td{font-weight:600}
 #parcpill{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:901;min-height:44px;padding:0 18px;border-radius:22px;background:var(--grn);color:#0b2540;font:700 16px var(--hd);box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}
+#parc .parc-lire{font-size:16px;line-height:1.6;margin:8px 0 12px;max-width:none}

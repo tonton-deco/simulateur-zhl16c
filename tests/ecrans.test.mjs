@@ -228,6 +228,7 @@ for (const [nom, options] of Object.entries(ECRANS)) {
       assert.equal(await paliersAffiches(p), planA, ou); assert.equal(planDe(st), planA, ou);
       assert.equal(st.cmp === 1, planB !== null, ou); if (planB !== null) assert.equal(planDe({ ...st, ...st.B }), planB, ou + ', B');
       assert.ok(await p.isVisible('text=Exemple à comprendre, pas une plongée à faire.'), ou); assert.ok(!await p.isVisible('#parc-rep'), ou);
+      assert.match(await p.locator('.parc-lire a').first().getAttribute('href'), /#nameddest=section\.\d\.\d$/, ou + ', support avant la question');
       assert.ok(!await p.isVisible('#moddead') && !await p.isVisible('#planwarn'), ou + ' : aucun danger de mort');
       await saine(p, erreurs, ou);
       await p.locator('.parc-rep button').nth(n % 3).click(); await p.click('[data-p=fin]'); await calme(p);
