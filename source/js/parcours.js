@@ -113,10 +113,12 @@ function parcDraw() {
   const ab = E.B ? `<p class="parc-prob"><i class="sw" style="background:var(--aqua)"></i>A : ${gaz(A)} · GF ${A.lo}/${A.hi}<br><i class="sw" style="background:var(--cmpb)"></i>B : ${gaz(B)} · GF ${B.lo}/${B.hi}</p>` : '';
   const ok = choix === E.ok, juste = E.rep[E.ok], D = 'https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.';
   const tab = () => `<table class="parc-tab">${E.B ? `<tr><th></th>${E.AB.map((x, i) => `<th scope="col">${'AB'[i]} : ${x}</th>`).join('')}</tr>` : ''}${E.tab(a, b, g, A, B).map(([k, ...v]) => `<tr><th scope="row">${k}</th>${v.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+  const refs = `📖 Support : <a href="${D}${E.sup[0]}" target="_blank" rel="noopener">${E.sup[1]}</a>${E.vid ? ` <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/${E.vid[0]}" target="_blank" rel="noopener">${E.vid[1]}</a>` : ''}`;
   $('parc').innerHTML = parcNb(`<div class="parc-hd"><span>Parcours · étape ${n} sur ${PARC.length}</span><button type="button" data-p="quit">Quitter et retrouver mes réglages</button></div>
     <div class="parc-nav" role="group" aria-label="Étapes du parcours">${PARC.map((x, i) => `<button type="button" data-n="${i + 1}"${i + 1 === n ? ' aria-current="step"' : ''} class="${vus.includes(i + 1) ? 'vu' : ''}" title="${x.t}" aria-label="Étape ${i + 1} : ${x.t}${vus.includes(i + 1) ? ' (vue)' : ''}">${i + 1}</button>`).join('')}</div>
     <h2>${E.t}</h2>
     <p class="mut">Idée nouvelle : ${E.idee}</p>
+    <p class="refs parc-lire">À lire${E.vid ? ' ou à voir' : ''} avant de répondre<br>${refs}</p>
     <p class="parc-prob">${dive.replace(/ · $/, '')}</p>${ab}
     ${E.note ? `<p class="sm mut">${E.note}</p>` : ''}
     <p class="parc-ex">Exemple à comprendre, pas une plongée à faire.</p>
@@ -126,7 +128,7 @@ function parcDraw() {
     <div class="parc-act"><button type="button" class="${fait ? '' : 'go'}" data-p="play">▶ ${fait ? 'Rejouer la plongée' : 'Plouf !'}</button>${fait ? '' : '<button type="button" data-p="fin">Voir l\'explication sans lancer la plongée</button>'}</div>
     ${fait ? `<div id="parc-rep" role="status"><p class="parc-verdict">${choix < 0 ? 'Réponse' : ok ? '✓ Bonne réponse' : '✗ Ce n\'est pas ça. Réponse'} : ${juste[0].toLowerCase() + juste.slice(1)}.</p>
       <div class="tt"><span class="tt-av"></span><div class="tt-say" id="parc-exp">${E.exp(a, b, g, A, B)}</div></div>${tab()}
-      <p class="refs">📖 Support : <a href="${D}${E.sup[0]}" target="_blank" rel="noopener">${E.sup[1]}</a>${E.vid ? ` <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/${E.vid[0]}" target="_blank" rel="noopener">${E.vid[1]}</a>` : ''}</p>
+      <p class="refs">${refs}</p>
       <div class="parc-act"><button type="button" data-p="voir">${E.voir[0]}</button>${n < PARC.length ? `<button type="button" class="go" data-n="${n + 1}">Étape ${n + 1} : ${PARC[n].t}</button>` : '<button type="button" class="go" data-p="ex">Parcours terminé : essayer le mode exercice</button>'}</div></div>` : ''}`);
   parcCheck();
 }
