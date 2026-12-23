@@ -75,7 +75,9 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         const bouton = p.locator(`.ttq[data-tip="${b}"]`), cible = p.locator('#' + b), avant = await bouton.getAttribute('aria-expanded');
         await bouton.click(); assert.notEqual(await bouton.getAttribute('aria-expanded'), avant, `bulle ${b}`);
         if (avant === 'false') { assert.ok(await cible.isVisible(), `bulle ${b}`); assert.ok((await cible.innerText()).length > 40, `bulle ${b} vide`); }
-        await saine(p, erreurs, `bulle ${b}`); await bouton.click();
+        await saine(p, erreurs, `bulle ${b}`);
+        await bouton.locator('xpath=../*[contains(concat(" ", @class, " "), " ttx ")]').click(); // le texte de la question agit comme la tête de Tonton
+        assert.equal(await bouton.getAttribute('aria-expanded'), avant, `texte de la question, bulle ${b}`);
       }
       for (const c of await p.locator('.calcq').all()) { await c.click(); await saine(p, erreurs, 'Voir le calcul'); }
     }
