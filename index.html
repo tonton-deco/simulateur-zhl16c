@@ -310,7 +310,7 @@ label output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .figs .n{font-size:13px}
 .figs .v.yel{color:var(--yel)}.figs .v.grn{color:var(--grn)}.figs .v.cor{color:var(--cor)}
 /* Détail du calcul de gaz */
-.calcq{font:600 15px Barlow,sans-serif;color:var(--aqua);background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;margin:8px 0 6px;cursor:pointer}
+.calcq{font:600 15px Barlow,sans-serif;color:var(--aqua);background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;margin:8px 0 6px;cursor:pointer;text-align:left}
 .calcq::before{content:'▸';display:inline-block;margin-right:8px}.calcq[aria-expanded=true]::before{transform:rotate(90deg)}
 .calc{background:var(--deep);border-radius:10px;padding:6px 12px 10px;margin:0 0 10px}
 .calc table{width:100%;border-collapse:collapse;font-size:15px}
@@ -797,8 +797,9 @@ li.hist{list-style:none;margin-left:-1.1em}
       <label>Pression fond (bar)<input type="number" inputmode="numeric" id="pb" min="50" max="300" step="10"></label>
     </div>
     <div class="num" id="decoset"></div>
+    <button type="button" class="calcq" id="scenq" data-calc="rbset" aria-expanded="false" aria-controls="rbset" hidden>Scénario de panne utilisé pour vérifier la règle</button>
     <div class="num" id="rbset">
-      <div class="rbhead">Réglages du rock bottom<button type="button" class="tt-av ttq" data-tip="tip-rb" aria-expanded="false" aria-controls="tip-rb" title="Résolution au fond et facteur de stress" aria-label="Tonton explique : résolution au fond et facteur de stress"></button></div>
+      <div class="rbhead"><span id="rbhead-t">Réglages du rock bottom</span><button type="button" class="tt-av ttq" data-tip="tip-rb" aria-expanded="false" aria-controls="tip-rb" title="Résolution au fond et facteur de stress" aria-label="Tonton explique : résolution au fond et facteur de stress"></button></div>
       <div class="ttpop" id="tip-rb" hidden style="grid-column:1/-1;margin:0"><div class="tt-say">
       <p><b>Résolution au fond</b> : le temps passé à la profondeur maximale pour régler le problème avant de commencer à remonter : repérer la panne, passer sur le détendeur de l'équipier, se stabiliser, donner le signe de remontée. Le support compte 1 minute. Chaque minute y coûte le plus cher, car elle se respire à la pression maximale.</p>
       <p><b>Facteur de stress</b> : sous stress, on respire plus vite. Le facteur multiplie le RMV fond pendant toute la crise, résolution au fond comprise. Le support retient 25 L/min pour un plongeur stressé contre 15 L/min au calme, soit environ × 1,7. Avec un RMV de 20 L/min, le × 2 par défaut donne 40 L/min par plongeur, ce qui est plus prudent.</p>
@@ -1446,7 +1447,7 @@ function tip50({ t50, rbBar, V, after }) {
       : st.dep <= d0 ? `vous êtes dans ce cadre pour une remontée directe, mais pas si vous ajoutez 3 min à 5 m.`
       : `vous êtes trop profond pour ce bloc. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`}</p>
     <p><b>En dehors de ce cadre</b>, elle peut suffire si tout se passe bien, mais plus pour remonter ${team} après une panne. Le rock bottom prend ce cas en compte.</p>
-    <p>Le tableau suit vos réglages : RMV, facteur de stress, plongeurs sur le bloc et temps de résolution.</p>
+    <p><b>Comment le tableau est calculé</b> : à chaque profondeur, on compare la pression où la règle fait quitter le fond (50 bar + la remontée normale) au rock bottom, arrondi comme partout aux 10 bar supérieurs. Pour changer le cas de panne : « Scénario de panne », plus bas.</p>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.2" target="_blank" rel="noopener">§ 6.2, p. 70</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/1Qylh6n_BCU" target="_blank" rel="noopener">Rock Bottom</a></p>`;
 }
 /* Détail d'un besoin sous stress : débit, résolution au fond, remontée sur ce gaz. Les lignes tombent juste sur le total affiché. */
@@ -1472,7 +1473,7 @@ function gasPlan() {
   const ccr = st.circ === 'ccr';
   decoInputs();
   $('methrow').hidden = ccr; if (ccr) { $('tip-meth').hidden = true; document.querySelector('[data-tip=tip-meth]').setAttribute('aria-expanded', 'false'); } $('numset').hidden = $('rbset').hidden = ccr && !st.bail;
-  const s50 = !ccr && st.meth === 's'; $('s50line').hidden = !s50; $('tip-s50').hidden = !(s50 && openTips.has('tip-s50'));
+  const s50 = !ccr && st.meth === 's'; $('s50line').hidden = $('scenq').hidden = !s50; $('rbhead-t').textContent = s50 ? 'Résolution, stress et plongeurs' : 'Réglages du rock bottom'; $('tip-s50').hidden = !(s50 && openTips.has('tip-s50'));
   $('ccrcons').hidden = !ccr; $('cons-t').textContent = ccr ? 'Bailout' : 'Consommation';
   if (ccr) return bailPlan();
   const S = sim.S, eb = sim.endBottom, bottom = S[0].gas, used = new Map(), cum = [new Map()];
@@ -1594,8 +1595,8 @@ function renderGas() {
       <div class="n">${c.note}</div>${calc(c, i)}</div>`;
   }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '');
   if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
-  $('rbset').hidden = st.meth === 't';
-  $('methnote').textContent = st.meth === 's' ? 'Règle des 50 bar : quitter le fond à temps pour arriver en surface avec 50 bar. Les réglages du rock bottom servent à la comparaison.' : st.meth === 'rb'
+  $('rbset').hidden = st.meth === 't' || (st.meth === 's' && !openTips.has('rbset'));
+  $('methnote').textContent = st.meth === 's' ? 'Règle des 50 bar : quitter le fond à temps pour arriver en surface avec 50 bar.' : st.meth === 'rb'
     ? 'Détail du calcul : « Voir le calcul », dans « Bilan des blocs ».'
     : 'Règle des tiers : le fond ne doit pas consommer plus d\'un tiers du bloc, la plongée entière pas plus de deux tiers.';
   document.querySelectorAll('#meth button').forEach(b => b.classList.toggle('on', b.dataset.m === st.meth));
