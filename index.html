@@ -2015,7 +2015,7 @@ function oxRead(s) {
 }
 function oxWarn() {
   const O = sim.ox, w = [];
-  if (O.rhoMax > 6.2 + 1e-9) w.push(`<span class="ko">Densité du gaz ${f(O.rhoMax, 1)} g/L à ${f(O.rhoD, 0)} m : au-delà du maximum absolu de 6,2 g/L (Anthony et Mitchell 2016). C'est l'une des raisons du trimix en profondeur : l'hélium, très léger, fait baisser la densité.</span>`);
+  if (O.rhoMax > 6.2 + 1e-9) w.push(`<span class="ko">Densité du gaz ${f(O.rhoMax, 1)} g/L à ${f(O.rhoD, 0)} m : au-delà du maximum absolu de 6,2 g/L (Anthony et Mitchell 2016). C'est l'une des raisons du trimix en profondeur : l'hélium, très léger, fait baisser la densité${st.he > 0 ? '.' : ' : <a href="#gas-l" data-open="gas-l">essayez dans l\'appli !</a>'}</span>`);
 
   const dead = O.cnsOver || O.po2Max > PO2_HI ? [`<strong>DANGER DE MORT</strong> : la PpO₂ monte jusqu'à ${f(O.po2Max, 2)} bar pendant la plongée, ${beyond(O.po2Max)}. ${HYPER} Hors de la table NOAA : le CNS ne se calcule plus, l'appli affiche « hors table ».`] : [];
   $('oxdead').innerHTML = dead.map(x => `<p>${x}</p>`).join(''); $('oxdeadbox').hidden = !dead.length;

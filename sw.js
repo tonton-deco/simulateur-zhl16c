@@ -1,5 +1,5 @@
 // Cache hors ligne. Changer VERSION à chaque mise à jour des fichiers.
-const VERSION = 'zhl16c-v131';
+const VERSION = 'zhl16c-v132';
 const FILES = ['./', './index.html', './manifest.webmanifest', './fonts/fonts.css',
   './fonts/Barlow-400.woff2', './fonts/Barlow-500.woff2', './fonts/Barlow-600.woff2',
   './fonts/BarlowSemiCondensed-500.woff2', './fonts/BarlowSemiCondensed-600.woff2', './fonts/BarlowSemiCondensed-700.woff2', './fonts/FiraSans-200.woff2',
