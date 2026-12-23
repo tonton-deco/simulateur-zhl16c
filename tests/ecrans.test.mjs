@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, before } from 'node:test';
 import { chromium } from 'playwright';
+import { controler } from './controle.mjs';
 import M from './moteur.mjs';
 import { servir } from './serveur.mjs';
 
@@ -201,4 +202,57 @@ test('hors ligne, puis mise à jour : jamais un mélange de deux versions', asyn
     await cache('v2-'); await ctx.setOffline(true); await p.reload();
     assert.match(await p.title(), /^V2 /); assert.equal(await police(), true); await saine(p, erreurs, 'hors ligne après mise à jour'); await ctx.close();
   } finally { serveur.dossier = SITE; rmSync(v2, { recursive: true, force: true }); }
+});
+
+/* Paliers attendus du réglage A, puis du réglage B, à chaque étape du parcours. */
+const PARCOURS = [['', null], ['6/1 3/8', null], ['9/1 6/5 3/12', '18/1 15/1 12/1 9/2 6/5 3/12'], ['6/1 3/8', '3/2'], ['9/1 6/5 3/12', null],
+  ['12/2 9/5 6/10 3/25', '12/1 9/4 6/6 3/14'], ['6/2 3/5', null], ['24/1 21/1 18/2 15/2 12/3 9/5 6/10 3/19', '27/1 24/1 21/1 18/2 15/2 12/3 9/6 6/9 3/19'],
+  ['27/1 24/1 21/1 18/2 15/2 12/3 9/6 6/9 3/19', '24/1 21/1 18/2 15/3 12/3 9/5 6/7 3/13']];
+const planDe = s => {
+  const gf = [s.lo / 100, s.hi / 100], boucle = sp => ({ name: 'CCR', ccr: true, sp, o2: s.o2, he: s.he });
+  const deco = s.deco.map(name => ({ name, o2: .5, he: 0, sw: 21 }));
+  const r = s.circ === 'ccr' ? M.simulate(s.dep, s.bot, ...gf, boucle(s.sph), [], { vdesc: s.vdesc, desc: { gas: boucle(s.spl), sw: s.spsw } })
+    : M.simulate(s.dep, s.bot, ...gf, { name: 'fond', o2: s.o2, he: s.he }, deco, { vdesc: s.vdesc });
+  const c = controler(r, ...gf); assert.ok(c.depassement <= .03 && c.gfSurface <= s.hi + .2 && c.ecart <= .002, JSON.stringify(c));
+  return r.plan.stops.map(x => x.d + '/' + x.m).join(' ');
+};
+const MES_REGLAGES = { dep: 42, bot: 22, lo: 40, hi: 80, deco: ['EAN50'], vb: 18, meth: 't', sacb: 17 };
+
+for (const [nom, options] of Object.entries(ECRANS)) {
+  test(`${nom} : parcours, les 9 étapes par leur lien direct`, async () => {
+    const { ctx, p, erreurs } = await ouvrir(options, { etat: MES_REGLAGES });
+    for (const [i, [planA, planB]] of PARCOURS.entries()) {
+      const n = i + 1, ou = `étape ${n}`;
+      await p.goto(serveur.url + '#parcours-' + n); await p.waitForFunction(k => document.querySelector('.parc-nav [aria-current]')?.dataset.n === k, String(n));
+      const st = await lireEtat(p);
+      assert.equal(await paliersAffiches(p), planA, ou); assert.equal(planDe(st), planA, ou);
+      assert.equal(st.cmp === 1, planB !== null, ou); if (planB !== null) assert.equal(planDe({ ...st, ...st.B }), planB, ou + ', B');
+      assert.ok(await p.isVisible('text=Exemple à comprendre, pas une plongée à faire.'), ou); assert.ok(!await p.isVisible('#parc-rep'), ou);
+      assert.ok(!await p.isVisible('#moddead') && !await p.isVisible('#planwarn'), ou + ' : aucun danger de mort');
+      await saine(p, erreurs, ou);
+      await p.locator('.parc-rep button').nth(n % 3).click(); await p.click('[data-p=fin]'); await calme(p);
+      assert.equal(await p.locator('.parc-rep .juste').count(), 1, ou);
+      const texte = await p.innerText('#parc-exp'); assert.equal(texte.split(/[.?!](?:\s|$)/).filter(Boolean).length, 2, `${ou}, deux phrases : ${texte}`);
+      assert.match(await p.locator('#parc-rep .refs a').first().getAttribute('href'), /#nameddest=section\.\d\.\d$/);
+      await saine(p, erreurs, ou + ', explication');
+      await p.click('[data-p=voir]'); await calme(p); await saine(p, erreurs, ou + ', voir');
+    }
+    assert.equal(await p.locator('.parc-nav .vu').count(), 9);
+    await p.click('[data-p=quit]'); await calme(p); const st = await lireEtat(p);
+    for (const [k, v] of Object.entries(MES_REGLAGES)) assert.deepEqual(st[k], v, 'réglage retrouvé : ' + k);
+    assert.equal(st.cmp, 0); assert.ok(!await p.isVisible('#parcours')); await saine(p, erreurs, 'sortie du parcours');
+    await p.reload(); await calme(p); await p.waitForTimeout(500); assert.ok(!await p.isVisible('#parcours'), 'le parcours ne revient pas'); await ctx.close();
+  });
+}
+
+test('parcours : « Plouf ! », réglage modifié, réouverture', async () => {
+  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: MES_REGLAGES });
+  await p.click('#parcbtn'); await p.locator('.parc-rep button').first().click(); await p.click('[data-p=play]');
+  await p.waitForSelector('#parc-rep', { state: 'attached', timeout: 60000 });
+  await p.click('#parcpill'); await calme(p); assert.ok(await p.isVisible('#parc-rep')); assert.ok(!await p.isVisible('#parcpill')); await saine(p, erreurs, 'explication après la lecture');
+  await p.click('#parc-rep [data-n="2"]'); await calme(p); assert.ok(!await p.isVisible('#parc-mod'));
+  await regler(p, 'dep', 35); await calme(p); assert.ok(await p.isVisible('#parc-mod')); await saine(p, erreurs, 'réglage modifié');
+  await p.reload(); await calme(p); assert.ok(await p.isVisible('#parc-mod')); assert.equal(await p.innerText('#dep-o'), '35 m');
+  await p.click('[data-p=set]'); await calme(p); assert.ok(!await p.isVisible('#parc-mod')); assert.equal(await p.innerText('#dep-o'), '30 m');
+  await p.click('[data-p=quit]'); await calme(p); assert.equal(await p.innerText('#dep-o'), '42 m'); await saine(p, erreurs, 'sortie'); await ctx.close();
 });

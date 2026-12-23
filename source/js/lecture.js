@@ -34,7 +34,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#resume')) retu
 function runTimer() {
   clearInterval(timer);
   const inc = Math.max(1, 4 / st.vit);
-  timer = setInterval(() => { st.cur = Math.min(1000, st.cur + inc); $('cur').value = st.cur; render(); if (st.cur >= 1000) return stop(); dangerStop(); twoStop(); }, 50 * inc * st.vit / 4);
+  timer = setInterval(() => { st.cur = Math.min(1000, st.cur + inc); $('cur').value = st.cur; render(); if (st.cur >= 1000) { stop(); return parcFin(); } dangerStop(); twoStop(); }, 50 * inc * st.vit / 4);
 }
 function vitBtns() { document.querySelectorAll('#vit button').forEach(b => { const on = +b.dataset.v === st.vit; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 if (![1, 2, 4, 8].includes(st.vit)) st.vit = 1;
