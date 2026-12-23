@@ -1,0 +1,24 @@
+/* Parcours de plongées types */
+.exbtns{display:flex;flex-wrap:wrap;gap:0 10px}
+.parcbtn{margin:4px 0 8px;background:var(--yel);color:var(--deep)}
+.parc-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;color:var(--mut);font-size:15px}
+.parc-hd button{font-size:14px;padding:0 12px}
+.parc-nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;max-width:440px;margin:10px 0 14px}
+.parc-nav button{position:relative;padding:0}
+.parc-nav button[aria-current]{background:var(--yel);color:var(--deep)}
+.parc-nav .vu::after{content:"✓";position:absolute;top:-5px;right:-4px;width:17px;height:17px;border-radius:50%;background:var(--grn);color:var(--deep);font:700 12px/17px var(--hd)}
+#parc h2{font-size:26px;margin:0 0 4px}
+.parc-prob{font:600 18px/1.35 var(--hd);margin:6px 0;max-width:none}
+.parc-prob .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.parc-ex{display:inline-block;border:1px solid var(--cor);border-radius:8px;padding:3px 10px;font-size:14px;margin:2px 0 6px}
+.parc-rep{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.parc-rep button{text-align:left;padding:8px 14px}
+.parc-rep .juste{background:var(--grn);color:var(--deep)}.parc-rep .faux{background:var(--cor);color:var(--deep)}
+.parc-rep button:disabled{cursor:default}
+.parc-act{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.parc-act .go{background:var(--yel);color:var(--deep)}
+.parc-verdict{font:600 20px/1.25 var(--hd);margin:16px 0 6px}
+.parc-tab{border-collapse:collapse;max-width:620px;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
+.parc-tab th,.parc-tab td{padding:6px 14px 6px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.parc-tab th{font-weight:500;color:var(--mut)}.parc-tab td{font-weight:600}
+#parcpill{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:901;min-height:44px;padding:0 18px;border-radius:22px;background:var(--grn);color:#0b2540;font:700 16px var(--hd);box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}

@@ -11,6 +11,7 @@ On règle la profondeur, la durée au fond, le circuit (ouvert ou recycleur CCR 
 - le profil, le plafond, la TTS et le NDL instantanés ;
 - le plan de paliers avec les changements de gaz ;
 - la consommation simulée (SAC fond et déco) et le bilan de chaque bloc, au choix en rock bottom (temps de résolution, facteur de stress et nombre de plongeurs réglables), en règle des tiers ou en « 50 bar en surface » (avec la profondeur jusqu'où cette règle suffit) ;
+- un parcours de 9 plongées types, dans l'ordre des chapitres du support, avec une question puis une explication à chaque étape (liens directs `#parcours-1` à `#parcours-9`) ;
 - en CCR : setpoints bas, haut et de déco réglables, remontée sur la boucle ou en bailout (circuit ouvert) avec le calcul du gaz de secours.
 
 ▶️ **[Chaîne YouTube Tonton Déco](https://www.youtube.com/@tontondeco)** · **[Facebook : Tonton Déco](https://www.facebook.com/1568783169642517)**
