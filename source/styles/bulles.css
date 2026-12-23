@@ -27,7 +27,7 @@
 #detail .ttline{margin:12px 0}
 .autopause{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;padding:10px 12px;border:1.5px solid var(--yel);border-radius:10px;font-size:15px;line-height:1.4}.autopause span{flex:1 1 220px}
 #resume{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--aqua);color:var(--deep);cursor:pointer}
-.rbhead{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:6px 0 2px;color:var(--mut);font-size:14px}
+.rbhead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 2px;color:var(--mut);font-size:14px}
 .ttdead .skull{flex:none;width:46px;height:46px;border-radius:50%;background:#b3120a;color:#fff;font:400 32px/42px "DejaVu Sans","Segoe UI Symbol",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 0 0 3px #b3120a}
 .ttdead .tt-say{background:#b3120a;color:#fff;border:2px solid #ff8a7a;font-weight:600}
 .ttdead .tt-say::before{border-right-color:#ff8a7a;left:-9px}
