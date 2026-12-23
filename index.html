@@ -1302,7 +1302,7 @@ st.B = Object.assign({ circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 }, 
 const hot = window.claude && window.claude.hot;
 
 let sim = null, timer = null, raf = 0;
-// Pause automatique à la 1re apparition de la seconde case de palier : état au pas précédent, et curseur où la lecture s'est arrêtée.
+// Pause automatique quand la seconde case apparaît de palier : état au pas précédent, et curseur où la lecture s'est arrêtée.
 let twoBefore = false, pausedAt = -1;
 
 const save = () => {
@@ -2076,15 +2076,15 @@ $('play').onclick = () => {
 };
 /* Deux cases de palier affichées, donc deux valeurs différentes, à l'instant s. */
 const twoBoxes = s => (s.stop ? s.stop.d : 0) !== stopNow(s);
-/* Pause de « Plouf ! » quand la seconde case apparaît : une fois par lecture, et seulement si la fiche est ouverte et visible à l'écran.
+/* Pause de « Plouf ! » quand la seconde case apparaît, à chaque fois (choix d'usage), et seulement si la fiche est ouverte et visible à l'écran.
    Une alerte de danger passe avant : la pause attend alors la reprise. */
 function twoStop() {
   if (!timer) return;
   const two = twoBoxes(sim.S[idx()]), fresh = two && !twoBefore; twoBefore = two;
-  if (!fresh || playAck.has('two') || st.sel < 0) return;
+  if (!fresh || st.sel < 0) return;
   const b = document.querySelector('#detail .stopbox'), q = b && b.getBoundingClientRect();
   if (!q || !q.height || q.bottom < 40 || q.top > innerHeight - 40) return;
-  playAck.add('two'); pausedAt = st.cur; stop(); render();
+  pausedAt = st.cur; stop(); render();
 }
 document.addEventListener('click', e => { if (!e.target.closest('#resume')) return; $('play').focus({ preventScroll: true }); $('play').click(); });
 /* Vitesse de lecture : 4 pas de curseur toutes les 50 ms au maximum (12,5 s pour la plongée), divisés par st.vit. */
