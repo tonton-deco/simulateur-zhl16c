@@ -18,6 +18,8 @@ th:first-child,td:first-child{text-align:left}
 footer{color:var(--mut);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .tuto{margin:12px 0 16px;max-width:none}.tuto a{display:inline-flex;align-items:center;gap:14px;background:#c4302b;color:#fff;text-decoration:none;padding:12px 24px 12px 18px;border-radius:12px}.tuto a:hover,.tuto a:focus-visible{background:#a52620}.tuto b{display:block;font:600 22px/1.2 var(--hd);color:#fff}.tuto small{display:block;font-size:15px;margin-top:2px}.tuto svg{flex:none;width:34px;height:34px}
+/* Grand écran : à droite du titre. Ailleurs : sous la présentation. */
+@media (min-width:1000px){header.band{position:relative}.tuto{position:absolute;top:26px;right:max(4vw,16px);margin:0}}
 .yt{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:10px}.yt{max-width:none}.yt a{display:inline-flex;white-space:nowrap;width:auto;align-items:center;gap:8px;background:#c4302b;color:#fff;font-weight:600;font-size:16px;padding:9px 16px;border-radius:10px;text-decoration:none}.yt a:hover,.yt a:focus-visible{background:#a52520}.yt a.fb{background:#1561c9}.yt a.fb:hover,.yt a.fb:focus-visible{background:#104c9e}
 #coef{scroll-margin-top:16px}
 .hist{display:block;margin:.6em 0;padding:8px 12px;border-left:3px solid rgba(255,214,102,.65);background:rgba(255,255,255,.05);border-radius:0 8px 8px 0;font-style:italic;color:rgba(232,242,252,.82);font-size:.95em}
