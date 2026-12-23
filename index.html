@@ -589,11 +589,11 @@ li.hist{list-style:none;margin-left:-1.1em}
   <div class="read" id="read">
     <h2 class="bandt">Décompression : où en est le plongeur</h2>
     <div class="big"><div><div class="k" id="r-phase">Fond</div><div class="v aq" id="r-depth">40,0 m</div></div><div><div class="k">Temps</div><div class="v" id="r-time">24:00</div></div></div>
-    <div><div class="k" id="r-ceil-k">Plafond</div><div class="v cor" id="r-ceil">13 m</div><div class="n" id="r-ceil-n"></div></div>
-    <div><div class="k" id="r-tts-k">TTS</div><div class="v grn" id="r-tts">26 min</div><div class="n" id="r-tts-n"></div></div>
+    <div><div class="k" id="r-ceil-k">Plafond <a class="q" href="#x-plaf" data-open="x-plaf" title="Qu'est-ce que le plafond ?" aria-label="Qu'est-ce que le plafond ?">?</a></div><div class="v cor" id="r-ceil">13 m</div><div class="n" id="r-ceil-n"></div></div>
+    <div><div class="k"><span id="r-tts-k">TTS</span> <a class="q" href="#x-plaf" data-open="x-plaf" title="Que veulent dire NDL et TTS ?" aria-label="Que veulent dire NDL et TTS ?">?</a></div><div class="v grn" id="r-tts">26 min</div><div class="n" id="r-tts-n"></div></div>
     <div><div class="k">Tissu directeur <a class="q" href="#x-who" data-open="x-who" title="Comment est choisi le tissu directeur ?" aria-label="Comment est choisi le tissu directeur ?">?</a></div><div class="v yel" id="r-lead">C2</div><div class="n" id="r-lead-n"></div></div>
     <div><div class="k">GF99 / SurfGF <a class="q" href="#x-gf" data-open="x-gf" title="GF99 et SurfGF : quelle différence, et de quel compartiment ?" aria-label="GF99 et SurfGF : quelle différence, et de quel compartiment ?">?</a></div><div class="v" id="r-gf">0 / 157 %</div><div class="n" id="r-gf-n"></div></div>
-    <div class="gt"><div class="k" id="r-gas-k">Bloc en cours</div><div class="v" id="r-gas">200 bar</div><div class="n" id="r-gas-n"></div></div>
+    <div class="gt"><div class="k"><span id="r-gas-k">Bloc en cours</span> <a class="q" id="gasq" href="#methrow" data-open="methrow" title="Pression du bloc et rock bottom : que veut dire cette case ?" aria-label="Pression du bloc et rock bottom : que veut dire cette case ?">?</a></div><div class="v" id="r-gas">200 bar</div><div class="n" id="r-gas-n"></div></div>
   </div>
 
   <div class="read2" id="read2">
@@ -808,6 +808,18 @@ li.hist{list-style:none;margin-left:-1.1em}
     <p><b>Densité du gaz</b> : plus le gaz est dense, plus le travail respiratoire augmente, jusqu'à la rétention de CO₂. Anthony et Mitchell (2016) retiennent <b>5,2 g/L</b> comme densité maximale idéale et <b>6,2 g/L</b> comme maximum absolu ; au-delà de 6 g/L, le risque d'échec de la plongée augmente nettement. À l'air, 5,2 g/L est atteint vers 31 m et 6,2 g/L vers 38,5 m (calcul de l'appli). L'hélium, très léger, fait baisser la densité : c'est l'une des raisons d'utiliser un mélange à l'hélium (trimix) en profondeur, et pourquoi l'alerte s'affiche dès 40 m à l'air. Calcul : ρ = Σ p<sub>i</sub> × M<sub>i</sub> / (R × T), à 0 °C et sans vapeur d'eau ; à 20 °C la densité serait environ 7 % plus faible.</p>
     <p class="mut">Sources : <a class="xr" href="#x-src" data-open="x-src">Hamilton 1997, NOAA 1991, Anthony et Mitchell 2016</a>.</p>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.5.3" target="_blank" rel="noopener">§ 5.3, p. 60</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.2" target="_blank" rel="noopener">§ 7.2, p. 77</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/hgZUKiln4UE" target="_blank" rel="noopener">Toxicité O₂ : les 2 systèmes</a> ; <a href="https://youtu.be/Vd-QuRiPS44" target="_blank" rel="noopener">Démystifier les OTU</a></p>
+  </details>
+  <details class="gfx" id="x-plaf">
+    <summary>Plafond, NDL et TTS : qu'est-ce que c'est ?</summary>
+    <p><b>Le plafond est la profondeur au-dessus de laquelle il ne faut pas remonter pour l'instant.</b> Plus haut, la pression ambiante serait trop faible : au moins un compartiment dépasserait la limite fixée par le modèle et par vos GF. Exemple : avec un plafond de 4 m, on peut remonter jusqu'à 4 m, pas plus haut.</p>
+    <p><b>« Aucun »</b> : le modèle n'impose pas de limite avant la surface, au GF en cours. C'est le cas au début de la plongée, tant que les tissus sont peu chargés. Cela ne garantit pas l'absence d'accident.</p>
+    <p><b>Il bouge pendant la plongée.</b> Au fond, les tissus se chargent et le plafond descend. Aux paliers, les tissus directeurs désaturent et il remonte peu à peu vers la surface.</p>
+    <p><b>Plafond et palier</b> : les paliers se font de 3 m en 3 m, donc on arrondit vers le fond. Un plafond de 4 m donne un palier à 6 m.</p>
+    <p><b>Les petites lignes de la case</b> : le GF utilisé pour ce calcul, puis la pression ambiante minimale tolérée (« bar tolérés »), qui est le même plafond exprimé en pression. Sous 1,01 bar, la pression en surface, il n'y a pas de plafond. Au fond, le calcul se fait au GF Low, plus prudent : un plafond peut donc s'afficher alors que la sortie directe reste permise au GF High. La case indique alors « palier à … m au GF Low, aucun au GF High ».</p>
+    <p><b>Sans palier (NDL)</b> : le temps que l'on peut encore passer à cette profondeur avant que des paliers deviennent obligatoires.</p>
+    <p><b>TTS</b> : la durée totale de la remontée si l'on partait maintenant, paliers compris. <b>TTS +5</b> est cette durée en restant 5 min de plus à la même profondeur, et <b>Δ+5</b> l'écart entre les deux.</p>
+    <p class="mut">Pour aller plus loin : <a class="xr" href="#x-who" data-open="x-who">le tissu directeur</a>, qui impose le plafond, et <a class="xr" href="#x-m" data-open="x-m">la valeur M</a>, qui donne la formule.</p>
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.2.3" target="_blank" rel="noopener">§ 2.3, p. 23</a>, <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.3.3" target="_blank" rel="noopener">§ 3.3, p. 36</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.1" target="_blank" rel="noopener">§ 6.1, p. 68</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/agKEEcW7RSI?t=192" target="_blank" rel="noopener">Algorithme ZH-L16C, à 3:12</a> ; <a href="https://youtu.be/m8Ll7ZfNsds?t=25" target="_blank" rel="noopener">Pilotage et décompression, à 0:25</a></p>
   </details>
   <details class="gfx" id="x-m">
     <summary>Valeur M : qu'est-ce que c'est ?</summary>
@@ -1455,7 +1467,8 @@ function renderGas() {
   document.querySelectorAll('#meth button').forEach(b => b.classList.toggle('on', b.dataset.m === st.meth));
 }
 function gasNow(i) {
-  const s = sim.S[i];
+  const s = sim.S[i], gq = s.gas.ccr ? ['x-o2', 'Comment est calculée la PpO₂ de la boucle ?'] : [st.circ === 'ccr' ? 'cons-t' : 'methrow', 'Pression du bloc et rock bottom : que veut dire cette case ?'];
+  if ($('gasq').dataset.open !== gq[0]) { $('gasq').dataset.open = gq[0]; $('gasq').href = '#' + gq[0]; $('gasq').title = gq[1]; $('gasq').setAttribute('aria-label', gq[1]); }
   if (s.gas.ccr) {
     const pa = pAmb(s.d), pp = ppO2(s.gas, pa);
     $('r-gas-k').textContent = 'PpO₂ de la boucle';
@@ -1488,7 +1501,7 @@ function render() {
   $('r-depth').textContent = f(s.d, 1) + ' m';
   $('r-time').textContent = mmss(s.t);
   const gfpc = Math.round(s.gf * 100);
-  $('r-ceil').textContent = s.ceilM > 0 ? f(s.ceilM, 1) + ' m' : 'aucun';
+  $('r-ceil').textContent = s.ceilM > 0 ? f(s.ceilM, 1) + ' m' : 'aucun'; $('r-ceil').className = 'v ' + (s.ceilM > 0 ? 'cor' : 'grn');
   const stop3 = Math.ceil(s.ceilM / 3 - 1e-9) * 3;
   $('r-ceil-n').textContent = `au GF ${gfpc} % · ${f(s.cb, 2)} bar tolérés\n` + (stop3 <= 0 ? 'pas de palier imposé' : s.ndl !== null && !s.deco ? `palier à ${stop3} m au GF Low, aucun au GF High` : s.d < stop3 - 1e-6 ? `palier à ${stop3} m, déjà franchi (GF interpolé)` : `palier à ${stop3} m`);
   if (s.ndl !== null && !s.deco) {
@@ -1854,7 +1867,7 @@ $('fhe').oninput = e => { st.he = e.target.value / 100; if (st.o2 + st.he > 1) s
 $('rampgo').onclick = e => { e.preventDefault(); if ($('tip-ramp').hidden) document.querySelector('[data-tip=tip-ramp]').click(); jumpTo('rampline', e.currentTarget); };
 $('tapcue').onclick = () => { st.sel = st.sel >= 0 ? -1 : sim.S[idx()].lead; render(); save(); };
 $('detail').onclick = e => { const a = e.target.closest('a[data-x]'); if (!a) return; e.preventDefault(); jumpTo(a.dataset.x, a); };
-document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); jumpTo(a.dataset.open, a); });
+document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); if (a.dataset.open === 'methrow' && $('tip-meth').hidden) document.querySelector('[data-tip=tip-meth]').click(); jumpTo(a.dataset.open, a); });
 $('decoset').oninput = e => { const t = e.target, v = parseFloat(String(t.value).replace(',', '.')); if (!t.dataset.n || !(v > 0)) return;
   const k = t.dataset.f === 'v' ? 'dv' : 'dp'; st[k] = Object.assign({}, st[k], { [t.dataset.n]: v }); gasPlan(); render(); save(); };
 $('circ').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.circ = b.dataset.c; syncInputs(); recompute(); save(); };
