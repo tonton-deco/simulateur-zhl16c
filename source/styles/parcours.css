@@ -1,5 +1,7 @@
 /* Parcours de plongées types */
+.modes{margin:12px 0 4px;font-weight:600}
 .exbtns{display:flex;flex-wrap:wrap;gap:0 10px}
+@media(max-width:600px){.exbtns button{flex:1 1 100%;text-align:left;padding:8px 14px}}
 .parcbtn{margin:4px 0 8px;background:var(--yel);color:var(--deep)}
 .parc-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;color:var(--mut);font-size:15px}
 .parc-hd button{font-size:14px;padding:0 12px}

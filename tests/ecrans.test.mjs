@@ -270,6 +270,13 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : parcours et 
   // D'un mode à l'autre, sans quitter
   await p.click('#exbtn'); await simuler(); await p.click('#parcbtn'); await seul('parcours'); await p.click('#exbtn'); await seul('ex'); await rendus('parcours puis exercice');
   await simuler(); await p.click('#parcbtn'); await p.click('[data-p=quit]'); await rendus('exercice puis parcours quitté');
+  // Mode manuel : ferme l'autre mode, rend les réglages, descend aux réglages
+  for (const autre of ['', '#exbtn', '#parcbtn']) {
+    if (autre) await p.click(autre); if (autre === '#exbtn') await simuler();
+    await p.click('#manbtn'); await seul(''); await rendus('mode manuel ' + autre);
+    const y = await p.locator('#reglages').evaluate(e => e.getBoundingClientRect().top); assert.ok(y > -10 && y < 60, `réglages à ${y} px`);
+    await p.click('#backbtn'); await calme(p); assert.ok(await p.locator('#manbtn').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'retour');
+  }
   // Page rouverte pendant un exercice
   await p.click('#exbtn'); await simuler(); await p.reload(); await calme(p); await seul(''); await p.click('#exbtn'); await p.click('#exquit'); await rendus('réouverture');
   await ctx.close();

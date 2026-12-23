@@ -106,6 +106,8 @@ function parcQuit() {
   if (timer) stop();
   PC = null; rendre(st.parc.avant); parcDraw(); backBtn.hidden = true; scrollToEl($('parcbtn'));
 }
+/* Mode manuel : quitte l'autre mode, s'il y en a un d'ouvert, puis descend aux réglages. */
+$('manbtn').onclick = () => { if (PC) parcQuit(); if (!$('ex').hidden) exQuit(); jumpTo('reglages', $('manbtn')); };
 const parcNb = h => h.replace(/ ([:;?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:min|m|bar|L|g\/L)(?![a-zà-ÿ]))/g, '$1\u00a0');
 function parcDraw() {
   const on = !!PC; $('parcours').hidden = !on; $('parcpill').hidden = true;
