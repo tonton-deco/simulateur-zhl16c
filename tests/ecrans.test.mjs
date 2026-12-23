@@ -243,10 +243,10 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : parcours et 
   const rendus = async ou => { await calme(p); const st = await lireEtat(p); for (const [k, v] of Object.entries(MES_REGLAGES)) assert.deepEqual(st[k], v, `${ou}, ${k}`); assert.ok(!st.parc && !st.exo, ou); await saine(p, erreurs, ou); };
   const seul = async id => { await calme(p); assert.deepEqual([await p.isVisible('#parcours'), await p.isVisible('#ex')], [id === 'parcours', id === 'ex']); };
   const simuler = async () => { await p.click('#exchk'); await p.click('#exapp'); await calme(p); assert.ok((await lireEtat(p)).exo); };
-  const bouton = b => b.evaluate(e => { const r = e.getBoundingClientRect(), c = e.closest('.box').getBoundingClientRect(); return [e.textContent, Math.round(r.left - c.left), Math.round(r.top - c.top), Math.round(r.width)]; });
-  await p.click('#exbtn'); await seul('ex'); const bEx = await bouton(p.locator('#exquit'));
+  const bouton = b => b.evaluate(e => { const r = e.getBoundingClientRect(), c = e.closest('.box').getBoundingClientRect(); return [Math.round(r.top - c.top), Math.abs(r.right - c.right) < 20 || Math.round(r.left - c.left)]; });
+  await p.click('#exbtn'); await seul('ex'); const bEx = await bouton(p.locator('#exquit')); assert.equal(await p.innerText('#exquit'), 'Quitter le mode exercice');
   await simuler(); await p.click('#exnew'); await simuler(); await p.click('#exquit'); await seul(''); await rendus('exercice quitté');
-  await p.click('#parcbtn'); await seul('parcours'); assert.deepEqual(await bouton(p.locator('[data-p=quit]')), bEx, 'même bouton, même place'); await p.click('[data-p=quit]'); await seul(''); await rendus('parcours quitté');
+  await p.click('#parcbtn'); await seul('parcours'); assert.equal(await p.innerText('[data-p=quit]'), 'Quitter le mode parcours'); assert.deepEqual(await bouton(p.locator('[data-p=quit]')), bEx, 'même bouton, même place'); await p.click('[data-p=quit]'); await seul(''); await rendus('parcours quitté');
   // D'un mode à l'autre, sans quitter
   await p.click('#exbtn'); await simuler(); await p.click('#parcbtn'); await seul('parcours'); await p.click('#exbtn'); await seul('ex'); await rendus('parcours puis exercice');
   await simuler(); await p.click('#parcbtn'); await p.click('[data-p=quit]'); await rendus('exercice puis parcours quitté');

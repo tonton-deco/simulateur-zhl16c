@@ -56,7 +56,7 @@ function exCheck() {
 }
 function exApply() {
   const P = EX.P; if (timer) stop();
-  if (!st.exo) st.exo = { avant: reglages() }; // rendus par « Quitter et retrouver mes réglages »
+  if (!st.exo) st.exo = { avant: reglages() }; // rendus par « Quitter le mode exercice »
   ['dep', 'bot', 'o2', 'he', 'lo', 'hi', 'circ', 'bail'].forEach(k => { st[k] = P[k]; });
   st.deco = P.deco.slice(); st.cmp = 0;
   syncInputs(); recompute();

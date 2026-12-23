@@ -117,7 +117,7 @@ function parcDraw() {
   const ok = choix === E.ok, juste = E.rep[E.ok], D = 'https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.';
   const tab = () => `<table class="parc-tab">${E.B ? `<tr><th></th>${E.AB.map((x, i) => `<th scope="col">${'AB'[i]} : ${x}</th>`).join('')}</tr>` : ''}${E.tab(a, b, g, A, B).map(([k, ...v]) => `<tr><th scope="row">${k}</th>${v.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
   const refs = `📖 Support : <a href="${D}${E.sup[0]}" target="_blank" rel="noopener">${E.sup[1]}</a>${E.vid ? ` <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/${E.vid[0]}" target="_blank" rel="noopener">${E.vid[1]}</a>` : ''}`;
-  $('parc').innerHTML = parcNb(`<div class="parc-hd"><span>Parcours · étape ${n} sur ${PARC.length}</span><button type="button" data-p="quit">Quitter et retrouver mes réglages</button></div>
+  $('parc').innerHTML = parcNb(`<div class="parc-hd"><span>Parcours · étape ${n} sur ${PARC.length}</span><button type="button" data-p="quit">Quitter le mode parcours</button></div>
     <div class="parc-nav" role="group" aria-label="Étapes du parcours">${PARC.map((x, i) => `<button type="button" data-n="${i + 1}"${i + 1 === n ? ' aria-current="step"' : ''} class="${vus.includes(i + 1) ? 'vu' : ''}" title="${x.t}" aria-label="Étape ${i + 1} : ${x.t}${vus.includes(i + 1) ? ' (vue)' : ''}">${i + 1}</button>`).join('')}</div>
     <h2>${E.t}</h2>
     <p class="mut">Idée nouvelle : ${E.idee}</p>
