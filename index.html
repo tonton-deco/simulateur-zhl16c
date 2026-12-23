@@ -208,7 +208,7 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mut)}
 #detail .stopbox>div{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
 #detail .stopbox .sb-main{border:2px solid var(--yel);background:rgba(255,210,63,.1)}
 .sb-k,.sb-n{color:var(--mut);font-size:13px;line-height:1.35}.sb-v,.sb-v2{font-family:var(--hd);font-weight:700;font-variant-numeric:tabular-nums}
-#detail .sb-why{margin:0 0 10px;padding:10px 12px 10px 32px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:15px;line-height:1.45}#detail .sb-why[hidden]{display:none}.sb-why li+li{margin-top:7px}
+#detail .sb-why{margin:0;padding-left:22px}.sb-why li+li{margin-top:7px}
 .sb-v{font-size:32px;line-height:1.15;color:var(--yel)}.sb-v2{font-size:22px;line-height:1.67}
 #detail .stopbox{grid-template-rows:minmax(145px,auto) minmax(73px,auto)}#detail .stopbox.one .sb-main{grid-column:1/-1}
 @media(max-width:399px){#detail .stopbox{grid-template-rows:minmax(161px,auto) minmax(73px,auto)}}
@@ -1890,8 +1890,8 @@ function stopBox(s) {
   const open = openTips.has('tip-inst');
   return `<div class="stopbox${same ? ' one' : ''}"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
     ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
-    <button type="button" class="calcq" data-calc="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy">${ask}</button>
-    <ol class="sb-why" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}>${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol>
+    <div class="ttline"><button type="button" class="tt-av ttq" data-tip="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy" title="${ask}" aria-label="Tonton explique : ${ask}"></button>${ask}</div>
+    <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol></div></div>
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-inst" aria-expanded="${open}" aria-controls="tip-inst" title="Et sur un ordinateur de plongée ?" aria-label="Tonton explique ce qu'affiche un ordinateur de plongée"></button>Et sur un ordinateur de plongée ?</div>
     <div class="ttpop" id="tip-inst"${open ? '' : ' hidden'}><div class="tt-say">
       <p><b>« D'après vos tissus maintenant »</b> : le plafond du moment, arrondi aux 3 m supérieurs. Rien n'est prévu de la suite.</p>
