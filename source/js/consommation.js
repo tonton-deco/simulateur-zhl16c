@@ -125,20 +125,23 @@ function gasPlan() {
          ['Arrivée en surface', barTxt(pSurf), pSurf < 0 ? manque(pSurf, st.vb) : 'réserve visée ≥ ' + Math.round(st.pb / 3) + ' bar', pSurf >= st.pb / 3 - 1e-9 ? '' : 'cor']];
     const fond = t => Math.max(0, Math.floor(t - st.dep / st.vdesc)), qui = st.rbn > 1 ? st.rbn + ' plongeurs' : 'le plongeur';
     let tip = st.meth === 's'
-      ? `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le gaz, avec un départ du fond à ${t50} bar. On quitte le fond à la première atteinte.</p>` + (ok
-        ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, et ${Math.round(pSurf)} bar en surface.</p>`
-        : `<p><b>Ici, c'est le gaz :</b> le manomètre passe sous ${t50} bar à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. En restant jusqu'au bout, ${pSurf < 0 ? 'le bloc serait vide avant la surface' : `il ne resterait que ${Math.round(pSurf)} bar en surface`}.</p>`)
+      ? (ok
+        ? `<p><b>Avec la règle des 50 bar, c'est le temps qui fait remonter en premier.</b> À la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, ${Math.round(pEnd) > t50 ? `au-dessus des ${t50} bar à garder pour quitter le fond` : 'juste ce qu\'il faut pour quitter le fond'}, et ${Math.round(pSurf)} bar en surface.</p>`
+        : `<p><b>Avec la règle des 50 bar, c'est le gaz qui fait remonter en premier.</b> Le manomètre passe sous ${t50} bar à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. En restant jusqu'au bout, ${pSurf < 0 ? 'le bloc serait vide avant la surface' : `il ne resterait que ${Math.round(pSurf)} bar en surface`}.</p>`)
+        + `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le gaz, avec un départ du fond à ${t50} bar. On quitte le fond à la première atteinte.</p>`
         + `<p><b>À comparer :</b> avec vos réglages, le rock bottom fait quitter le fond à ${rbBar} bar. ${short50 ? 'Il prévoit une panne en fin de fond, la règle des 50 bar non.' : 'Ici, la règle des 50 bar est donc au moins aussi prudente.'}</p>`
       : st.meth === 'rb'
-      ? `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le gaz. On quitte le fond à la première atteinte.</p>` + (rbBar > st.pb
-        ? `<p><b>Ici, rien ne tient :</b> le rock bottom (${rbBar} bar) dépasse la pression du bloc (${st.pb} bar). Même en remontant tout de suite, le bloc ne suffirait pas à ramener ${qui} en cas de panne. Il faut un plus gros bloc, ou une plongée moins profonde.</p>`
+      ? (rbBar > st.pb
+        ? `<p><b>Avec le rock bottom, rien ne tient.</b> Il est de ${rbBar} bar, plus que la pression du bloc (${st.pb} bar). Même en remontant tout de suite, le bloc ne suffirait pas à ramener ${qui} en cas de panne. Il faut un plus gros bloc, ou une plongée moins profonde.</p>`
         : pEnd >= rbBar
-        ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - rbBar)} bar au-dessus du rock bottom (${rbBar} bar). On remonte à l'heure prévue.</p>`
-        : `<p><b>Ici, c'est le gaz :</b> le manomètre touche le rock bottom (${rbBar} bar) à ${mmss(tRB)}, après ${fond(tRB)} min de fond sur ${st.bot} prévues. Il faut remonter à ce moment-là, même s'il reste du temps : au-delà, le bloc ne suffit plus pour ramener ${qui} en cas de panne. Pour tenir le plan : raccourcir le fond, prendre un bloc plus gros ou plonger moins profond.</p>`)
+        ? `<p><b>Avec le rock bottom, c'est le temps qui fait remonter en premier.</b> À la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - rbBar)} bar au-dessus du rock bottom (${rbBar} bar). On remonte à l'heure prévue.</p>`
+        : `<p><b>Avec le rock bottom, c'est le gaz qui fait remonter en premier.</b> Le manomètre touche le rock bottom (${rbBar} bar) à ${mmss(tRB)}, après ${fond(tRB)} min de fond sur ${st.bot} prévues. Il faut remonter à ce moment-là, même s'il reste du temps : au-delà, le bloc ne suffit plus pour ramener ${qui} en cas de panne. Pour tenir le plan : raccourcir le fond, prendre un bloc plus gros ou plonger moins profond.</p>`)
+        + `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le gaz. On quitte le fond à la première atteinte.</p>`
         + (pSurf >= 0 ? `<p><b>${pEnd >= rbBar ? 'À retenir' : 'Attention au piège'} :</b> l'arrivée en surface (${Math.round(pSurf)} bar) suppose que tout se passe bien, en suivant le plan saisi. Le rock bottom couvre l'autre cas : une panne au pire moment, en fin de fond, ${st.rbn > 1 ? `à ${st.rbn} sur un seul bloc et ` : ''}sous stress, soit ${Math.ceil(rbL)} L (${rbBar} bar).</p>` : '')
-      : `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le premier tiers du bloc. Le demi-tour est à ${Math.round(turn)} bar (${st.pb} − ${st.pb} ÷ 3). On quitte le fond à la première atteinte.</p>` + (pEnd >= turn - 1e-9
-        ? `<p><b>Ici, c'est le temps :</b> à la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - turn)} bar avant le demi-tour.</p>`
-        : `<p><b>Ici, c'est le gaz :</b> le tiers est consommé à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. On remonte à ce moment-là.</p>`)
+      : (pEnd >= turn - 1e-9
+        ? `<p><b>Avec la règle des tiers, c'est le temps qui fait remonter en premier.</b> À la fin des ${st.bot} min, il reste ${Math.round(pEnd)} bar, soit ${Math.round(pEnd - turn)} bar avant le demi-tour (${Math.round(turn)} bar).</p>`
+        : `<p><b>Avec la règle des tiers, c'est le gaz qui fait remonter en premier.</b> Le tiers est consommé à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. On remonte à ce moment-là.</p>`)
+        + `<p>Deux limites courent en même temps : le temps de fond prévu (${st.bot} min) et le premier tiers du bloc. Le demi-tour est à ${Math.round(turn)} bar (${st.pb} − ${st.pb} ÷ 3). On quitte le fond à la première atteinte.</p>`
         + `<p>Le dernier tiers est la réserve : il devrait rester au moins ${Math.round(st.pb / 3)} bar en surface (ici ${Math.round(pSurf)} bar). La règle des tiers est faite pour la plongée sous plafond. En pleine eau avec paliers, le rock bottom est plus adapté.</p>`;
     cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, figs, tip,
       calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc, res: true, L: rbL, V: st.vb, rb: rbBar, next: after
