@@ -83,7 +83,7 @@ function gasPlan() {
   decoInputs();
   $('methrow').hidden = ccr; if (ccr) { $('tip-meth').hidden = true; document.querySelector('[data-tip=tip-meth]').setAttribute('aria-expanded', 'false'); } $('numset').hidden = $('rbset').hidden = ccr && !st.bail;
   const s50 = !ccr && st.meth === 's'; $('s50line').hidden = $('scenline').hidden = !s50; $('rbset').classList.toggle('scen', s50); if (s50) { $('scenq').textContent = $('scenb').title = scenAsk(); $('scenb').setAttribute('aria-label', 'Tonton explique : ' + scenAsk()); $('scenb').setAttribute('aria-expanded', openTips.has('rbset')); $('scen-i').innerHTML = scenTxt(); } $('tip-s50').hidden = !(s50 && openTips.has('tip-s50'));
-  $('ccrcons').hidden = !ccr; $('cons-t').textContent = ccr ? 'Bailout' : 'Consommation';
+  $('ccrcons').hidden = !ccr; $('cons-t').textContent = ccr ? 'Bailout' : 'Règles de consommation';
   if (ccr) return bailPlan();
   const S = sim.S, eb = sim.endBottom, bottom = S[0].gas, used = new Map(), cum = [new Map()];
   for (let i = 1; i < S.length; i++) {
