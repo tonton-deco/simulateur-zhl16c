@@ -366,6 +366,9 @@ test('cadres : réglages et résultats se distinguent, et chaque cadre a son rô
     const reg = ['#dep', '#cons-t', '#cmptab'].map(boite), res = ['#stops', '#cyls', '#bars', '#prof'].map(boite);
     return { roles: reg.every(b => b.matches('.reg')) && res.every(b => b.matches('.res')), reg: [...new Set(reg.map(st))], res: [...new Set(res.map(st))] };
   });
+  // « Mode manuel » annonce les réglages dans les cadres au contour bleu clair : ils doivent tous y être.
+  assert.match(await p.locator('header').innerText(), /dans les cadres au contour bleu clair/);
+  assert.deepEqual(await p.evaluate(() => ['#dep', '#bot', '#gas', '#deco', '#gfl', '#gfh', '#circ', '#meth', '#sacb', '#vb', '#rbt'].filter(q => !document.querySelector(q).closest('.box.reg'))), []);
   assert.ok(v.roles); assert.equal(v.reg.length, 1); assert.equal(v.res.length, 1); assert.notEqual(v.reg[0], v.res[0]);
   await saine(p, erreurs, 'cadres'); await ctx.close();
 });
