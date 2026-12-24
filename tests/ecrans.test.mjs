@@ -355,3 +355,14 @@ test('« Voir le calcul » : chaque chiffre affiché se retrouve à la main', as
   }
   assert.deepEqual([...vus].sort(), ['bars', 'litres', 'moyenne', 'pression', 'rock bottom', 'étape', 'tiers', 'demi-tour'].sort());
 });
+
+test('cadres : réglages et résultats se distinguent, et chaque cadre a son rôle', async () => {
+  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: MES_REGLAGES });
+  const v = await p.evaluate(() => {
+    const boite = q => document.querySelector(q).closest('.box'), st = b => { const c = getComputedStyle(b); return c.backgroundColor + c.boxShadow; };
+    const reg = ['#dep', '#cons-t', '#cmptab'].map(boite), res = ['#stops', '#cyls', '#bars', '#prof'].map(boite);
+    return { roles: reg.every(b => b.matches('.reg')) && res.every(b => b.matches('.res')), reg: [...new Set(reg.map(st))], res: [...new Set(res.map(st))] };
+  });
+  assert.ok(v.roles); assert.equal(v.reg.length, 1); assert.equal(v.res.length, 1); assert.notEqual(v.reg[0], v.res[0]);
+  await saine(p, erreurs, 'cadres'); await ctx.close();
+});
