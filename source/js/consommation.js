@@ -219,7 +219,7 @@ function bailPlan() {
   renderGas();
 }
 function renderGas() {
-  const calc = (c, i) => c.calc ? `<button type="button" class="calcq" data-calc="calc-${i}" aria-expanded="${openTips.has('calc-' + i)}" aria-controls="calc-${i}">Voir le calcul</button><div class="calc" id="calc-${i}"${openTips.has('calc-' + i) ? '' : ' hidden'}>${c.calc}</div>` : '';
+  const calc = (c, i) => c.calc ? `<button type="button" class="act calcq" data-calc="calc-${i}" aria-expanded="${openTips.has('calc-' + i)}" aria-controls="calc-${i}">Voir le calcul</button><div class="calc" id="calc-${i}"${openTips.has('calc-' + i) ? '' : ' hidden'}>${c.calc}</div>` : '';
   $('cyls').innerHTML = GP.cyl.map((c, i) => {
     const pct = v => Math.max(0, Math.min(100, v / c.P0 * 100));
     if (c.figs) return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${st.meth === 's' ? (c.ok ? 'règle respectée' : 'règle non respectée') : c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>

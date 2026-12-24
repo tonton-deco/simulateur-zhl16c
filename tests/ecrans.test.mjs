@@ -313,3 +313,21 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et
   assert.deepEqual([...vus].sort(), ['rb Rien', 'rb plan', 'rb règle', 's plan', 's règle', 't plan', 't règle']);
   assert.deepEqual([...cas].sort(), ['aucune', 's plus tard', 's plus tôt', 't plus tard', 't plus tôt']);
 });
+
+test('présentation : boutons, liens et questions suivent les mêmes règles partout', async () => {
+  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, circ: 'oc' } });
+  await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+  const JAUNE = 'rgb(255, 210, 63)', style = q => p.locator(q).evaluateAll(l => l.filter(e => e.getClientRects().length).map(e => { const c = getComputedStyle(e); return { t: e.innerText.trim(), fond: c.backgroundColor, texte: c.color, bord: c.borderTopColor, taille: c.fontSize }; }));
+  // Action principale : jaune plein. Action secondaire : contour jaune. Aucun lien à la couleur par défaut du navigateur.
+  const controle = async ou => {
+    for (const b of await style('.go, .exbtn, #play')) assert.equal(b.fond, JAUNE, `${ou} : ${b.t}`);
+    for (const b of await style('.act')) assert.deepEqual([b.bord, b.taille], [JAUNE, '16px'], `${ou} : ${b.t}`);
+    for (const l of await style('a')) assert.ok(!['rgb(158, 158, 255)', 'rgb(0, 0, 238)', 'rgb(208, 173, 240)'].includes(l.texte), `${ou}, lien : ${l.t}`);
+    for (const q of await style('.ttx')) assert.equal(q.taille, '16px', `${ou} : ${q.t}`);
+    await saine(p, erreurs, ou);
+  };
+  await controle('page');
+  await p.click('#exbtn'); await calme(p); await controle('exercice'); assert.equal((await style('#exchk'))[0].fond, JAUNE);
+  await p.click('#parcbtn'); await calme(p); await controle('parcours'); await p.click('[data-p=fin]'); await calme(p); await controle('parcours, explication');
+  await ctx.close();
+});

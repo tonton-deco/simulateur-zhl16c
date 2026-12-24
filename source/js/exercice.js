@@ -27,7 +27,7 @@ function exDraw() {
   <div class="exq"><label for="exq2">2. À quelle profondeur sera le premier palier ?</label><select id="exq2">${opt('', '— votre réponse —')}${firsts.map(d => opt(d, d ? d + ' m' : 'aucun palier')).join('')}</select><div class="res" id="exr2"></div></div>
   <div class="exq"><label for="exq3">3. Quel sera le tissu directeur en fin de fond ?</label><select id="exq3">${opt('', '— votre réponse —')}${ZH.map((c, i) => opt(i, c.id + ' (T½ N₂ ' + f(c.ht, 1) + ' min)')).join('')}</select><div class="res" id="exr3"></div></div>
   <div class="exq"><label for="exq4">4. Combien de minutes de paliers au total ?</label><input type="number" id="exq4" min="0" max="300" step="1" inputmode="numeric" placeholder="minutes"><div class="res" id="exr4"></div></div>
-  <div class="chips"><button type="button" id="exchk">Vérifier</button><button type="button" id="exnew">Nouvel exercice</button><button type="button" id="exapp" hidden>Voir cette plongée dans le simulateur</button></div>
+  <div class="parc-act"><button type="button" class="go" id="exchk">Vérifier</button><button type="button" class="act" id="exnew">Nouvel exercice</button><button type="button" class="act" id="exapp" hidden>Voir cette plongée dans le simulateur</button></div>
   <div class="score" id="exscore"></div>`;
   $('exchk').onclick = exCheck; $('exnew').onclick = exNew; $('exapp').onclick = exApply;
 }
