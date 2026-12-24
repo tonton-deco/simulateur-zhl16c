@@ -284,7 +284,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : parcours et 
   await ctx.close();
 });
 
-test('« Qu\'est-ce qui fait remonter en premier ? » : la réponse d\'abord, avec la règle nommée', async () => {
+test('« Qu\'est-ce qui fait remonter en premier ? » : la règle nommée, et qui décide', async () => {
   const REGLES = { rb: 'le rock bottom', t: 'la règle des tiers', s: 'la règle des 50 bar' }, vus = new Set();
   for (const plongee of [{ dep: 18, bot: 10, vb: 24, pb: 230 }, { dep: 30, bot: 15, vb: 15, pb: 200 }, { dep: 40, bot: 30, vb: 12, pb: 200 }, { dep: 60, bot: 7, vb: 10, pb: 150 }]) {
     const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, circ: 'oc', ...plongee } });
@@ -292,12 +292,17 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la réponse d\'abord, av
     for (const [m, regle] of Object.entries(REGLES)) {
       await p.click(`#meth [data-m=${m}]`); await calme(p);
       const ps = (await p.locator('#tip-gas p').allInnerTexts()).map(t => t.replace(/\u00a0/g, ' ')), ou = `${plongee.dep} m, ${m} : ${ps[0]}`;
-      const r = ps[0].match(new RegExp(`^Avec ${regle}, (?:c'est le (temps|gaz) qui fait remonter en premier|(rien) ne tient)\\. `));
-      assert.ok(r, ou); assert.match(ps[1], /^Deux limites courent en même temps/, ou); vus.add(m + ' ' + (r[1] || r[2]));
+      if (m === 'rb') { // le raisonnement d'abord, puis qui décide : le plan ou le rock bottom
+        assert.match(ps[0], /^Deux limites courent en même temps : le plan \(\d+ min de fond\) et le rock bottom \(\d+ bar\)\./, ou);
+        const r = ps[1].match(/^Ici, (?:c'est le (plan|rock bottom) qui décide|(rien) ne tient) : /); assert.ok(r, ps[1]); vus.add('rb ' + (r[1] || r[2]));
+      } else {
+        const r = ps[0].match(new RegExp(`^Avec ${regle}, c'est le (temps|gaz) qui fait remonter en premier\\. `));
+        assert.ok(r, ou); assert.match(ps[1], /^Deux limites courent en même temps/, ou); vus.add(m + ' ' + r[1]);
+      }
       if (process.env.VOIR) console.log(ps.join('\n') + '\n');
       await saine(p, erreurs, ou);
     }
     await ctx.close();
   }
-  assert.deepEqual([...vus].sort(), ['rb gaz', 'rb rien', 'rb temps', 's gaz', 's temps', 't gaz', 't temps']);
+  assert.deepEqual([...vus].sort(), ['rb plan', 'rb rien', 'rb rock bottom', 's gaz', 's temps', 't gaz', 't temps']);
 });
