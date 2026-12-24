@@ -21,7 +21,7 @@ const PARC = [
     q: () => 'Après 25 min à 30 m, il y a des paliers. Quel compartiment impose le premier ?', rep: ['Celui qui contient le plus d\'azote', 'Celui dont le plafond est le plus profond', 'Le plus lent'], ok: 1,
     exp: a => { const s = endOf(a), c = maxOf(s.T); return `À la fin du fond, ${ZH[c].id} contient le plus d'azote (${f(s.T[c], 2)} bar), mais c'est ${ZH[s.lead].id} qui a le plafond le plus profond, à ${f(s.ceilM, 1)} m : c'est lui, le tissu directeur. Ce plafond s'arrondit au multiple de 3 m plus profond, d'où un premier palier à ${a.plan.first} m.`; },
     tab: a => [['Paliers', stopList(a)], ['Remontée', mn(a)]],
-    voir: ['Voir le plafond de chaque compartiment à la fin du fond', 'b-title', 1], sup: ['3.3', '§ 3.3, p. 36'], vid: ['agKEEcW7RSI?t=192', 'Algorithme ZH-L16C, à 3:12'] },
+    voir: ['Voir le plafond de chaque compartiment à la fin du fond', 'b-title', 1], sup: ['3.3', '§ 3.3, p. 36'], vid: ['DJcAjEp64lI?t=74', 'Comment un ordinateur calcule vos paliers, à 1:14'] },
   { t: 'Ce que change le GF Low', idee: 'le GF Low fixe la profondeur du premier palier.', P: { ...DIVE40, vb: 24, zoom: 1 }, B: { lo: 30, hi: 85 }, AB: ['GF 85/85', 'GF 30/85'],
     q: () => 'On abaisse le GF Low de 85 à 30, sans toucher au GF High. Que devient la remontée ?', rep: ['Plus courte', 'Plus longue, avec des paliers plus profonds', 'Rien ne change'], ok: 1,
     exp: (a, b) => `Le premier palier passe de ${a.plan.first} à ${b.plan.first} m et la remontée de ${mn(a).replace(' min', '')} à ${mn(b)}. Pendant ces paliers profonds, les compartiments rapides se vident, mais les plus lents continuent de se charger ; à l'air, la FFESSM et la CMAS recommandent des GF égaux.`,
