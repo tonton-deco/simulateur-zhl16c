@@ -1,7 +1,7 @@
 <section class="band charts" style="padding-top:4px">
   <div class="box res">
     <h2 id="b-title">Tension d'azote des 16 compartiments (bar)</h2>
-    <div class="ttrow"><div class="chips" id="mode" role="group" aria-label="Vue"><button type="button" data-m="t">Tensions</button><button type="button" data-m="c">Plafond de chaque compartiment</button></div><div class="ttline" style="margin:0;font-size:inherit"><button type="button" class="tt-av ttq" data-tip="tip-view" aria-expanded="false" aria-controls="tip-view" title="Quelle vue choisir ?" aria-label="Tonton explique quelle vue choisir"></button><span class="ttx">Quelle vue choisir ?</span></div></div>
+    <div class="ttrow"><div class="chips" id="mode" role="group" aria-label="Vue"><button type="button" data-m="t">Tensions</button><button type="button" data-m="c">Plafond de chaque compartiment</button></div><div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-view" aria-expanded="false" aria-controls="tip-view" title="Quelle vue choisir ?" aria-label="Tonton explique quelle vue choisir"></button><span class="ttx">Quelle vue choisir ?<i></i></span></div></div>
     <div class="ttpop" id="tip-view" hidden><div class="tt-say">
       <p>Ce sont les mêmes 16 compartiments, au même instant. Seule la question change.</p>
       <p><b>Tensions</b> : combien de gaz inerte chaque compartiment contient-il ? Vous voyez lesquels se chargent, lesquels désaturent, et la marge qui reste avant la limite. C'est la vue la plus parlante à la descente et au fond.</p>
@@ -14,7 +14,7 @@
     <div id="cmpsync" hidden><span class="sm mut">Comparer B (barres orange) à A :</span><div class="chips" id="cmpsync-b" style="margin:4px 0 8px"></div></div>
     <svg id="bars" height="270" aria-label="Histogramme des tensions des 16 compartiments"></svg>
     <div id="cuewrap"><button type="button" id="tapcue"><span id="tapcue-t">Touchez une barre pour voir le détail complet du compartiment : tensions, valeur M, gradient, GF99, plafond…</span></button><div id="selrow" hidden><span id="selrow-t"></span><button type="button" id="selquit" class="act">Quitter le détail</button></div></div>
-    <div class="ttline" id="cueline"><button type="button" class="tt-av ttq" id="cueav" data-tip="tip-bars" aria-expanded="false" aria-controls="tip-bars" title="Comment lire ces barres ?" aria-label="Tonton explique comment lire ces barres"></button><span class="ttx">Comment lire ces barres ?</span></div>
+    <div class="ttline" id="cueline"><button type="button" class="tt-av ttq" id="cueav" data-tip="tip-bars" aria-expanded="false" aria-controls="tip-bars" title="Comment lire ces barres ?" aria-label="Tonton explique comment lire ces barres"></button><span class="ttx">Comment lire ces barres ?<i></i></span></div>
     <div class="ttpop" id="tip-bars" hidden><div class="tt-say" id="tip-bars-t"></div></div>
     <div id="detail"></div>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.2.1" target="_blank" rel="noopener">§ 2.1-2.2, p. 19-21</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/0auqineAJc4" target="_blank" rel="noopener">La révolution de Haldane</a> ; <a href="https://youtu.be/DJcAjEp64lI?t=17" target="_blank" rel="noopener">Comment un ordinateur calcule vos paliers, à 0:17</a></p>

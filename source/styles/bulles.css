@@ -5,36 +5,50 @@
 .brand{display:flex;align-items:center;gap:16px;margin:0 0 8px}
 .brand h1{font:200 clamp(36px,8vw,58px)/1.02 'Fira Sans',var(--hd);color:#dff4ff;text-shadow:0 0 14px rgba(120,200,255,.55);margin:0}
 .brand .h1sub{margin:2px 0 0}
-.tt{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
-.tt-say{position:relative;background:#eaf7ff;color:#0a3a6b;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.4;max-width:62ch}
-.tt-say::before{content:"";position:absolute;left:-7px;top:14px;border:7px solid transparent;border-right-color:#eaf7ff;border-left:0}
-.tt-say b{color:#0a3a6b}
+/* Tonton parle toujours dans la même bulle : tête à gauche, pointe à hauteur de la tête, mêmes bord, arrondi et marges.
+   La queue, courbée, part du côté de la bulle et remonte vers le visage : ::before = remplissage, ::after = contour, qui prolonge le bord.
+   Question (.ttx), explication (.ttpop, qui prolonge la bulle de sa question) et message ou alerte (.tt) : seules les couleurs changent. */
+:root{--bul:#eaf7ff;--bord:#7cc0ec;--btx:#0a3a6b;
+--q-fond:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 0 34 46'%3E%3Cpath d='M3.5 13V17H1C-6 21 -16 21 -27 15C-20 27 -9 32 1 30H3.5Z'/%3E%3C/svg%3E");
+--q-trait:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 0 34 46'%3E%3Cpath d='M1 13V17C-6 21 -16 21 -27 15C-20 27 -9 32 1 30V33' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.tt,.ttline{display:flex;gap:22px;align-items:flex-start;margin:10px 0}
+.tt-say,.ttx{position:relative;background:var(--bul);color:var(--btx);border:2px solid var(--bord);border-radius:14px;padding:10px 14px;line-height:1.4}
+.tt-say{font-size:15px;max-width:62ch}
+.tt>.tt-say{min-height:46px}
+.tt>.tt-say::before,.ttx::before,.tt>.tt-say::after,.ttx::after{content:"";position:absolute;left:-32px;top:-2px;width:34px;height:46px;pointer-events:none}
+.tt>.tt-say::before,.ttx::before{background:var(--bul);-webkit-mask:var(--q-fond);mask:var(--q-fond)}
+.tt>.tt-say::after,.ttx::after{background:var(--bord);-webkit-mask:var(--q-trait);mask:var(--q-trait)}
+.tt-say b{color:var(--btx)}
 .tt-say a{color:#0b5cad}
-.ttq{width:44px;height:44px;border:0;padding:0;cursor:pointer;margin:0}
-.ttq::after{content:"!";position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#e03131;color:#fff;font:700 12px/18px var(--hd);text-align:center;border:2px solid var(--card)}
-.ttq[aria-expanded=true]::after{content:"×"}
-.ttx{cursor:pointer;font-size:16px}.ttx:hover{text-decoration:underline;text-underline-offset:3px}
+.ttq{border:0;padding:0;cursor:pointer;margin:0}
+.ttx{cursor:pointer;font-size:16px;font-weight:600;line-height:22px}
+.ttx i{display:inline-block;width:9px;height:9px;margin:0 3px 3px 10px;border:solid var(--btx);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+@media(hover:hover){.ttline:hover .ttx{text-decoration:underline;text-underline-offset:3px}}
+/* Question ouverte : sa bulle et l'explication n'en font plus qu'une. */
+.ttq[aria-expanded=true]+.ttx{flex:1;align-self:stretch;border-bottom:0;padding-bottom:12px;border-radius:14px 14px 0 0;z-index:1}
+.ttq[aria-expanded=true]+.ttx i{transform:rotate(-135deg);margin-bottom:-2px}
 .ttq:focus-visible{outline:2px solid var(--yel);outline-offset:3px}
-.ttrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.ttrow .ttq{margin:6px 0 2px}
+.ttrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.ttrow .ttline,.rbhead .ttline{margin:0}
 .ttrow .chips{margin:0}
-.ttpop{margin:10px 0 12px}
-.ttpop .tt-say{max-width:none}
-.ttpop .tt-say::before{left:var(--ax,14px);top:-7px;border:7px solid transparent;border-bottom-color:#eaf7ff;border-top:0}
+.ttpop{margin:-12px 0 12px 68px}
+.ttrow+.ttpop,.rbhead+.ttpop{margin-left:0}
+.ttpop .tt-say{max-width:none;padding-top:4px;border-top-left-radius:0;border-top-right-radius:0}
+.ttrow+.ttpop .tt-say,.rbhead+.ttpop .tt-say{border-radius:14px;padding-top:10px}
+/* Sur téléphone, une question posée à côté de boutons passe dessous et reprend la place des autres. */
+@media(max-width:600px){.tt-say,.ttx{padding-left:12px;padding-right:12px}.ttrow .ttline,.rbhead .ttline{flex:1 0 100%}
+.ttpop,.ttrow+.ttpop,.rbhead+.ttpop{margin-left:68px}.ttrow+.ttpop .tt-say,.rbhead+.ttpop .tt-say{border-top-left-radius:0;border-top-right-radius:0;padding-top:4px}}
 .ttpop .tt-say p{margin:0 0 .5em}.ttpop .tt-say p:last-child{margin:0}
 .ttpop .refs{margin:.6em 0 0;color:#3b6a96}.ttpop .refs a{color:#0b5cad}
 .wip{position:relative}
 .wip::after{content:"🚧";position:absolute;top:-10px;right:-8px;font-size:15px;line-height:1;background:var(--card);border-radius:50%;padding:2px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.ttline{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}
-#methrow,#sacline{margin:10px 0}.ttline[hidden],#meth[hidden]{display:none}#detail .ttline{margin:12px 0}
+.ttline[hidden],#meth[hidden]{display:none}
 .autopause{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;padding:10px 12px;border:1.5px solid var(--yel);border-radius:10px;font-size:15px;line-height:1.4}.autopause span{flex:1 1 220px}
 #resume{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--aqua);color:var(--deep);cursor:pointer}
 .rbhead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 2px;color:var(--mut);font-size:14px}
 .ttdead .skull{flex:none;width:46px;height:46px;border-radius:50%;background:#b3120a;color:#fff;font:400 32px/42px "DejaVu Sans","Segoe UI Symbol",sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 0 0 3px #b3120a}
-.ttdead .tt-say{background:#b3120a;color:#fff;border:2px solid #ff8a7a;font-weight:600}
-.ttdead .tt-say::before{border-right-color:#ff8a7a;left:-9px}
+.ttdead{--bul:#b3120a;--bord:#ff8a7a;--btx:#fff}.ttdead .tt-say{font-weight:600}
 .ttdead .tt-say p{margin:0 0 .45em}.ttdead .tt-say p:last-child{margin:0}
 .ttdead strong{font-weight:800;letter-spacing:.04em}
-.ttwarn .tt-say{background:#fff0ed;color:#7d1a0c;border:2px solid var(--cor);font-weight:600}
-.ttwarn .tt-say::before{border-right-color:var(--cor);left:-9px}
+.ttwarn{--bul:#fff0ed;--bord:var(--cor);--btx:#7d1a0c}.ttwarn .tt-say{font-weight:600}
 .ttwarn .tt-say p{margin:0 0 .45em}.ttwarn .tt-say p:last-child{margin:0}
 .ttwarn .tt-say .ko{color:inherit}

@@ -152,7 +152,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
       for (let n = 0; +cur.value < 1000 && n < 600; n++) {
         if (!document.getElementById('stopdlg').hidden) document.getElementById('stopdlg-go').click(); else if (!/Pause/.test(play.textContent)) play.click();
         pas(); if (document.querySelector('.autopause')) continue;
-        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, .stopbox>*').forEach((e, i) => {
+        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, .stopbox>*, #detail .ttx, #detail .tt-say').forEach((e, i) => {
           const r = e.getBoundingClientRect(); (vus[i] = vus[i] || new Set()).add([e.className.split?.(' ')[0], r.left, r.top + scrollY, r.width, r.height].map(x => typeof x === 'number' ? Math.round(x) : x === 'sb-vide' ? '' : x).join(' '));
         });
       }
@@ -443,5 +443,22 @@ test('règles de consommation : même ordre dans les boutons et la bulle, avatar
       assert.deepEqual(ys, [...ys].sort((x, y) => x - y)); assert.ok(ys[5] - ys[4] < 90, 'RMV ou SAC à côté des cases');
     }
     await saine(p, erreurs, ou); await ctx.close();
+  }
+});
+
+test('bulles de Tonton : même tête, même pointe et mêmes marges pour une question, une explication et une alerte', async () => {
+  for (const ecran of Object.values(ECRANS)) {
+    const { ctx, p, erreurs } = await ouvrir(ecran, { etat: { ...MES_REGLAGES, dep: 61, bot: 15, circ: 'oc', deco: ['EAN50'], meth: 's', sel: 4 } });
+    const formes = () => p.evaluate(() => [...document.querySelectorAll('.tt, .ttline')].filter(e => e.getClientRects().length).map(e => {
+      const [t, b] = [e.children[0], e.querySelector('.tt-say, .ttx')], c = getComputedStyle(b), f = getComputedStyle(b, '::before'), a = t.getBoundingClientRect(), r = b.getBoundingClientRect();
+      return [a.width, r.left - a.right, r.top - a.top, c.borderTopWidth, c.borderTopLeftRadius, c.paddingTop, c.paddingLeft, f.left, f.top].map(x => typeof x === 'number' ? Math.round(x) : x).join(' ');
+    }));
+    const ferme = await formes(); assert.ok(ferme.length >= 9, `${ferme.length} bulles`); assert.equal(new Set(ferme).size, 1, [...new Set(ferme)].join('\n'));
+    for (const q of await p.locator('.ttq:visible').all()) if (await q.getAttribute('aria-expanded') === 'false') await q.click();
+    const ouvert = await formes(); assert.equal(new Set([...ferme, ...ouvert]).size, 1, 'ouvertes : ' + [...new Set(ouvert)].join('\n'));
+    // L'explication touche la bulle de sa question : les deux n'en font qu'une.
+    const ecarts = await p.evaluate(() => [...document.querySelectorAll('.ttq[aria-expanded=true]')].filter(e => e.getClientRects().length).map(e => { const t = document.getElementById(e.dataset.tip); return [e.dataset.tip, Math.round((t.id === 'rbset' ? document.getElementById('scen-i') : t.querySelector('.tt-say')).getBoundingClientRect().top - e.nextElementSibling.getBoundingClientRect().bottom)]; }));
+    for (const [id, y] of ecarts) assert.ok(y <= 0 && y >= -4, `${id} : écart de ${y} px`);
+    await saine(p, erreurs, 'bulles'); await ctx.close();
   }
 });

@@ -11,7 +11,6 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mut)}
 .key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .key i.ln{height:3px;border-radius:0;vertical-align:3px}
 #cuewrap{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:8px 14px 8px 12px;border-radius:10px;background:var(--yel);box-shadow:0 0 0 0 rgba(255,210,63,.6);animation:cue 2.4s ease-out 3}
-#cueline{margin:12px 0 0}
 .ramp{display:grid;gap:4px;margin:.3em 0 .7em}
 .ramp div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 8px;align-items:center}
 .ramp b{font-weight:600}

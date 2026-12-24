@@ -17,6 +17,8 @@
 #detail .ftete{min-height:var(--f-tete,0)}#detail .stopbox>:not(.sb-up){min-height:var(--f-cases,0)}#detail .sb-up{min-height:var(--f-mot,0)}#detail .stopbox+.ttline{min-height:var(--f-question,0)}#detail #stopwhy{min-height:var(--f-etapes,0)}#detail #tip-inst{min-height:var(--f-ordi,0)}#detail .expl{min-height:var(--f-expl,0)}#detail dl{min-height:var(--f-valeurs,0);align-content:start}#detail .mform{min-height:var(--f-formule,0)}
 @media(max-width:399px){#detail .stopbox{grid-template-rows:minmax(161px,auto) minmax(73px,auto)}}
 @media(min-width:560px){#detail .stopbox{grid-template-rows:minmax(110px,auto) minmax(37px,auto)}}
+/* La question change pendant « Plouf ! » : sa bulle garde toute la largeur et la hauteur réservée. */
+#detail .ttx{flex:1;align-self:stretch}#detail .ttpop .tt-say{min-height:inherit}
 #detail .tt-say b{font:inherit;font-weight:700}
 #detail .sb-up{grid-column:1/-1;margin:0;font-size:13px;line-height:1.4;color:var(--mut);max-width:none}
 #detail dt{color:var(--mut);font-size:13px}#detail dd{margin:0 0 4px;font-variant-numeric:tabular-nums}

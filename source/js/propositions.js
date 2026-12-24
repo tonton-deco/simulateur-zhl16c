@@ -112,7 +112,7 @@ function blocTip() {
   if (!v.length) return '';
   const L = [...(ccr ? [{ n: 'fond', l: c.rbL, V: c.V, P0: c.P0 }] : []), ...c.gaz].filter(g => v.includes(g.n)), open = openTips.has('tip-bloc');
   const why = `<h4>Pourquoi ?</h4><ul>${L.map(g => `<li>${g.n === 'fond' ? 'Bailout de fond' : g.n} : il faut ${Math.ceil(g.l)} L${ccr ? '' : ', réserve d\'un tiers comprise'}. Le bloc de ${num(g.V)} L à ${num(g.P0)} bar en contient ${Math.floor(g.V * g.P0)}.</li>`).join('')}</ul>${ccr ? `<p>Ce calcul suppose une panne du recycleur à la fin du fond, et toute la remontée en circuit ouvert, ${st.rbn > 1 ? `à ${st.rbn}, ` : ''}avec un facteur de stress de ${num(st.rbf)}.</p>` : c.petits.includes('fond') ? `<p>Le bloc de fond pose aussi problème : voyez la question « Qu'est-ce qui fait remonter en premier ? » au-dessus.</p>` : ''}`;
-  return `<div class="ttline" style="margin-top:8px"><button type="button" class="tt-av ttq" data-tip="tip-bloc" aria-expanded="${open}" aria-controls="tip-bloc" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}</span></div>
+  return `<div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-bloc" aria-expanded="${open}" aria-controls="tip-bloc" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}<i></i></span></div>
     <div class="ttpop" id="tip-bloc"${open ? '' : ' hidden'}><div class="tt-say">${insec(why)}<div class="prop" id="prop-bloc"></div></div></div>`;
 }
 /* Calculé seulement quand la bulle est ouverte. */
