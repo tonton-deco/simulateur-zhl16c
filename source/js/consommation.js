@@ -15,17 +15,33 @@ function decoInputs() {
   el.innerHTML = names.map(n => `<label>Bloc ${n} (L)<input type="number" inputmode="decimal" data-n="${n}" data-f="v" min="2" max="20" step="0.5" value="${dV(n)}"></label><label>Pression ${n} (bar)<input type="number" inputmode="numeric" data-n="${n}" data-f="p" min="50" max="300" step="10" value="${dP(n)}"></label>`).join('');
 }
 let GP = null;
-const calcRow = (t, d, l, b, c = '') => `<tr${c}><th scope="row">${t}${d ? `<small>${d.replace(/(\d) (?=(?:min|s|m|bar|L)(?![a-z]))/g, '$1\u00a0')}</small>` : ''}</th><td>${l}</td><td>${b}</td></tr>`;
-/* Remontée en toutes lettres, puis son calcul : débit × pression moyenne × durée. */
-function ascTxt(asc, rate) {
-  const sec = Math.round(asc.min * 60), dur = [Math.floor(sec / 60) ? Math.floor(sec / 60) + ' min' : '', sec % 60 ? sec % 60 + ' s' : ''].filter(Boolean).join(' ');
-  return `De ${num(asc.from)} m à ${asc.to < .05 ? 'la surface' : num(asc.to) + ' m'} en ${dur}${asc.stop ? ', paliers compris' : ''}<br>${num(rate)} × ${f(asc.pm / asc.min, 2)} bar en moyenne × ${f(asc.min, 2)} min`;
+/* « Voir le calcul » : chaque chiffre affiché se retrouve à la main à partir des précédents.
+   numP : jusqu'à p décimales, sans zéro inutile. calcRow : titre, détail dessous (pleine largeur), litres, bars. */
+const numP = (x, p) => String(+x.toFixed(p)).replace('.', ','), lit = x => f(x, 1) + ' L', brs = x => f(x, 2) + ' bar';
+const insec = t => t.replace(/(\d) (?=(?:min|s|m|bar|L)(?![a-z]))/g, '$1 ').replace(/ ([×÷=]) /g, ' $1 ');
+const calcRow = (t, d, l, b, c = '') => `<tr class="${d ? 'av ' : ''}${c}"><th scope="row">${t}</th><td>${l}</td><td>${b}</td></tr>${d ? `<tr class="det ${c}"><td colspan="3">${insec(d)}</td></tr>` : ''}`;
+const steps = l => `<ul>${l.map(([t, x]) => `<li>${t} : ${x}</li>`).join('')}</ul>`;
+/* Pression absolue à une profondeur, avec d'où elle vient. */
+const pTxt = d => `${numP(d, 3)} m ÷ 10 = ${numP(d / 10, 4)} bar d'eau, + ${numP(PS, 3)} bar d'air à la surface = ${f(pAmb(d), 3)} bar`;
+const pwTxt = (L, V) => ['Bars', `${lit(L)} ÷ bloc de ${num(V)} L = ${brs(L / V)}`];
+/* Remontée : une étape = un trajet à vitesse constante ou un palier. */
+function ascTxt(asc, rate, V) {
+  const moy = e => (e.a + e.b) / 2, vol = e => rate * pAmb(moy(e)) * e.t, nom = e => e.a === e.b ? `Palier à ${num(e.a)} m` : `De ${num(e.a)} m à ${e.b < .05 ? 'la surface' : num(e.b) + ' m'}`, mn = e => numP(e.t, 2);
+  const un = e => [['Profondeur moyenne', e.a === e.b ? `${num(e.a)} m` : `(${num(e.a)} + ${num(e.b)}) ÷ 2 = ${numP(moy(e), 2)} m`], ['Pression à cette profondeur', pTxt(moy(e))], ['Litres', `${num(rate)} L/min × ${f(pAmb(moy(e)), 3)} × ${mn(e)} min = ${lit(vol(e))}`]];
+  const L = asc.legs, tot = L.reduce((s, e) => s + vol(e), 0);
+  if (L.length === 1) return `${nom(L[0])} en ${mn(L[0])} min.${steps([...un(L[0]), pwTxt(tot, V)])}`;
+  return `La remontée est découpée en ${L.length} étapes, calculées toutes de la même façon. Exemple avec la première, ${nom(L[0])[0].toLowerCase() + nom(L[0]).slice(1)}, en ${mn(L[0])} min :${steps(un(L[0]))}
+    <table class="legs"><tr><th>Étape</th><th>Prof. moyenne</th><th>Pression</th><th>Durée</th><th>Litres</th></tr>${L.map(e => `<tr><td>${nom(e)}</td><td>${numP(moy(e), 2)} m</td><td>${f(pAmb(moy(e)), 3)} bar</td><td>${mn(e)} min</td><td>${lit(vol(e))}</td></tr>`).join('')}</table>
+    ${steps([['Total', lit(tot)], pwTxt(tot, V)])}`;
 }
+const PRES = '<p class="mut">La pression multiplie la consommation : à 5 bar, chaque minute vide le bloc 5 fois plus vite qu\'en surface. Résultats arrondis à l\'affichage : le calcul garde toutes les décimales.</p>';
+/* Total en bars : jamais affiché rond si l'arrondi supérieur qui suit donne le palier d'après. */
+const totBar = (x, pas) => brs(+x.toFixed(2) <= Math.floor(x / pas) * pas && x > Math.floor(x / pas) * pas + 1e-9 ? Math.ceil(x * 100) / 100 : x);
 /* Règle des 50 bar : pression à laquelle quitter le fond pour arriver en surface avec 50 bar, seul et au calme. */
 const S50 = 50;
 function calc50(name, asc, V, rbBar, after) {
-  const L = asc.pm * st.sacd, tB = Math.ceil((S50 + L / V) * 10 - 1e-9), rL = Math.round(S50 * V), tL = Math.ceil(S50 * V + L - 1e-9);
-  return `<table>${calcRow(`Remontée (${name})`, '1 plongeur, RMV déco<br>' + ascTxt(asc, st.sacd), (tL - rL) + ' L', f(tB / 10 - S50, 1) + ' bar')}${calcRow('Réserve en surface', `50 bar × ${num(V)} L`, rL + ' L', '50,0 bar')}${calcRow('Quitter le fond à', `En bar : litres ÷ bloc de ${num(V)} L`, tL + ' L', f(tB / 10, 1) + ' bar', ' class="tot"')}</table><p>Arrondi au bar supérieur : <b class="yel">${Math.ceil(S50 + L / V - 1e-9)} bar</b>. Rock bottom avec vos réglages : <b>${rbBar} bar</b>.</p>${after ? `<p>Au-dessus de ${num(after.d)} m, la remontée continue sur ${after.g.name} : le bloc de fond ne baisse plus.</p>` : ''}<p class="mut">Pressions et durées arrondies à l'affichage : le calcul garde toutes les décimales.</p>`;
+  const L = asc.pm * st.sacd, R = S50 * V, B = S50 + L / V;
+  return `<table>${calcRow(`Remontée (${name})`, `1 plongeur au calme : RMV déco de ${num(st.sacd)} L/min. ` + ascTxt(asc, st.sacd, V), lit(L), brs(L / V))}${calcRow('Réserve en surface', `50 bar × bloc de ${num(V)} L = ${lit(R)}`, lit(R), '50,00 bar')}${calcRow('Quitter le fond à', `${brs(L / V)} + 50,00 bar`, lit(R + L), totBar(B, 1), 'tot')}</table><p>Arrondi au bar supérieur : <b class="yel">${Math.ceil(B - 1e-9)} bar</b>. Rock bottom avec vos réglages : <b>${rbBar} bar</b>.</p>${after ? `<p>Au-dessus de ${num(after.d)} m, la remontée continue sur ${after.g.name} : le bloc de fond ne baisse plus.</p>` : ''}${PRES}`;
 }
 /* Jusqu'à quelle profondeur (en mètres entiers) la règle des 50 bar donne au moins le rock bottom,
    pour une remontée directe sans palier obligatoire, avec ou sans 3 min de palier de sécurité à 5 m. 0 : dès 1 m, elle ne suffit pas. */
@@ -59,25 +75,24 @@ function tip50({ t50, rbBar, V, after }) {
     <p><b>Comment le tableau est calculé</b> : à chaque profondeur, on compare la pression où la règle fait quitter le fond (50 bar + la remontée normale) au rock bottom, arrondi comme partout aux 10 bar supérieurs. Pour changer le cas de panne, ouvrez « ${scenAsk()} », plus bas.</p>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.2" target="_blank" rel="noopener">§ 6.2, p. 70</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/1Qylh6n_BCU" target="_blank" rel="noopener">Rock Bottom</a></p>`;
 }
-/* Détail d'un besoin sous stress : débit, résolution au fond, remontée sur ce gaz. Les lignes tombent juste sur le total affiché. */
+/* Détail d'un besoin sous stress : débit, résolution au fond, remontée sur ce gaz. */
 function calcHtml({ rmv, name, asc, res, L, V, rb, next }) {
-  const up = rb ? Math.ceil : Math.round, rate = rmv * st.rbf * st.rbn, tL = up(L), tB = up(L / V * 10), rows = [];
-  const rL = res ? st.rbt * pAmb(st.dep) * rate : 0, resL = asc.min ? Math.round(rL) : tL, resB = asc.min ? Math.round(rL / V * 10) : tB;
-  const row = (...a) => rows.push(calcRow(...a));
-  row('Débit', `${st.rbn} plongeur${st.rbn > 1 ? 's' : ''} × ${num(rmv)} L/min × stress ${num(st.rbf)}`, num(rate) + ' L/min', '');
-  if (rL) row('Résolution au fond', `${num(st.rbt)} min à ${st.dep} m<br>${num(rate)} × ${f(pAmb(st.dep), 2)} bar × ${num(st.rbt)} min`, resL + ' L', f(resB / 10, 1) + ' bar');
-  if (asc.min) row(`Remontée (${name})`, ascTxt(asc, rate), (rL ? tL - resL : tL) + ' L', f((rL ? tB - resB : tB) / 10, 1) + ' bar');
-  row(rb ? 'Rock bottom' : 'Besoin', `En bar : litres ÷ bloc de ${num(V)} L`, tL + ' L', f(tB / 10, 1) + ' bar', ' class="tot"');
-  return `<table>${rows.join('')}</table>${rb ? `<p>Arrondi aux 10 bar supérieurs : <b class="yel">${rb} bar</b>.</p>` : ''}<p>${next}</p><p class="mut">Pressions et durées arrondies à l'affichage : le calcul garde toutes les décimales.</p>`;
+  const rate = rmv * st.rbf * st.rbn, rL = res ? st.rbt * pAmb(st.dep) * rate : 0, rows = [], row = (...a) => rows.push(calcRow(...a));
+  row('Débit', `${st.rbn} plongeur${st.rbn > 1 ? 's' : ''} × ${num(rmv)} L/min × stress ${num(st.rbf)} = ${num(rate)} L/min`, num(rate) + ' L/min', '');
+  if (rL) row('Résolution au fond', `${num(st.rbt)} min à ${st.dep} m.${steps([['Pression à cette profondeur', pTxt(st.dep)], ['Litres', `${num(rate)} L/min × ${f(pAmb(st.dep), 3)} × ${num(st.rbt)} min = ${lit(rL)}`], pwTxt(rL, V)])}`, lit(rL), brs(rL / V));
+  if (asc.min) row(`Remontée (${name})`, ascTxt(asc, rate, V), lit(L - rL), brs((L - rL) / V));
+  row(rb ? 'Rock bottom' : 'Besoin', rL && asc.min ? `${lit(rL)} + ${lit(L - rL)} = ${lit(L)}<br>${lit(L)} ÷ bloc de ${num(V)} L = ${rb ? totBar(L / V, 10) : brs(L / V)}` : '', lit(L), rb ? totBar(L / V, 10) : brs(L / V), 'tot');
+  return `<table>${rows.join('')}</table>${rb ? `<p>Arrondi aux 10 bar supérieurs : <b class="yel">${rb} bar</b>.</p>` : ''}<p>${next}</p>${PRES}`;
 }
-/* Ajoute le pas i de la remontée au cumul a (durée, pression × durée, profondeurs). */
+/* Ajoute le pas i de la remontée au cumul a (durée, pression × durée) et à ses étapes : même vitesse à la suite = même étape. */
 function addStep(a, S, i) {
   const dt = S[i].t - S[i - 1].t;
-  if (!a.min) a.from = S[i - 1].d;
-  a.min += dt; a.pm += dt * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2; a.to = S[i].d;
-  if (dt > 0 && S[i].d > 0 && S[i].d === S[i - 1].d) a.stop = true;
+  if (dt < 1e-9) return;
+  a.min += dt; a.pm += dt * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2;
+  const v = (S[i - 1].d - S[i].d) / dt, e = a.legs[a.legs.length - 1];
+  if (e && Math.abs(e.v - v) < 1e-6) { e.b = S[i].d; e.t += dt; } else a.legs.push({ a: S[i - 1].d, b: S[i].d, t: dt, v });
 }
-const ascNew = () => ({ min: 0, pm: 0, from: 0, to: 0, stop: false });
+const ascNew = () => ({ min: 0, pm: 0, legs: [] });
 function gasPlan() {
   const ccr = st.circ === 'ccr';
   decoInputs();
@@ -140,7 +155,7 @@ function gasPlan() {
         : pEnd >= rbBar
         ? `${finPlan('le rock bottom')}, soit ${bar(pEnd - rbBar)} de plus. On remonte à l'heure prévue.`
         : `<b>C'est le rock bottom qui décide :</b> il arrive avant la fin du plan. Le manomètre touche ${rbBar} bar à ${mmss(tRB)}, après ${fond(tRB)} min de fond sur ${st.bot} prévues. Il faut remonter à ce moment-là, même s'il reste du temps : au-delà, le bloc ne suffit plus pour ramener ${qui} en cas de panne. Pour tenir le plan : raccourcir le fond, prendre un bloc plus gros ou plonger moins profond.`,
-      fin: pSurf >= 0 ? `<b>${pEnd >= rbBar ? 'À retenir' : 'Attention au piège'} :</b> l'arrivée en surface (${bar(pSurf)}) suppose que tout se passe bien, en suivant le plan saisi. Le rock bottom couvre l'autre cas : une panne au pire moment, en fin de fond, ${st.rbn > 1 ? `à ${st.rbn} sur un seul bloc et ` : ''}sous stress, soit ${Math.ceil(rbL)} L (${rbBar} bar).` : ''
+      fin: pSurf >= 0 ? `<b>${pEnd >= rbBar ? 'À retenir' : 'Attention au piège'} :</b> l'arrivée en surface (${bar(pSurf)}) suppose que tout se passe bien, en suivant le plan saisi. Le rock bottom couvre l'autre cas : une panne au pire moment, en fin de fond, ${st.rbn > 1 ? `à ${st.rbn} sur un seul bloc et ` : ''}sous stress, soit ${Math.round(rbL)} L (${rbBar} bar).` : ''
     } : {
       nom: 'La règle des tiers', seuil: `demi-tour à ${bar(turn)} (${st.pb} − ${st.pb} ÷ 3)`,
       cas: pEnd >= turn - 1e-9

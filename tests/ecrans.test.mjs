@@ -331,3 +331,24 @@ test('présentation : boutons, liens et questions suivent les mêmes règles par
   await p.click('#parcbtn'); await calme(p); await controle('parcours'); await p.click('[data-p=fin]'); await calme(p); await controle('parcours, explication');
   await ctx.close();
 });
+
+test('« Voir le calcul » : chaque chiffre affiché se retrouve à la main', async () => {
+  const n = x => +x.replace(',', '.'), base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230 }, vus = new Set();
+  const cas = [{ dep: 61, bot: 7, circ: 'oc', deco: ['EAN50'], meth: 's' }, { dep: 40, bot: 20, circ: 'oc', deco: [], meth: 'rb' }, { dep: 15, bot: 30, circ: 'oc', deco: [], meth: 'rb', vb: 12 }, { dep: 45, bot: 20, circ: 'ccr', bail: 1 }];
+  for (const k of cas) {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...k } });
+    if (k.meth) await p.click(`#meth [data-m=${k.meth}]`);
+    for (const b of await p.locator('.calcq').all()) await b.click();
+    const ou = JSON.stringify(k), t = (await p.locator('.calc').allInnerTexts()).join('\n').replace(/[\u00a0\t]/g, ' '); assert.ok(t.length > 200, ou);
+    const verif = (nom, re, calcul, tol) => { for (const m of t.matchAll(re)) { vus.add(nom); const [att, lu] = calcul(m.slice(1).map(n)); assert.ok(Math.abs(att - lu) <= tol, `${ou}, ${m[0]} : ${att}`); } };
+    verif('moyenne', /\(([\d,]+) \+ ([\d,]+)\) ÷ 2 = ([\d,]+) m/g, ([a, b, r]) => [(a + b) / 2, r], .006);
+    verif('pression', /([\d,]+) m ÷ 10 = ([\d,]+) bar d'eau, \+ 1,013 bar d'air à la surface = ([\d,]+) bar/g, ([d, e, r]) => [d / 10 + 1.013 + Math.abs(d / 10 - e), r], .001);
+    verif('litres', /([\d,]+) L\/min × ([\d,]+) × ([\d,]+) min = ([\d,]+) L/g, ([q, pr, d, r]) => [q * pr * d, r], .6);
+    verif('bars', /([\d,]+) L ÷ bloc de ([\d,]+) L = ([\d,]+) bar/g, ([l, v, r]) => [l / v, r], .02);
+    const debit = k.meth === 's' ? 15 : 80;
+    if (k.circ === 'oc') verif('étape', /([\d,]+) m ([\d,]+) bar ([\d,]+) min ([\d,]+) L/g, ([d, pr, mn, l]) => [(d / 10 + 1.013) * mn * debit + Math.abs(d / 10 + 1.013 - pr), l], .6);
+    const rb = t.match(/ ([\d,]+) bar[^]{0,160}?Arrondi aux 10 bar supérieurs : (\d+) bar/); if (rb) vus.add('rock bottom');
+    await saine(p, erreurs, ou); await ctx.close();
+  }
+  assert.deepEqual([...vus].sort(), ['bars', 'litres', 'moyenne', 'pression', 'rock bottom', 'étape'].sort());
+});
