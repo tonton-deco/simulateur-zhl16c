@@ -284,25 +284,24 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : parcours et 
   await ctx.close();
 });
 
-test('« Qu\'est-ce qui fait remonter en premier ? » : la règle nommée, et qui décide', async () => {
+test('« Qu\'est-ce qui fait remonter en premier ? » : la règle en général, puis la plongée réglée et qui décide', async () => {
   const REGLES = { rb: 'le rock bottom', t: 'la règle des tiers', s: 'la règle des 50 bar' }, vus = new Set();
   for (const plongee of [{ dep: 18, bot: 10, vb: 24, pb: 230 }, { dep: 30, bot: 15, vb: 15, pb: 200 }, { dep: 40, bot: 30, vb: 12, pb: 200 }, { dep: 60, bot: 7, vb: 10, pb: 150 }]) {
     const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, circ: 'oc', ...plongee } });
     await p.click('#meth [data-m=rb]'); await p.click('.ttq[data-tip=tip-gas]'); await calme(p);
     for (const [m, regle] of Object.entries(REGLES)) {
       await p.click(`#meth [data-m=${m}]`); await calme(p);
-      const ps = (await p.locator('#tip-gas p').allInnerTexts()).map(t => t.replace(/\u00a0/g, ' ')), ou = `${plongee.dep} m, ${m} : ${ps[0]}`;
-      if (m === 'rb') { // le raisonnement d'abord, puis qui décide : le plan ou le rock bottom
-        assert.match(ps[0], /^Deux limites courent en même temps : le plan \(\d+ min de fond\) et le rock bottom \(\d+ bar\)\./, ou);
-        const r = ps[1].match(/^Ici, (?:c'est le (plan|rock bottom) qui décide|(rien) ne tient) : /); assert.ok(r, ps[1]); vus.add('rb ' + (r[1] || r[2]));
-      } else {
-        const r = ps[0].match(new RegExp(`^Avec ${regle}, c'est le (temps|gaz) qui fait remonter en premier\\. `));
-        assert.ok(r, ou); assert.match(ps[1], /^Deux limites courent en même temps/, ou); vus.add(m + ' ' + r[1]);
-      }
-      if (process.env.VOIR) console.log(ps.join('\n') + '\n');
+      const lire = async s => (await p.locator('#tip-gas ' + s).allInnerTexts()).map(t => t.replace(/\u00a0/g, ' '));
+      const ps = await lire('p'), hs = await lire('h4'), li = await lire('li'), ou = `${plongee.dep} m, ${m} : ${ps[2]}`, Nom = regle[0].toUpperCase() + regle.slice(1);
+      // Du général au particulier : la règle, puis la plongée réglée et qui décide
+      assert.deepEqual(hs, [Nom + ' : comment ça marche', 'Avec vos réglages'], ou);
+      assert.ok(ps[1].startsWith('Deux limites courent en même temps : le plan ') && ps[1].includes(` et ${regle} (`) && !/\d+ (min|bar)/.test(ps[1].replace('50 bar', '')), ps[1]);
+      assert.equal(li[0], `Le plan : ${plongee.bot} min de fond à ${plongee.dep} m`); assert.match(li[1], new RegExp(`^${Nom} : (quitter le fond|demi-tour) à \\d+ bar`));
+      const r = ps[2].match(/^(?:C'est (.+?) qui décide|(Rien) ne tient) : /); assert.ok(r, ou); assert.ok(!r[1] || [regle, 'le plan'].includes(r[1]), ou); vus.add(m + ' ' + (r[2] || (r[1] === 'le plan' ? 'plan' : 'règle')));
+      if (process.env.VOIR) console.log([hs[0], ...ps.slice(0, 2), hs[1], ...li, ...ps.slice(2)].join('\n') + '\n');
       await saine(p, erreurs, ou);
     }
     await ctx.close();
   }
-  assert.deepEqual([...vus].sort(), ['rb plan', 'rb rien', 'rb rock bottom', 's gaz', 's temps', 't gaz', 't temps']);
+  assert.deepEqual([...vus].sort(), ['rb Rien', 'rb plan', 'rb règle', 's plan', 's règle', 't plan', 't règle']);
 });
