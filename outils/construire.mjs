@@ -11,7 +11,7 @@ const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(RACINE, 'source');
 
 /* Fichiers publiés tels quels, en plus de index.html, engine.js et sw.js. */
-const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'partage.jpg',
+const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'partage.jpg', 'videos/index.html',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-tonton-32.png', 'favicon-tonton.ico',
   ...readdirSync(join(RACINE, 'fonts')).map(f => 'fonts/' + f)];
 
@@ -53,6 +53,7 @@ function remplacer(texte, avant, apres) {
 export function construireSite(dossier = join(RACINE, 'site')) {
   rmSync(dossier, { recursive: true, force: true });
   mkdirSync(join(dossier, 'fonts'), { recursive: true });
+  mkdirSync(join(dossier, 'videos'), { recursive: true });
   for (const f of COPIES) copyFileSync(join(RACINE, f), join(dossier, f));
   writeFileSync(join(dossier, 'index.html'), assembler());
   copyFileSync(join(SOURCE, 'moteur.js'), join(dossier, 'engine.js'));
