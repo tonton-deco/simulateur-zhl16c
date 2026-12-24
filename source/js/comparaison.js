@@ -11,7 +11,7 @@ function gasUse(r) {
 function cmpLabel(P) { return (P.circ === 'ccr' ? 'CCR ' + spf(P.sph) + ', diluant ' : '') + gName(Math.round(P.o2 * 100), Math.round(P.he * 100)) + (P.circ !== 'ccr' && P.deco.length ? ' + ' + P.deco.join(', ') : '') + ' · GF ' + P.lo + '/' + P.hi; }
 function renderCmp() {
   $('cmp').hidden = !st.cmp; $('key-b').hidden = !st.cmp; syncChips();
-  $('cmpbtn').textContent = st.cmp ? 'Fermer la comparaison' : '⇄ Comparer deux réglages';
+  $('cmpbtn').textContent = st.cmp ? 'Quitter la comparaison' : '⇄ Comparer deux réglages';
   $('cmpbtn').setAttribute('aria-expanded', st.cmp ? 'true' : 'false');
   if (!st.cmp) return;
   const B = st.B, o2 = Math.round(B.o2 * 100), he = Math.round(B.he * 100);
