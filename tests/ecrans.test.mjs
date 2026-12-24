@@ -293,9 +293,12 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et
       await p.click(`#meth [data-m=${m}]`); await calme(p);
       const lire = async s => (await p.locator('#tip-gas ' + s).allInnerTexts()).map(t => t.replace(/\u00a0/g, ' '));
       const ps = await lire('p'), hs = await lire('h4'), li = await lire('li'), ou = `${plongee.dep} m, ${m} : ${ps[0]}`, Nom = regle[0].toUpperCase() + regle.slice(1);
-      assert.deepEqual(hs, ['Avec vos réglages', 'Et avec les autres règles ?'], ou);
+      const tenue = (await p.locator('#cyls .cyl .hd').first().innerText()).match(/insuffisant|non respectée/) === null, prop = (await p.locator('#prop li').allInnerTexts()).length;
+      // Règle non tenue : des propositions, avec leur résultat ; règle tenue : aucune.
+      assert.deepEqual(hs, ['Avec vos réglages', ...(tenue ? [] : ['Que changer ?']), 'Et avec les autres règles ?'], ou); assert.equal(prop > 0, !tenue, ou);
+      if (!tenue) assert.ok(!ps[0].startsWith("C'est le plan qui décide"), ou);
       // Comparaison : trois pressions décroissantes, la règle choisie signalée, et la conclusion qui suit le classement
-      const cmp = li.slice(2), bars = cmp.map(x => +x.match(/ : (\d+) bar/)[1]), fin = ps.at(-1), mien = cmp.filter(x => x.includes('(votre règle)'));
+      const cmp = li.slice(2 + prop), bars = cmp.map(x => +x.match(/ : (\d+) bar/)[1]), fin = ps.at(-1), mien = cmp.filter(x => x.includes('(votre règle)'));
       assert.equal(cmp.length, 3, ou); assert.deepEqual(bars, [...bars].sort((a, b) => b - a), ou); assert.equal(mien.length, 1, ou);
       assert.equal(+mien[0].match(/ : (\d+) bar/)[1], +li[1].match(/ à (\d+) bar/)[1], ou);
       const mins = cmp.map(x => x.includes('plus que le bloc') ? -1 : +(x.match(/après (\d+) min/)?.[1] ?? 999)); assert.deepEqual(mins, [...mins].sort((a, b) => a - b), ou);
@@ -304,13 +307,13 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et
       else if (m !== 'rb') { assert.ok(fin.startsWith(rang < 0 ? 'Votre règle laisse partir plus tard' : 'Votre règle fait partir plus tôt'), ou); cas.add(m + (rang < 0 ? ' plus tard' : ' plus tôt')); }
       else { assert.equal(/laissent partir plus tard/.test(fin), bars.some(x => x < +li[1].match(/ à (\d+) bar/)[1]), ou); assert.equal(/donc moins de 50/.test(fin), +cmp.find(x => x.startsWith('50 bar')).match(/ : (\d+) bar/)[1] > +li[1].match(/ à (\d+) bar/)[1], ou); }
       assert.equal(li[0], `Le plan : ${plongee.bot} min de fond à ${plongee.dep} m`); assert.match(li[1], new RegExp(`^${Nom} : (quitter le fond|demi-tour) à \\d+ bar`));
-      const r = ps[0].match(/^(?:C'est (.+?) qui décide|(Rien) ne tient) : /); assert.ok(r, ou); assert.ok(!r[1] || [regle, 'le plan'].includes(r[1]), ou); vus.add(m + ' ' + (r[2] || (r[1] === 'le plan' ? 'plan' : 'règle')));
+      const r = ps[0].match(/^(?:C'est (.+?) qui décide|(Votre bloc) ne suffit pas|(La réserve) est entamée) : /); assert.ok(r, ou); assert.ok(!r[1] || [regle, 'le plan'].includes(r[1]), ou); vus.add(m + ' ' + (r[2] || r[3] || (r[1] === 'le plan' ? 'plan' : 'règle')));
       if (process.env.VOIR) console.log([...hs, ...li, ...ps].join('\n') + '\n');
       await saine(p, erreurs, ou);
     }
     await ctx.close();
   }
-  assert.deepEqual([...vus].sort(), ['rb Rien', 'rb plan', 'rb règle', 's plan', 's règle', 't plan', 't règle']);
+  assert.deepEqual([...vus].sort(), ['rb Votre bloc', 'rb plan', 'rb règle', 's plan', 's règle', 't plan', 't règle']);
   assert.deepEqual([...cas].sort(), ['aucune', 's plus tard', 's plus tôt', 't plus tard', 't plus tôt']);
 });
 
