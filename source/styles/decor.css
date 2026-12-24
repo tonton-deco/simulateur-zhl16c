@@ -29,11 +29,12 @@ background:radial-gradient(circle at calc(100% - 140px) 22px,#fffef2 0 11px,rgba
 .l .d-school{top:240px;left:12%;width:70%;animation:drift 26s ease-in-out infinite}
 .r .d-turtle{top:110px;left:18%;width:62%;animation:drift 34s ease-in-out infinite reverse}
 .r .d-school2{top:520px;left:15%;width:55%;animation:drift 30s ease-in-out infinite}
-.l .d-whale{top:42%;left:4%;width:94%}
+.r .d-whale{top:50%;left:3%;width:94%}
 .l .d-jelly{top:70%;left:60%;width:22%;animation:bob 18s ease-in-out infinite}
 .l .d-sparks{top:84%;left:6%;width:80%;max-width:380px}
-.l .d-rec{top:27%;left:6%;width:88%;animation:drift 40s ease-in-out infinite}
-.l .d-ccr{top:56%;left:4%;width:92%}
+.l .d-rec{top:17%;left:6%;width:88%;animation:drift 40s ease-in-out infinite}
+.l .d-tomb{top:27%;left:0;width:62%;height:calc(73% + var(--wx) - 85px)}
+.l .d-tek{top:50%;left:0;width:100%}
 .decor>.d-wreck{top:auto;bottom:calc(-1 * var(--wx));left:0;width:min(50vw,900px)}
 :root{--wx:0px}
 @media(min-width:1100px){:root{--wx:calc(min(50vw,900px) * .405 - 120px)}body{padding-bottom:calc(150px + var(--wx))}.decor{bottom:var(--wx)!important}}
@@ -57,7 +58,7 @@ background:radial-gradient(circle at calc(100% - 140px) 22px,#fffef2 0 11px,rgba
 /* Bateau de plongée sur la surface */
 .boat{position:absolute!important;z-index:2!important;top:3px;width:150px;left:max(8px, calc((max((100% - 1240px) / 2, 0px) + max(4vw, 16px)) * .62 - 75px));pointer-events:none}
 .boat svg{display:block;width:100%;height:auto}
-.decor .d-line{position:absolute;left:62%;top:-6px;height:calc(27% + 40px);width:1.5px;background:linear-gradient(180deg,rgba(235,230,200,.85),rgba(235,230,200,.5) 80%,rgba(235,230,200,0))}
+.decor .d-line{position:absolute;left:62%;top:-6px;height:calc(17% + 40px);width:1.5px;background:linear-gradient(180deg,rgba(235,230,200,.85),rgba(235,230,200,.5) 80%,rgba(235,230,200,0))}
 @media(max-width:1399px){.decor .d-line{display:none}}
 @media(max-width:1099px){.boat{left:12px;width:110px;top:10px}}
 @media(prefers-reduced-motion:reduce){.sky::before,.sky::after{animation:none}}

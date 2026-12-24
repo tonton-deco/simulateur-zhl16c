@@ -15,8 +15,19 @@ const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'co
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-tonton-32.png', 'favicon-tonton.ico',
   ...readdirSync(join(RACINE, 'fonts')).map(f => 'fonts/' + f)];
 
-/* Numéro et nombre de pages du support : support.json, écrit en même temps que le PDF. « @support(version) », « @support(pages) ». */
+/* Numéro et nombre de pages du support : support.json, écrit en même temps que le PDF. « @support(version) », « @support(pages) », « @support(jour) ». */
+const enLettres = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/^1 /, '1er ');
 export const SUPPORT = JSON.parse(readFileSync(join(RACINE, 'support.json'), 'utf8'));
+SUPPORT.jour = enLettres(SUPPORT.date);
+
+/* Numéro et date de l'appli, lus dans sw.js. « @appli(version) », « @appli(date) ». */
+const LIGNE_VERSION = /^const VERSION = '(zhl16c-v(\d+))'; \/\/ DATE (\d{4}-\d\d-\d\d)$/m;
+function lireVersion(sw) {
+  const v = sw.match(LIGNE_VERSION);
+  if (!v) throw new Error('VERSION ou DATE introuvable dans sw.js');
+  return { ligne: v[0], cache: v[1], version: v[2], date: enLettres(v[3]) };
+}
+export const APPLI = lireVersion(readFileSync(join(RACINE, 'sw.js'), 'utf8'));
 
 /* « @inclure fichier » seul sur sa ligne : contenu du fichier. « @image(fichier) » : image PNG intégrée à la page. */
 export function assembler() {
@@ -26,8 +37,9 @@ export function assembler() {
     if (!texte.endsWith('\n')) throw new Error(`source/${f} doit finir par un retour à la ligne`);
     return texte;
   }).replace(/@image\(([^)]+\.png)\)/g, (_, f) => 'data:image/png;base64,' + readFileSync(join(SOURCE, f)).toString('base64'))
-    .replace(/@support\((version|pages)\)/g, (_, c) => SUPPORT[c]);
-  const reste = page.match(/@(inclure|image|support)\b.*/);
+    .replace(/@support\((version|pages|jour)\)/g, (_, c) => SUPPORT[c])
+    .replace(/@appli\((version|date)\)/g, (_, c) => APPLI[c]);
+  const reste = page.match(/@(inclure|image|support|appli)\b.*/);
   if (reste) throw new Error('Inclusion non reconnue : ' + reste[0].slice(0, 80));
   return page;
 }
@@ -47,10 +59,8 @@ export function construireSite(dossier = join(RACINE, 'site')) {
   // L'empreinte des fichiers complète VERSION : le cache hors ligne change dès qu'un fichier change, même si VERSION a été oubliée.
   const sw = readFileSync(join(RACINE, 'sw.js'), 'utf8'), empreinte = createHash('sha256').update(sw);
   for (const f of ['index.html', ...COPIES].filter(f => !/README|LICENSE/.test(f)).sort()) empreinte.update(f).update(readFileSync(join(dossier, f)));
-  const version = sw.match(/^const VERSION = '(zhl16c-v\d+)';$/m);
-  if (!version) throw new Error('VERSION introuvable dans sw.js');
-  const complete = version[1] + '-' + empreinte.digest('hex').slice(0, 10);
-  writeFileSync(join(dossier, 'sw.js'), remplacer(sw, version[0], `const VERSION = '${complete}';`));
+  const version = lireVersion(sw), complete = version.cache + '-' + empreinte.digest('hex').slice(0, 10);
+  writeFileSync(join(dossier, 'sw.js'), remplacer(sw, version.ligne, `const VERSION = '${complete}';`));
   return { dossier, version: complete };
 }
 
