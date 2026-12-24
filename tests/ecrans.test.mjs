@@ -415,6 +415,19 @@ test('PpO₂ trop haute, bloc de déco et bailout trop petits : la question appa
   }));
 });
 
+test('vidéo sur l\'accident de décompression : une seule fois, et seulement si le gaz manque alors qu\'il y a des paliers', async () => {
+  const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, circ: 'oc', deco: [], o2: .21, he: 0, dv: {}, dp: {}, vd: 7, pd: 200, meth: 'rb' };
+  await Promise.all([
+    [{ dep: 40, bot: 20 }, 1], [{ dep: 45, bot: 35, vb: 30, deco: ['EAN50'] }, 1], [{ dep: 61, bot: 20, circ: 'ccr', bail: 1, bo2: .21, bhe: 0 }, 1], // fond, déco, bailout
+    [{ dep: 30, bot: 15, vb: 24 }, 0], [{ dep: 18, bot: 30, vb: 5 }, 0], // assez de gaz ; bloc trop petit mais sans palier
+    [{ dep: 70, bot: 5, vb: 40, pb: 300, o2: .32 }, 0], [{ dep: 61, bot: 20, circ: 'ccr', bail: 0 }, 0] // PpO₂ trop haute mais assez de gaz ; boucle
+  ].map(async ([etat, attendu]) => {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat);
+    assert.equal(await p.locator('.addvid').count(), attendu, ou); assert.equal(await p.locator('#cyls .ttwarn .addvid a').count(), attendu, ou);
+    await saine(p, erreurs, ou); await ctx.close();
+  }));
+});
+
 test('règles de consommation : même ordre dans les boutons et la bulle, avatar à côté de son texte', async () => {
   for (const ecran of [ECRANS.telephone, ECRANS.ordinateur]) for (const circ of ['oc', 'ccr']) {
     const { ctx, p, erreurs } = await ouvrir(ecran, { etat: { ...MES_REGLAGES, circ, meth: 'rb', bail: 1 } }), ou = circ;

@@ -198,7 +198,7 @@ function gasPlan() {
       return `<h4>Et avec les autres règles ?</h4><p>De la plus prudente à celle qui laisse le plus de temps :</p><ul>${L.map(x => `<li>${x === moi ? '<b>' : ''}${x.nom} : ${x.p} bar${x === moi ? '</b> (votre règle)' : ''}, ${x.quand}</li>`).join('')}</ul><p>${mot.filter(Boolean).join(' ')}</p>`;
     }
     const tip = `<h4>Avec vos réglages</h4><ul><li>Le plan : ${st.bot} min de fond à ${st.dep} m</li><li>${R.nom} : ${R.seuil}</li></ul><p>${R.cas}</p>${R.fin ? `<p class="tipfin">${R.fin}</p>` : ''}${ok ? '' : '<div class="prop" id="prop"></div>'}${comparer()}`;
-    cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, figs, tip,
+    cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, risque: pSurf < 0 || pEnd < rbBar, figs, tip,
       calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc, res: true, L: rbL, V: st.vb, rb: rbBar, next: after
         ? `<b>Jusqu'où va ce calcul ?</b> Jusqu'à ${num(after.d)} m, au passage sur ${after.g.name}. Ensuite, chaque plongeur est supposé respirer son propre bloc de déco. La perte d'un bloc de déco n'est donc pas couverte par ce rock bottom.`
         : `<b>Jusqu'où va ce calcul ?</b> Jusqu'à la surface : toute la remontée prévue se fait sur le bloc de fond.` }) : st.meth === 's' ? calc50(bottom.name, asc, st.vb, rbBar, after) : calcTiers(st.pb, st.vb),
@@ -207,7 +207,7 @@ function gasPlan() {
   for (const [g, l] of used) {
     if (g === bottom) continue;
     const V = dV(g.name), P0 = dP(g.name), pSurf = P0 - l / V, need15 = l * 1.5;
-    cyl.push({ g, name: g.name + ' (déco)', V, P0, need: l, pSurf, turn: P0 - need15 / V, ok: need15 <= V * P0 + 1e-9,
+    cyl.push({ g, name: g.name + ' (déco)', V, P0, need: l, pSurf, turn: P0 - need15 / V, ok: need15 <= V * P0 + 1e-9, risque: need15 > V * P0 + 1e-9,
       note: `Besoin ${Math.round(l)} L, ${Math.round(l / V)} bar ; avec la réserve d'un tiers ${Math.round(need15)} L, ${Math.round(need15 / V)} bar. Reste ${Math.round(pSurf)} bar en surface.` });
   }
   GP = { cum, cyl, rbBar };
@@ -237,7 +237,7 @@ function bailPlan() {
   const cyl = [];
   for (const [g, l] of used) {
     const isB = g === b0, V = isB ? st.vb : dV(g.name), P0 = isB ? st.pb : dP(g.name), bar = l / V;
-    cyl.push({ g, name: g.name.replace(' bailout', '') + (isB ? ' (bailout fond)' : ' (bailout déco)'), V, P0, need: l, pSurf: P0 - bar, turn: P0 - bar, ok: l <= V * P0 + 1e-9,
+    cyl.push({ g, name: g.name.replace(' bailout', '') + (isB ? ' (bailout fond)' : ' (bailout déco)'), V, P0, need: l, pSurf: P0 - bar, turn: P0 - bar, ok: l <= V * P0 + 1e-9, risque: l > V * P0 + 1e-9,
       calc: calcHtml({ rmv: isB ? st.sacb : st.sacd, name: g.name.replace(' bailout', ''), asc: ascs.get(g) || ascNew(), res: isB, L: l, V, rb: 0, next: used.size > 1
         ? 'Chaque gaz est compté sur sa partie de la remontée. La perte d\'un bloc de bailout n\'est pas couverte.'
         : 'Ce gaz est compté jusqu\'à la surface.' }),
@@ -249,17 +249,20 @@ function bailPlan() {
 }
 function renderGas() {
   const calc = (c, i) => c.calc ? `<button type="button" class="act calcq" data-calc="calc-${i}" aria-expanded="${openTips.has('calc-' + i)}" aria-controls="calc-${i}">Voir le calcul</button><div class="calc" id="calc-${i}"${openTips.has('calc-' + i) ? '' : ' hidden'}>${c.calc}</div>` : '';
+  /* Gaz trop juste alors qu'il y a des paliers : lien vers la vidéo sur l'accident de décompression, une seule fois, dans la première alerte. */
+  const iAdd = sim.plan.stops.length ? GP.cyl.findIndex(c => c.risque) : -1;
+  const alerte = (note, i) => { const t = [note, i === iAdd ? `<span class="addvid">Si le gaz manque, des paliers peuvent être écourtés, avec un risque d'accident de décompression.<br><a href="https://youtu.be/Ls9wAnbQb9c" target="_blank" rel="noopener">▶\u00a0Les bons gestes en vidéo</a></span>` : ''].filter(Boolean); return t.length ? `<div class="tt ttwarn" role="alert"><span class="tt-av"></span><div class="tt-say">${t.map(x => `<p>${x}</p>`).join('')}</div></div>` : ''; };
   $('cyls').innerHTML = GP.cyl.map((c, i) => {
     const pct = v => Math.max(0, Math.min(100, v / c.P0 * 100));
     if (c.figs) return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${st.meth === 's' ? (c.ok ? 'règle respectée' : 'règle non respectée') : c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>
       <div class="figs">${c.figs.map(x => `<div><div class="k">${x[0]}</div><div class="v ${x[3]}">${x[1]}</div><div class="n">${x[2]}</div></div>`).join('')}</div>${calc(c, i)}
       <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pEnd)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
-      ${c.note ? `<div class="tt ttwarn" role="alert"><span class="tt-av"></span><div class="tt-say">${c.note}</div></div>` : ''}<div class="n">Barre : pression en fin de fond ; repère jaune : ${st.meth === 'rb' ? 'rock bottom' : st.meth === 's' ? 'pression à laquelle quitter le fond' : 'demi-tour'}.</div>
+      ${alerte(c.note, i)}<div class="n">Barre : pression en fin de fond ; repère jaune : ${st.meth === 'rb' ? 'rock bottom' : st.meth === 's' ? 'pression à laquelle quitter le fond' : 'demi-tour'}.</div>
       <div class="ttline" style="margin-top:8px"><button type="button" class="tt-av ttq" data-tip="tip-gas" aria-expanded="${openTips.has('tip-gas')}" aria-controls="tip-gas" title="Qu'est-ce qui fait remonter en premier ?" aria-label="Tonton explique ce qui fait remonter en premier"></button><span class="ttx">Qu'est-ce qui fait remonter en premier ?</span></div>
       <div class="ttpop" id="tip-gas"${openTips.has('tip-gas') ? '' : ' hidden'}><div class="tt-say">${c.tip}</div></div></div>`;
     return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>
       <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pSurf)}%"></div><div class="use" style="width:${100 - pct(c.pSurf)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
-      <div class="n">${c.note}</div>${calc(c, i)}</div>`;
+      <div class="n">${c.note}</div>${alerte('', i)}${calc(c, i)}</div>`;
   }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '') + blocTip();
   propVoir();
   if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
