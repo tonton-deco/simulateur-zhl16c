@@ -423,7 +423,7 @@ test('vidéo sur l\'accident de décompression : une seule fois, et seulement si
     [{ dep: 70, bot: 5, vb: 40, pb: 300, o2: .32 }, 0], [{ dep: 61, bot: 20, circ: 'ccr', bail: 0 }, 0] // PpO₂ trop haute mais assez de gaz ; boucle
   ].map(async ([etat, attendu]) => {
     const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat);
-    assert.equal(await p.locator('.addvid').count(), attendu, ou); assert.equal(await p.locator('#cyls .ttwarn .addvid a').count(), attendu, ou);
+    assert.equal(await p.locator('.addvid').count(), attendu, ou); assert.equal(await p.locator('#cyls .ttwarn a.vid.addvid').count(), attendu, ou);
     await saine(p, erreurs, ou); await ctx.close();
   }));
 });
