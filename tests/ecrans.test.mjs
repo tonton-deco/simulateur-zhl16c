@@ -388,3 +388,21 @@ test('PpO₂ trop haute, bloc de déco et bailout trop petits : la question appa
     await saine(p, erreurs, ou); await ctx.close();
   }));
 });
+
+test('règles de consommation : même ordre dans les boutons et la bulle, avatar à côté de son texte', async () => {
+  for (const ecran of [ECRANS.telephone, ECRANS.ordinateur]) for (const circ of ['oc', 'ccr']) {
+    const { ctx, p, erreurs } = await ouvrir(ecran, { etat: { ...MES_REGLAGES, circ, meth: 'rb', bail: 1 } }), ou = circ;
+    assert.equal(await p.locator('#rbvid').isVisible(), circ === 'oc', ou);
+    if (circ === 'oc') {
+      await p.click('.ttq[data-tip=tip-meth]'); await calme(p);
+      const noms = await p.locator('#meth button').allInnerTexts(), bulle = (await p.locator('#tip-meth p > b:first-child').allInnerTexts()).slice(0, 3);
+      assert.deepEqual(bulle, noms, ou);
+      const a = await p.locator('.ttq[data-tip=tip-meth]').boundingBox(), t = await p.locator('#methrow .ttx').boundingBox(), b = await p.locator('#tip-meth').boundingBox();
+      assert.ok(t.x > a.x && t.x - a.x - a.width < 30 && t.y < a.y + a.height && t.y + t.height > a.y, 'texte à côté de l\'avatar'); assert.ok(b.y - a.y - a.height < 40, 'bulle juste dessous');
+      // Titre, question sur les règles, boutons, puis RMV ou SAC juste au-dessus des cases RMV
+      const ys = []; for (const q of ['#cons-t', '#methrow', '#tip-meth', '#meth', '#sacline', '#sacb']) ys.push((await p.locator(q).boundingBox()).y);
+      assert.deepEqual(ys, [...ys].sort((x, y) => x - y)); assert.ok(ys[5] - ys[4] < 90, 'RMV ou SAC à côté des cases');
+    }
+    await saine(p, erreurs, ou); await ctx.close();
+  }
+});

@@ -25,7 +25,7 @@
 .wip{position:relative}
 .wip::after{content:"🚧";position:absolute;top:-10px;right:-8px;font-size:15px;line-height:1;background:var(--card);border-radius:50%;padding:2px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .ttline{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}
-#detail .ttline{margin:12px 0}
+#methrow,#sacline{margin:10px 0}.ttline[hidden],#meth[hidden]{display:none}#detail .ttline{margin:12px 0}
 .autopause{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;padding:10px 12px;border:1.5px solid var(--yel);border-radius:10px;font-size:15px;line-height:1.4}.autopause span{flex:1 1 220px}
 #resume{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--aqua);color:var(--deep);cursor:pointer}
 .rbhead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 2px;color:var(--mut);font-size:14px}

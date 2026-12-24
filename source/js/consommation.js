@@ -101,7 +101,7 @@ const ascNew = () => ({ min: 0, pm: 0, legs: [] });
 function gasPlan() {
   const ccr = st.circ === 'ccr';
   decoInputs();
-  $('methrow').hidden = ccr; $('rbvid').hidden = st.meth !== 'rb'; if (ccr) { $('tip-meth').hidden = true; document.querySelector('[data-tip=tip-meth]').setAttribute('aria-expanded', 'false'); } $('numset').hidden = $('rbset').hidden = ccr && !st.bail;
+  $('methrow').hidden = $('meth').hidden = ccr; $('rbvid').hidden = ccr || st.meth !== 'rb'; if (ccr) { $('tip-meth').hidden = true; document.querySelector('[data-tip=tip-meth]').setAttribute('aria-expanded', 'false'); } $('sacline').hidden = $('numset').hidden = $('rbset').hidden = ccr && !st.bail; $('tip-sac').hidden = $('sacline').hidden || !openTips.has('tip-sac');
   const s50 = !ccr && st.meth === 's'; $('s50line').hidden = $('scenline').hidden = !s50; $('rbset').classList.toggle('scen', s50); if (s50) { $('scenq').textContent = $('scenb').title = scenAsk(); $('scenb').setAttribute('aria-label', 'Tonton explique : ' + scenAsk()); $('scenb').setAttribute('aria-expanded', openTips.has('rbset')); $('scen-i').innerHTML = scenTxt(); } $('tip-s50').hidden = !(s50 && openTips.has('tip-s50'));
   $('ccrcons').hidden = !ccr; $('cons-t').textContent = ccr ? 'Bailout' : 'Règles de consommation';
   if (ccr) return bailPlan();
