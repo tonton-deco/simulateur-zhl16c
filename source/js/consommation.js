@@ -43,6 +43,11 @@ function calc50(name, asc, V, rbBar, after) {
   const L = asc.pm * st.sacd, R = S50 * V, B = S50 + L / V;
   return `<table>${calcRow(`Remontée (${name})`, `1 plongeur au calme : RMV déco de ${num(st.sacd)} L/min. ` + ascTxt(asc, st.sacd, V), lit(L), brs(L / V))}${calcRow('Réserve en surface', `50 bar × bloc de ${num(V)} L = ${lit(R)}`, lit(R), '50,00 bar')}${calcRow('Quitter le fond à', `${brs(L / V)} + 50,00 bar`, lit(R + L), totBar(B, 1), 'tot')}</table><p>Arrondi au bar supérieur : <b class="yel">${Math.ceil(B - 1e-9)} bar</b>. Rock bottom avec vos réglages : <b>${rbBar} bar</b>.</p>${after ? `<p>Au-dessus de ${num(after.d)} m, la remontée continue sur ${after.g.name} : le bloc de fond ne baisse plus.</p>` : ''}${PRES}`;
 }
+/* Règle des tiers : un tiers pour l'aller, un pour le retour, un en réserve. Seule la pression de départ compte. */
+function calcTiers(P, V) {
+  const T = P / 3, l = x => lit(x * V);
+  return `<table>${calcRow('Un tiers du bloc', `${num(P)} bar ÷ 3 = ${brs(T)}<br>${brs(T)} × bloc de ${num(V)} L = ${l(T)}`, l(T), brs(T))}${calcRow('Demi-tour à', `${num(P)} bar − ${brs(T)} = ${brs(P - T)}`, l(P - T), brs(P - T), 'tot')}</table><p>Arrondi au bar le plus proche : <b class="yel">${Math.round(P - T)} bar</b>. Il reste alors deux tiers : un pour le retour, un en réserve (${Math.round(T)} bar).</p><p class="mut">Ni la profondeur ni votre consommation n'entrent dans ce calcul : elles changent seulement le moment où vous atteignez cette pression.</p>`;
+}
 /* Jusqu'à quelle profondeur (en mètres entiers) la règle des 50 bar donne au moins le rock bottom,
    pour une remontée directe sans palier obligatoire, avec ou sans 3 min de palier de sécurité à 5 m. 0 : dès 1 m, elle ne suffit pas. */
 function depth50(V, safe) {
@@ -187,7 +192,7 @@ function gasPlan() {
     cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, figs, tip,
       calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc, res: true, L: rbL, V: st.vb, rb: rbBar, next: after
         ? `<b>Jusqu'où va ce calcul ?</b> Jusqu'à ${num(after.d)} m, au passage sur ${after.g.name}. Ensuite, chaque plongeur est supposé respirer son propre bloc de déco. La perte d'un bloc de déco n'est donc pas couverte par ce rock bottom.`
-        : `<b>Jusqu'où va ce calcul ?</b> Jusqu'à la surface : toute la remontée prévue se fait sur le bloc de fond.` }) : st.meth === 's' ? calc50(bottom.name, asc, st.vb, rbBar, after) : '',
+        : `<b>Jusqu'où va ce calcul ?</b> Jusqu'à la surface : toute la remontée prévue se fait sur le bloc de fond.` }) : st.meth === 's' ? calc50(bottom.name, asc, st.vb, rbBar, after) : calcTiers(st.pb, st.vb),
       note: (st.meth === 'rb' && rbBar > st.pb ? 'Rock bottom supérieur au contenu du bloc : plan infaisable avec ce bloc. ' : '') + (short50 ? `Quitter le fond à ${t50} bar suffit si tout se passe bien, pas pour remonter ${st.rbn > 1 ? `à ${st.rbn} sur ce bloc` : 'sous stress'} après une panne : avec vos réglages, il faudrait quitter le fond à ${rbBar} bar (rock bottom). ` : '') + (pSurf < 0 ? 'Bloc vide avant la surface. ' : '') });
   }
   for (const [g, l] of used) {
