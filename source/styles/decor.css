@@ -29,12 +29,12 @@ background:radial-gradient(circle at calc(100% - 140px) 22px,#fffef2 0 11px,rgba
 .l .d-school{top:240px;left:12%;width:70%;animation:drift 26s ease-in-out infinite}
 .r .d-turtle{top:110px;left:18%;width:62%;animation:drift 34s ease-in-out infinite reverse}
 .r .d-school2{top:520px;left:15%;width:55%;animation:drift 30s ease-in-out infinite}
-.r .d-whale{top:50%;left:3%;width:94%}
+.r .d-whale{top:54%;left:3%;width:94%}
 .l .d-jelly{top:70%;left:60%;width:22%;animation:bob 18s ease-in-out infinite}
 .l .d-sparks{top:84%;left:6%;width:80%;max-width:380px}
 .l .d-rec{top:17%;left:6%;width:88%;animation:drift 40s ease-in-out infinite}
 .l .d-tomb{top:27%;left:0;width:62%;height:calc(73% + var(--wx) - 85px)}
-.l .d-tek{top:50%;left:0;width:100%}
+.l .d-tek{top:46%;left:0;width:100%}
 .decor>.d-wreck{top:auto;bottom:calc(-1 * var(--wx));left:0;width:min(50vw,900px)}
 :root{--wx:0px}
 @media(min-width:1100px){:root{--wx:calc(min(50vw,900px) * .405 - 120px)}body{padding-bottom:calc(150px + var(--wx))}.decor{bottom:var(--wx)!important}}
