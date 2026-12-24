@@ -15,6 +15,9 @@ const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'co
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-tonton-32.png', 'favicon-tonton.ico',
   ...readdirSync(join(RACINE, 'fonts')).map(f => 'fonts/' + f)];
 
+/* Numéro et nombre de pages du support : support.json, écrit en même temps que le PDF. « @support(version) », « @support(pages) ». */
+export const SUPPORT = JSON.parse(readFileSync(join(RACINE, 'support.json'), 'utf8'));
+
 /* « @inclure fichier » seul sur sa ligne : contenu du fichier. « @image(fichier) » : image PNG intégrée à la page. */
 export function assembler() {
   const lire = f => readFileSync(join(SOURCE, f), 'utf8');
@@ -22,8 +25,9 @@ export function assembler() {
     const texte = lire(f);
     if (!texte.endsWith('\n')) throw new Error(`source/${f} doit finir par un retour à la ligne`);
     return texte;
-  }).replace(/@image\(([^)]+\.png)\)/g, (_, f) => 'data:image/png;base64,' + readFileSync(join(SOURCE, f)).toString('base64'));
-  const reste = page.match(/@(inclure|image)\b.*/);
+  }).replace(/@image\(([^)]+\.png)\)/g, (_, f) => 'data:image/png;base64,' + readFileSync(join(SOURCE, f)).toString('base64'))
+    .replace(/@support\((version|pages)\)/g, (_, c) => SUPPORT[c]);
+  const reste = page.match(/@(inclure|image|support)\b.*/);
   if (reste) throw new Error('Inclusion non reconnue : ' + reste[0].slice(0, 80));
   return page;
 }

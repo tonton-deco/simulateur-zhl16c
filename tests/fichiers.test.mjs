@@ -1,10 +1,11 @@
 /* Contrôle des fichiers mis en ligne : assemblage, liste du cache hors ligne, liens internes. */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
-import { assembler, construireApercu } from '../outils/construire.mjs';
+import { assembler, construireApercu, SUPPORT } from '../outils/construire.mjs';
 
 const RACINE = join(import.meta.dirname, '..'), SITE = join(RACINE, 'site');
 const lire = f => readFileSync(join(SITE, f), 'utf8'), page = lire('index.html');
@@ -17,6 +18,11 @@ test('tous les morceaux de source/ sont utilisés, une seule fois', () => {
     assert.equal(n, 1, `source/${f} inclus ${n} fois`);
   }
   assert.equal(page, assembler());
+});
+
+test('le numéro du support affiché est celui du PDF publié', () => {
+  assert.equal(createHash('sha256').update(readFileSync(join(SITE, 'comprendre-la-decompression.pdf'))).digest('hex'), SUPPORT.sha256, 'support.json et le PDF doivent être changés ensemble');
+  assert.ok(page.includes(`(version ${SUPPORT.version}, PDF, ${SUPPORT.pages} pages)`));
 });
 
 test('le code de la page est lisible par le navigateur', () => {
