@@ -13,7 +13,7 @@
     <div class="key" id="key-c" hidden><span><i style="background:var(--yel)"></i>Directeur : la barre la plus courte</span><span><i style="background:var(--aqua)"></i>Autres</span><span><i style="background:var(--cor)"></i>Plongeur au-dessus de ce plafond</span><span><i class="ln" style="background:var(--ink)"></i>Profondeur actuelle</span></div>
     <div id="cmpsync" hidden><span class="sm mut">Comparer B (barres orange) à A :</span><div class="chips" id="cmpsync-b" style="margin:4px 0 8px"></div></div>
     <svg id="bars" height="270" aria-label="Histogramme des tensions des 16 compartiments"></svg>
-    <div id="cuewrap"><button type="button" id="tapcue"><span id="tapcue-t">Touchez une barre pour voir le détail complet du compartiment : tensions, valeur M, gradient, GF99, plafond…</span></button></div>
+    <div id="cuewrap"><button type="button" id="tapcue"><span id="tapcue-t">Touchez une barre pour voir le détail complet du compartiment : tensions, valeur M, gradient, GF99, plafond…</span></button><div id="selrow" hidden><span id="selrow-t"></span><button type="button" id="selquit" class="act">Quitter le détail</button></div></div>
     <div class="ttline" id="cueline"><button type="button" class="tt-av ttq" id="cueav" data-tip="tip-bars" aria-expanded="false" aria-controls="tip-bars" title="Comment lire ces barres ?" aria-label="Tonton explique comment lire ces barres"></button><span class="ttx">Comment lire ces barres ?</span></div>
     <div class="ttpop" id="tip-bars" hidden><div class="tt-say" id="tip-bars-t"></div></div>
     <div id="detail"></div>

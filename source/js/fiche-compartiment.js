@@ -95,10 +95,11 @@ function stopBox(s) {
       <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.1" target="_blank" rel="noopener">§ 6.1, p. 68</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/m8Ll7ZfNsds?t=25" target="_blank" rel="noopener">Pilotage et décompression, à 0:25</a></p></div></div>`;
 }
 function detail(s, pa) {
-  const el = $('detail'), cue = $('tapcue');
+  const el = $('detail');
   $('cuewrap').classList.toggle('sel', st.sel >= 0); el.hidden = false;
   $('tip-bars').hidden = st.sel >= 0 || !openTips.has('tip-bars'); $('cueav').setAttribute('aria-expanded', $('tip-bars').hidden ? 'false' : 'true');
-  $('tapcue-t').textContent = st.sel >= 0 ? `${ZH[st.sel].id} sélectionné. Touchez une autre barre pour comparer, ou ici pour fermer le détail.` : 'Touchez une barre pour voir le détail complet du compartiment : tensions, valeur M, gradient, GF99, plafond…';
+  $('tapcue').hidden = st.sel >= 0; $('selrow').hidden = st.sel < 0;
+  if (st.sel >= 0) $('selrow-t').textContent = `${ZH[st.sel].id} sélectionné. Touchez une autre barre pour comparer.`;
   if (st.sel < 0 && st.mode === 'c') { el.innerHTML = ''+barsTip('Chaque barre monte du fond jusqu\'au plafond du compartiment : la profondeur la plus faible qu\'il tolère avec le GF en cours (voir <a class="xr" href="#x-m" data-open="x-m">Valeur M</a>). Elle représente l\'espace où ce compartiment autorise le plongeur. Le plafond global est celui de la barre la plus courte : c\'est le tissu directeur (<a class="xr" href="#x-who" data-open="x-who">qui est qui ?</a>). Une barre qui touche la surface n\'impose aucun plafond.')+''; return; }
   if (st.sel < 0) { el.innerHTML = ''+barsTip('Barre : tension actuelle (<a class="xr" href="#x-sat" data-open="x-sat">se charge, désature, sursaturé ?</a>). Trait blanc : tension maximale admise au GF en cours. Trait corail : <a class="xr" href="#x-m" data-open="x-m">valeur M</a> brute de Bühlmann.')+''; return; }
   const i = st.sel, c = ZH[i], pn = s.Tn[i], ph = s.Th[i], p = pn + ph, M = s.Ms[i], lim = pa + s.gf * (M - pa);

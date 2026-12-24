@@ -62,7 +62,9 @@ for (const [nom, options] of Object.entries(ECRANS)) {
         assert.match(await p.innerText('#detail'), new RegExp(`^${M.ZH[i].id} · `), 'détail du compartiment');
         await saine(p, erreurs, `vue ${vue}, compartiment ${i + 1}`);
       }
-      await p.click('#tapcue');
+      assert.equal(await p.locator('#tapcue').isVisible(), false, 'seul « Quitter le détail » ferme la fiche');
+      await p.click('#selquit');
+      assert.equal(await p.locator('#selrow').isVisible(), false, 'détail quitté');
     }
     await p.click('#tapcue'); await p.click('#zoom'); await saine(p, erreurs, 'zoom'); await p.click('#zoom');
 
