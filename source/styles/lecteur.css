@@ -2,6 +2,9 @@
 .player{display:flex;gap:10px;align-items:center;margin-top:8px}
 button{font:600 16px Barlow,sans-serif;color:var(--ink);background:var(--line);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 button.on{background:var(--aqua);color:var(--deep)}
+/* Action secondaire : contour jaune, rempli quand elle est en cours. Le jaune plein reste à « Plouf ! » et aux modes. */
+button.act{font-size:16px;padding:0 14px;background:rgba(255,210,63,.1);color:var(--yel);border:1.5px solid var(--yel)}
+button.act[aria-pressed="true"],button.act[aria-expanded="true"]{background:var(--yel);color:var(--deep)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #vit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 0}#vit span{color:var(--mut);font-size:14px}#vit button{font-size:14px;padding:0 12px}
 #play{min-width:112px;white-space:nowrap;background:var(--yel);color:var(--deep)}
