@@ -9,35 +9,42 @@ const lire = f => fs.readFileSync(new URL('../source/' + f, import.meta.url), 'u
 const ocDeco = lire('js/calcul.js').match(/^const ocDeco = .*$/m)[0];
 const ctx = vm.createContext({});
 vm.runInContext(`${lire('moteur.js')}
-const DECO = [['EAN50', 50], ['EAN80', 80], ['O2', 100]], S50 = 50, dV = () => 7, dP = () => 200, num = String;
+const DECO = [['EAN50', 50], ['EAN80', 80], ['O2', 100]], S50 = 50, num = String;
 ${ocDeco}
 ${lire('js/propositions.js')}
-globalThis.A = { conso, propositions, regleTenue };`, ctx);
-const { conso, propositions, regleTenue } = ctx.A;
+globalThis.A = { conso, propositions, regleTenue, profMax };`, ctx);
+const { conso, propositions, regleTenue, profMax } = ctx.A;
 
 /* Litres relevés sur les échantillons de la simulation affichée, comme dans le « Bilan des blocs ». */
 function releve(P) {
-  const b = { name: 'fond', o2: P.o2, he: P.he }, deco = [['EAN50', 50, 21], ['EAN80', 80, 9], ['O2', 100, 6]].filter(d => P.deco.includes(d[0]) && d[2] < P.dep).map(([name, o, sw]) => ({ name, o2: o / 100, he: 0, sw }));
-  const r = M.simulate(P.dep, P.bot, P.lo / 100, P.hi / 100, b, deco, { vdesc: P.vdesc }), S = r.S, d = {};
+  const ccr = P.circ === 'ccr', boucle = sp => ({ name: 'CCR', ccr: true, sp, o2: P.o2, he: P.he }), b = ccr ? { name: 'bailout', o2: P.bo2, he: P.bhe } : { name: 'fond', o2: P.o2, he: P.he };
+  const deco = [['EAN50', 50, 21], ['EAN80', 80, 9], ['O2', 100, 6]].filter(d => P.deco.includes(d[0]) && d[2] < P.dep).map(([name, o, sw]) => ({ name, o2: o / 100, he: 0, sw }));
+  const r = M.simulate(P.dep, P.bot, P.lo / 100, P.hi / 100, ccr ? boucle(P.sph) : b, deco, { vdesc: P.vdesc, ...(ccr ? { ascBottom: b, desc: { gas: boucle(P.spl), sw: P.spsw } } : {}) }), S = r.S, d = {}, k = P.rbf * P.rbn;
   let atEnd = 0, pm = 0;
   for (let i = 1; i < S.length; i++) {
     const x = (S[i].t - S[i - 1].t) * (M.pAmb(S[i - 1].d) + M.pAmb(S[i].d)) / 2, g = S[i].sg;
-    if (i <= r.endBottom) atEnd += x * P.sacb; else if (g === b) pm += x; else d[g.name] = (d[g.name] || 0) + x * P.sacd;
+    if (i <= r.endBottom) atEnd += x * P.sacb; else if (g === b) pm += x; else d[g.name] = (d[g.name] || 0) + x * P.sacd * (ccr ? k : 1.5);
   }
-  const rbL = (P.rbt * M.pAmb(P.dep) + pm) * P.sacb * P.rbf * P.rbn;
-  return { V: P.vb, P0: P.pb, atEnd, total: atEnd + pm * P.sacd, rbL, rbBar: Math.ceil(rbL / P.vb / 10) * 10, petits: Object.keys(d).filter(n => d[n] * 1.5 > 1400 + 1e-9) };
+  const rbL = (P.rbt * M.pAmb(P.dep) + pm) * P.sacb * k, c = { V: P.vb, P0: P.pb, atEnd, total: atEnd + pm * P.sacd, rbL, rbBar: Math.ceil(rbL / P.vb / 10) * 10, d };
+  c.petits = [...((ccr ? rbL <= P.vb * P.pb + 1e-9 : regleTenue(P.meth, c)) ? [] : ['fond']), ...Object.keys(d).filter(n => d[n] > ((P.dv || {})[n] || 7) * ((P.dp || {})[n] || 200) + 1e-9)];
+  return c;
 }
 
-const base = { o2: .21, he: 0, lo: 85, hi: 85, vdesc: 20, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, deco: [] };
+const base = { o2: .21, he: 0, lo: 85, hi: 85, vdesc: 20, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, deco: [], meth: 'rb', circ: 'oc' };
 const plongees = [];
 for (const [dep, bot] of [[18, 50], [25, 30], [35, 20], [45, 15], [61, 7], [61, 15]]) for (const deco of [[], ['EAN50'], ['EAN50', 'O2']]) for (const plus of [{}, { lo: 30, hi: 70, vb: 12, pb: 150 }]) plongees.push({ ...base, ...plus, dep, bot, deco });
 plongees.push({ ...base, o2: .18, he: .45, dep: 60, bot: 20, lo: 50, hi: 80, vb: 24, deco: ['EAN50'] }, { ...base, dep: 20, bot: 8, sacd: 40, rbf: 1, rbn: 1, vb: 10, pb: 60 });
 
+// Blocs de déco trop petits, et recycleur en bailout
+const deco = [[45, 35, ['EAN50']], [45, 28, ['EAN50'], { dp: { EAN50: 120 } }], [60, 40, ['EAN50', 'O2']], [60, 25, ['EAN50'], { dp: { EAN50: 120 } }], [50, 60, ['EAN50', 'EAN80']]].flatMap(([dep, bot, d, plus]) => [{ ...base, dep, bot, deco: d, vb: 30, ...plus }, { ...base, dep, bot, deco: d, vb: 24, o2: .18, he: .45, lo: 50, hi: 80, meth: 't', ...plus }]);
+const ccr = [[45, 20, []], [61, 20, []], [60, 25, ['EAN50']], [80, 20, ['EAN50', 'O2']], [40, 40, ['O2']], [30, 40, []]].flatMap(([dep, bot, d]) => [1, 2].flatMap(rbn => [{}, { o2: .18, he: .45, bo2: .18, bhe: .45, lo: 50, hi: 80 }].map(g => ({ ...base, circ: 'ccr', bail: 1, spl: .7, spsw: 10, sph: 1.3, bo2: .21, bhe: 0, dep, bot, deco: d, rbn, ...g }))));
+
 test('le calcul rapide donne les mêmes litres que la simulation', () => {
-  for (const P of plongees) {
+  for (const P of [...plongees, ...deco, ...ccr]) {
     const a = conso(P), b = releve(P), ou = JSON.stringify(P);
     assert.ok(Math.abs(a.atEnd - b.atEnd) < .01 && Math.abs(a.total - b.total) < .01, `${ou} : ${a.total} au lieu de ${b.total}`);
-    assert.equal(a.rbBar, b.rbBar, ou); assert.deepEqual([...a.petits], b.petits, ou);
+    assert.equal(a.rbBar, b.rbBar, ou); assert.deepEqual([...a.petits].sort(), b.petits.sort(), ou);
+    for (const g of a.gaz) assert.ok(Math.abs(g.l - b.d[g.n]) < .01, `${ou}, ${g.n} : ${g.l} au lieu de ${b.d[g.n]}`);
   }
 });
 
@@ -60,4 +67,29 @@ test('chaque réglage proposé suffit vraiment, et ne touche qu\'à la plongée'
     if (t && t.d.bot + 1 < P.bot) assert.ok(!regleTenue(meth, releve({ ...P, bot: t.d.bot + 1 })) || meth === 'rb', `${ou} : ${t.texte}`);
   }
   assert.ok(n > 100, n + ' propositions'); assert.deepEqual([...genres].sort(), ['bot', 'bot+deco', 'bot+vb', 'deco', 'deco+vb', 'dep', 'pb', 'vb']);
+});
+
+test('blocs de déco et bailout : chaque réglage proposé suffit vraiment', () => {
+  const vus = new Set(); let n = 0;
+  for (const P of [...deco, ...ccr]) {
+    const avant = releve(P).petits, vise = P.circ === 'ccr' ? avant : avant.filter(x => x !== 'fond'), ou = JSON.stringify(P);
+    if (!vise.length) continue;
+    const { seuls, combi } = propositions(P, vise);
+    for (const x of [...seuls, ...combi]) {
+      const Q = { ...P, ...x.d }, c = releve(Q);
+      assert.ok(c.petits.every(g => !vise.includes(g) && avant.includes(g)), `${ou} : ${x.titre}, ${x.texte} : ${c.petits}`);
+      assert.ok(vise.every(g => g === 'fond' || g in c.d), `${ou} : gaz perdu, ${x.texte}`);
+      assert.ok(Object.keys(x.d).every(k => ['bot', 'dep', 'vb', 'pb', 'deco', 'dv', 'dp'].includes(k)), ou);
+      vus.add((P.circ === 'ccr' ? 'ccr ' : 'déco ') + Object.keys(x.d).sort().join('+')); n++;
+    }
+  }
+  assert.ok(n > 40, n + ' propositions');
+  for (const g of ['déco dv', 'déco bot', 'déco dep', 'déco deco', 'déco dp', 'ccr bot', 'ccr dep', 'ccr vb', 'ccr dv', 'ccr deco']) assert.ok(vus.has(g), `${g} jamais proposé : ${[...vus]}`);
+});
+
+test('PpO₂ : une profondeur proposée respecte toujours 1,4 bar au fond', () => {
+  assert.equal(profMax({ circ: 'oc', o2: .21 }), 56); assert.equal(profMax({ circ: 'oc', o2: .32 }), 33); assert.equal(profMax({ circ: 'ccr', o2: .1, bo2: .21 }), 56);
+  let n = 0;
+  for (const P of [...plongees, ...deco, ...ccr, { ...base, dep: 61, bot: 7, deco: ['EAN50'] }, { ...base, dep: 40, bot: 25, o2: .36, lo: 80, hi: 80 }]) for (const x of propositions(P, P.circ === 'ccr' ? [...conso(P).petits] : ['fond']).seuls) if (x.d.dep) { n++; assert.ok((P.circ === 'ccr' ? P.bo2 : P.o2) * M.pAmb(x.d.dep) <= 1.4 + 1e-9, `${JSON.stringify(P)} : ${x.texte}`); }
+  assert.ok(n > 20, n + ' profondeurs');
 });

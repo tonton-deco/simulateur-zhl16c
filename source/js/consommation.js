@@ -197,7 +197,7 @@ function gasPlan() {
       if (st.meth === 't') mot.push(`Sous plafond, gardez les tiers : les deux autres ne comptent pas le trajet du retour.`);
       return `<h4>Et avec les autres règles ?</h4><p>De la plus prudente à celle qui laisse le plus de temps :</p><ul>${L.map(x => `<li>${x === moi ? '<b>' : ''}${x.nom} : ${x.p} bar${x === moi ? '</b> (votre règle)' : ''}, ${x.quand}</li>`).join('')}</ul><p>${mot.filter(Boolean).join(' ')}</p>`;
     }
-    const tip = `<h4>Avec vos réglages</h4><ul><li>Le plan : ${st.bot} min de fond à ${st.dep} m</li><li>${R.nom} : ${R.seuil}</li></ul><p>${R.cas}</p>${R.fin ? `<p class="tipfin">${R.fin}</p>` : ''}${ok ? '' : '<div id="prop"></div>'}${comparer()}`;
+    const tip = `<h4>Avec vos réglages</h4><ul><li>Le plan : ${st.bot} min de fond à ${st.dep} m</li><li>${R.nom} : ${R.seuil}</li></ul><p>${R.cas}</p>${R.fin ? `<p class="tipfin">${R.fin}</p>` : ''}${ok ? '' : '<div class="prop" id="prop"></div>'}${comparer()}`;
     cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, figs, tip,
       calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc, res: true, L: rbL, V: st.vb, rb: rbBar, next: after
         ? `<b>Jusqu'où va ce calcul ?</b> Jusqu'à ${num(after.d)} m, au passage sur ${after.g.name}. Ensuite, chaque plongeur est supposé respirer son propre bloc de déco. La perte d'un bloc de déco n'est donc pas couverte par ce rock bottom.`
@@ -260,14 +260,14 @@ function renderGas() {
     return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>
       <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pSurf)}%"></div><div class="use" style="width:${100 - pct(c.pSurf)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
       <div class="n">${c.note}</div>${calc(c, i)}</div>`;
-  }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '');
+  }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '') + blocTip();
+  propVoir();
   if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
   $('rbset').hidden = st.meth === 't' || (st.meth === 's' && !openTips.has('rbset'));
   $('methnote').textContent = st.meth === 's' ? 'Règle des 50 bar : quitter le fond à temps pour arriver en surface avec 50 bar.' : st.meth === 'rb'
     ? 'Détail du calcul : « Voir le calcul », dans « Bilan des blocs ».'
     : 'Règle des tiers : le fond ne doit pas consommer plus d\'un tiers du bloc, la plongée entière pas plus de deux tiers.';
   document.querySelectorAll('#meth button').forEach(b => b.classList.toggle('on', b.dataset.m === st.meth));
-  if (openTips.has('tip-gas')) propVoir();
 }
 function gasNow(i) {
   const s = sim.S[i], gq = s.gas.ccr ? ['x-o2', 'Comment est calculée la PpO₂ de la boucle ?'] : [st.circ === 'ccr' ? 'cons-t' : 'methrow', 'Pression du bloc et rock bottom : que veut dire cette case ?'];

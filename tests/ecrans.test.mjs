@@ -369,3 +369,22 @@ test('cadres : réglages et résultats se distinguent, et chaque cadre a son rô
   assert.ok(v.roles); assert.equal(v.reg.length, 1); assert.equal(v.res.length, 1); assert.notEqual(v.reg[0], v.res[0]);
   await saine(p, erreurs, 'cadres'); await ctx.close();
 });
+
+test('PpO₂ trop haute, bloc de déco et bailout trop petits : la question apparaît quand il faut', async () => {
+  const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, circ: 'oc', deco: [], o2: .21, he: 0, dv: {}, dp: {}, vd: 7, pd: 200 };
+  await Promise.all([
+    [{ dep: 61, bot: 15 }, 'tip-gas', /PpO₂ trop haute à 61 m : 1,49 bar.*ne dépassez pas 56 m/, true], [{ dep: 40, bot: 20 }, 'tip-gas', /Que changer/, false],
+    [{ dep: 45, bot: 35, vb: 30, deco: ['EAN50'] }, 'tip-bloc', /EAN50 dans un bloc de 10 L au lieu de 7 L/, false], [{ dep: 30, bot: 15, deco: ['EAN50'] }, null],
+    [{ dep: 61, bot: 20, circ: 'ccr', bail: 1, bo2: .21, bhe: 0 }, 'tip-bloc', /Bailout de fond : il faut \d+ L/, true], [{ dep: 30, bot: 10, circ: 'ccr', bail: 1, bo2: .21, bhe: 0, rbn: 1 }, null], [{ dep: 61, bot: 20, circ: 'ccr', bail: 0 }, null]
+  ].map(async ([etat, tip, attendu, rouge]) => {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat);
+    const deco = await p.locator('#cyls .cyl').evaluateAll(l => l.some(c => !c.querySelector('.figs') && c.querySelector('.ko')));
+    assert.equal(await p.locator('.ttq[data-tip=tip-bloc]').count(), deco ? 1 : 0, ou); assert.equal(deco, tip === 'tip-bloc', ou);
+    if (tip) {
+      await p.click(`.ttq[data-tip=${tip}]`); await calme(p);
+      const t = (await p.locator('#' + tip).innerText()).replace(/\u00a0/g, ' '); assert.match(t, attendu, ou);
+      assert.equal(await p.locator(`#${tip} .po2`).count(), rouge ? 1 : 0, ou); assert.equal(await p.locator(`#${tip} .po2m`).count() > 0, rouge, ou);
+    }
+    await saine(p, erreurs, ou); await ctx.close();
+  }));
+});
