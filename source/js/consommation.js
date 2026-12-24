@@ -125,14 +125,14 @@ function gasPlan() {
          ['Arrivée en surface', barTxt(pSurf), pSurf < 0 ? manque(pSurf, st.vb) : 'réserve visée ≥ ' + Math.round(st.pb / 3) + ' bar', pSurf >= st.pb / 3 - 1e-9 ? '' : 'cor']];
     const fond = t => Math.max(0, Math.floor(t - st.dep / st.vdesc)), qui = st.rbn > 1 ? st.rbn + ' plongeurs' : 'le plongeur';
     /* Bulle « Qu'est-ce qui fait remonter en premier ? », pareille pour les trois règles :
-       la plongée réglée et qui décide, puis une remarque. Le fonctionnement des règles est dans « Quelle règle choisir ? ». */
+       la plongée réglée et qui décide, une remarque, puis la comparaison avec les deux autres règles. Le fonctionnement des règles est dans « Quelle règle choisir ? ». */
     const bar = x => Math.round(x) + ' bar', finPlan = quoi => `<b>C'est le plan qui décide :</b> la fin des ${st.bot} min arrive avant ${quoi}. Il reste alors ${bar(pEnd)}`;
     const R = st.meth === 's' ? {
       nom: 'La règle des 50 bar', seuil: `quitter le fond à ${t50} bar`,
       cas: ok
         ? `${finPlan(`les ${t50} bar`)}, ${Math.round(pEnd) > t50 ? `soit ${Math.round(pEnd) - t50} bar de plus` : 'juste ce qu\'il faut'}, et ${bar(pSurf)} en surface.`
         : `<b>C'est la règle des 50 bar qui décide :</b> elle arrive avant la fin du plan. Le manomètre passe sous ${t50} bar à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. En restant jusqu'au bout, ${pSurf < 0 ? 'le bloc serait vide avant la surface' : `il ne resterait que ${bar(pSurf)} en surface`}.`,
-      fin: `<b>À comparer :</b> avec vos réglages, le rock bottom fait quitter le fond à ${rbBar} bar. ${short50 ? 'Il prévoit une panne en fin de fond, la règle des 50 bar non.' : 'Ici, la règle des 50 bar est donc au moins aussi prudente.'}`
+      fin: ''
     } : st.meth === 'rb' ? {
       nom: 'Le rock bottom', seuil: `quitter le fond à ${rbBar} bar`,
       cas: rbBar > st.pb
@@ -146,9 +146,29 @@ function gasPlan() {
       cas: pEnd >= turn - 1e-9
         ? `${finPlan('le demi-tour')}, soit ${bar(pEnd - turn)} de plus.`
         : `<b>C'est la règle des tiers qui décide :</b> elle arrive avant la fin du plan. Le premier tiers est consommé à ${mmss(tTurn)}, après ${fond(tTurn)} min de fond sur ${st.bot} prévues. On remonte à ce moment-là.`,
-      fin: `<b>À retenir :</b> le dernier tiers est la réserve. Il devrait rester au moins ${Math.round(st.pb / 3)} bar en surface (ici ${pSurf < 0 ? 'le bloc serait vide avant' : bar(pSurf)}). La règle des tiers est faite pour la plongée sous plafond. En pleine eau avec paliers, le rock bottom est plus adapté.`
+      fin: `<b>À retenir :</b> le dernier tiers est la réserve. Il devrait rester au moins ${Math.round(st.pb / 3)} bar en surface (ici ${pSurf < 0 ? 'le bloc serait vide avant' : bar(pSurf)}).`
     };
-    const tip = `<h4>Avec vos réglages</h4><ul><li>Le plan : ${st.bot} min de fond à ${st.dep} m</li><li>${R.nom} : ${R.seuil}</li></ul><p>${R.cas}</p>${R.fin ? `<p class="tipfin">${R.fin}</p>` : ''}`;
+    /* Les trois règles sur la même plongée, de celle qui fait partir le plus tôt à celle qui laisse le plus de temps. */
+    function comparer() {
+      const L = [{ m: 'rb', nom: 'Rock bottom', p: rbBar }, { m: 't', nom: 'Tiers', p: Math.round(st.pb * 2 / 3), brut: st.pb * 2 / 3 }, { m: 's', nom: '50 bar en surface', p: t50, brut: t50raw }].sort((a, b) => b.p - a.p);
+      for (const x of L) {
+        x.quand = x.p > st.pb ? 'plus que le bloc plein' : 'pas atteint';
+        if (x.p <= st.pb) for (let i = 1; i <= eb; i++) if (st.pb - (cum[i].get(bottom) || 0) / st.vb < (x.brut ?? x.p) - 1e-9) { x.quand = `atteint après ${fond(S[i].t)} min`; break; }
+      }
+      const moi = L.find(x => x.m === st.meth), panne = `ramener ${qui} en cas de panne`, moins = L.filter(x => x.p < rbBar), plus = L.filter(x => x.p > rbBar), noms = l => l.map(x => x.m === 's' ? 'les 50 bar' : 'les tiers').join(' et '), maj = t => t[0].toUpperCase() + t.slice(1);
+      const mot = L.every(x => x.quand.startsWith('pas atteint'))
+        ? [`Avec ce plan, aucune des trois n'est atteinte : vous remontez à la fin des ${st.bot} min dans tous les cas. La différence apparaîtrait en restant plus longtemps.`]
+        : st.meth === 'rb'
+        ? [moins.length ? `${maj(noms(moins))} laissent partir plus tard que le rock bottom : plus de temps au fond, mais pas assez de gaz pour ${panne}.` : '',
+           plus.length ? `${maj(noms(plus))} font partir plus tôt que le rock bottom : moins de temps au fond, mais plus de réserve.` : '',
+           t50 > rbBar ? `En partant à ${rbBar} bar, même sans panne, vous arriveriez en surface avec ${bar(Math.max(0, rbBar - (t50raw - S50)))}, donc moins de 50.` : '']
+        : moi.p < rbBar ? [`Votre règle laisse partir plus tard que le rock bottom : plus de temps au fond, mais pas assez de gaz pour ${panne}.`]
+        : moi.p > rbBar ? [`Votre règle fait partir plus tôt que le rock bottom : moins de temps au fond, mais plus de réserve. Elle couvre donc aussi la panne qu'il prévoit.`]
+        : [`Votre règle et le rock bottom font partir à la même pression.`];
+      if (st.meth === 't') mot.push(`Sous plafond, gardez les tiers : les deux autres ne comptent pas le trajet du retour.`);
+      return `<h4>Et avec les autres règles ?</h4><p>De la plus prudente à celle qui laisse le plus de temps :</p><ul>${L.map(x => `<li>${x === moi ? '<b>' : ''}${x.nom} : ${x.p} bar${x === moi ? '</b> (votre règle)' : ''}, ${x.quand}</li>`).join('')}</ul><p>${mot.filter(Boolean).join(' ')}</p>`;
+    }
+    const tip = `<h4>Avec vos réglages</h4><ul><li>Le plan : ${st.bot} min de fond à ${st.dep} m</li><li>${R.nom} : ${R.seuil}</li></ul><p>${R.cas}</p>${R.fin ? `<p class="tipfin">${R.fin}</p>` : ''}${comparer()}`;
     cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, figs, tip,
       calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc, res: true, L: rbL, V: st.vb, rb: rbBar, next: after
         ? `<b>Jusqu'où va ce calcul ?</b> Jusqu'à ${num(after.d)} m, au passage sur ${after.g.name}. Ensuite, chaque plongeur est supposé respirer son propre bloc de déco. La perte d'un bloc de déco n'est donc pas couverte par ce rock bottom.`

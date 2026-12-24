@@ -285,15 +285,24 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : parcours et 
 });
 
 test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et qui décide', async () => {
-  const REGLES = { rb: 'le rock bottom', t: 'la règle des tiers', s: 'la règle des 50 bar' }, vus = new Set();
-  for (const plongee of [{ dep: 18, bot: 10, vb: 24, pb: 230 }, { dep: 30, bot: 15, vb: 15, pb: 200 }, { dep: 40, bot: 30, vb: 12, pb: 200 }, { dep: 60, bot: 7, vb: 10, pb: 150 }]) {
+  const REGLES = { rb: 'le rock bottom', t: 'la règle des tiers', s: 'la règle des 50 bar' }, vus = new Set(), cas = new Set();
+  for (const plongee of [{ dep: 18, bot: 10, vb: 24, pb: 230 }, { dep: 30, bot: 15, vb: 15, pb: 200 }, { dep: 40, bot: 30, vb: 12, pb: 200 }, { dep: 60, bot: 7, vb: 10, pb: 150 }, { dep: 15, bot: 60, vb: 15, pb: 200 }]) {
     const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, circ: 'oc', ...plongee } });
     await p.click('#meth [data-m=rb]'); await p.click('.ttq[data-tip=tip-gas]'); await calme(p);
     for (const [m, regle] of Object.entries(REGLES)) {
       await p.click(`#meth [data-m=${m}]`); await calme(p);
       const lire = async s => (await p.locator('#tip-gas ' + s).allInnerTexts()).map(t => t.replace(/\u00a0/g, ' '));
       const ps = await lire('p'), hs = await lire('h4'), li = await lire('li'), ou = `${plongee.dep} m, ${m} : ${ps[0]}`, Nom = regle[0].toUpperCase() + regle.slice(1);
-      assert.deepEqual(hs, ['Avec vos réglages'], ou); assert.equal(ps.length, m === 'rb' && ps.length === 1 ? 1 : 2, ou);
+      assert.deepEqual(hs, ['Avec vos réglages', 'Et avec les autres règles ?'], ou);
+      // Comparaison : trois pressions décroissantes, la règle choisie signalée, et la conclusion qui suit le classement
+      const cmp = li.slice(2), bars = cmp.map(x => +x.match(/ : (\d+) bar/)[1]), fin = ps.at(-1), mien = cmp.filter(x => x.includes('(votre règle)'));
+      assert.equal(cmp.length, 3, ou); assert.deepEqual(bars, [...bars].sort((a, b) => b - a), ou); assert.equal(mien.length, 1, ou);
+      assert.equal(+mien[0].match(/ : (\d+) bar/)[1], +li[1].match(/ à (\d+) bar/)[1], ou);
+      const mins = cmp.map(x => x.includes('plus que le bloc') ? -1 : +(x.match(/après (\d+) min/)?.[1] ?? 999)); assert.deepEqual(mins, [...mins].sort((a, b) => a - b), ou);
+      const rang = +mien[0].match(/ : (\d+) bar/)[1] - +cmp.find(x => x.startsWith('Rock bottom')).match(/ : (\d+) bar/)[1];
+      if (mins.every(x => x === 999)) { assert.match(fin, /^Avec ce plan, aucune des trois n'est atteinte/, ou); cas.add('aucune'); }
+      else if (m !== 'rb') { assert.ok(fin.startsWith(rang < 0 ? 'Votre règle laisse partir plus tard' : 'Votre règle fait partir plus tôt'), ou); cas.add(m + (rang < 0 ? ' plus tard' : ' plus tôt')); }
+      else { assert.equal(/laissent partir plus tard/.test(fin), bars.some(x => x < +li[1].match(/ à (\d+) bar/)[1]), ou); assert.equal(/donc moins de 50/.test(fin), +cmp.find(x => x.startsWith('50 bar')).match(/ : (\d+) bar/)[1] > +li[1].match(/ à (\d+) bar/)[1], ou); }
       assert.equal(li[0], `Le plan : ${plongee.bot} min de fond à ${plongee.dep} m`); assert.match(li[1], new RegExp(`^${Nom} : (quitter le fond|demi-tour) à \\d+ bar`));
       const r = ps[0].match(/^(?:C'est (.+?) qui décide|(Rien) ne tient) : /); assert.ok(r, ou); assert.ok(!r[1] || [regle, 'le plan'].includes(r[1]), ou); vus.add(m + ' ' + (r[2] || (r[1] === 'le plan' ? 'plan' : 'règle')));
       if (process.env.VOIR) console.log([...hs, ...li, ...ps].join('\n') + '\n');
@@ -302,4 +311,5 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et
     await ctx.close();
   }
   assert.deepEqual([...vus].sort(), ['rb Rien', 'rb plan', 'rb règle', 's plan', 's règle', 't plan', 't règle']);
+  assert.deepEqual([...cas].sort(), ['aucune', 's plus tard', 's plus tôt', 't plus tard', 't plus tôt']);
 });
