@@ -141,6 +141,27 @@ test('« Plouf ! » joue la plongée jusqu\'à la surface', async () => {
   assert.match(await p.innerText('#play'), /Plouf/); assert.equal(await p.innerText('#r-depth'), '0,0 m'); await saine(p, erreurs, 'fin de lecture'); await ctx.close();
 });
 
+for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « Plouf ! », rien ne bouge à l'écran, fiche ouverte comprise`, async () => {
+  const base = { ...MES_REGLAGES, deco: [], o2: .21, he: 0, circ: 'oc', vit: 1, sel: 4 };
+  await Promise.all([{ dep: 61, bot: 22, lo: 85, hi: 85 }, { dep: 40, bot: 20, lo: 30, hi: 85 }, { dep: 70, bot: 20, o2: .18, he: .45, deco: ['EAN50'] }, { dep: 60, bot: 20, circ: 'ccr', bail: 1, o2: .18, he: .45 }].map(async etat => {
+    const { ctx, p, erreurs } = await ouvrir(options, { etat: { ...base, ...etat } });
+    // La lecture est avancée pas à pas, sans attendre l'horloge.
+    const bouge = await p.evaluate(() => {
+      let pas; window.setInterval = f => { pas = f; return -1; };
+      const cur = document.getElementById('cur'), play = document.getElementById('play'), vus = {}; play.click();
+      for (let n = 0; +cur.value < 1000 && n < 600; n++) {
+        if (!document.getElementById('stopdlg').hidden) document.getElementById('stopdlg-go').click(); else if (!/Pause/.test(play.textContent)) play.click();
+        pas(); if (document.querySelector('.autopause')) continue;
+        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, .stopbox>*').forEach((e, i) => {
+          const r = e.getBoundingClientRect(); (vus[i] = vus[i] || new Set()).add([e.className.split?.(' ')[0], r.left, r.top + scrollY, r.width, r.height].map(x => typeof x === 'number' ? Math.round(x) : x === 'sb-vide' ? '' : x).join(' '));
+        });
+      }
+      return { fin: cur.value, mobiles: Object.values(vus).filter(v => v.size > 1).map(v => [...v].slice(0, 3)) };
+    });
+    assert.deepEqual(bouge, { fin: '1000', mobiles: [] }, JSON.stringify(etat)); await saine(p, erreurs, 'lecture'); await ctx.close();
+  }));
+});
+
 test('gaz dangereux : alerte affichée et lecture interrompue', async () => {
   const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone);
   await regler(p, 'dep', 70); await calme(p);

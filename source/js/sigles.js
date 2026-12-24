@@ -7,7 +7,7 @@
   const toks = [...map.keys()].sort((a, b) => b.length - a.length).map(t => t === 'EAN' ? 'EAN\\d*' : esc(t));
   const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${toks.join('|')})(?![\\p{L}\\p{N}])`, 'gu');
   const key = m => map.has(m) ? m : m.replace(/\d+$/, '');
-  const SKIP = 'button,a,input,select,option,textarea,label,svg,script,style,.sig,#x-sigles dl,#sigpop,.ttq,.ttline,[hidden]';
+  const SKIP = 'button,a,input,select,option,textarea,label,svg,script,style,.sig,#x-sigles dl,#sigpop,.ttq,.ttline,.place,[hidden]';
   const UNIT = '.ttpop,.tt,details,.box,.read,.read2,header,section';
   const pop = document.createElement('div'); pop.id = 'sigpop'; pop.setAttribute('role', 'dialog'); pop.hidden = true; document.body.appendChild(pop);
   let cur = null;

@@ -28,7 +28,7 @@ function recompute() {
   sim = build(st);
   simB = st.cmp ? build(stB()) : null;
   gasPlan();
-  renderPlan(); renderCmp(); render(); parcCheck();
+  renderPlan(); renderCmp(); relever(); liberer(); render(); parcCheck();
 }
 
 

@@ -1,21 +1,16 @@
 /* Toxicité O₂ et densité à l'instant affiché */
 function oxRead(s) {
-  const O = sim.ox, cls = (e, c) => { e.className = 'v ' + c; };
-  const po = $('r-po2'); po.textContent = f(s.po2, 2) + ' bar';
-  cls(po, s.po2 > PO2_HI ? 'ko' : s.po2 > 1.4 + 1e-9 ? 'wa' : '');
-  const lim = cnsLimit(s.po2);
-  $('r-po2-n').textContent = `max de la plongée ${f(O.po2Max, 2)} bar`;
-  const c = $('r-cns'); c.textContent = cnsTxt(s.cns, s.cnsOver);
-  cls(c, s.cnsOver || s.cns >= 100 ? 'ko' : '');
-  $('r-cns-n').textContent = (isFinite(lim) ? `limite NOAA ici ${Math.round(lim)} min` : 'sous 0,6 bar : non compté') + ` · fin ${O.cnsOver ? 'hors table' : f(O.cns, O.cns < 10 ? 1 : 0) + ' %'}`;
-  if (s.po2 > PO2_HI) $('r-cns-n').textContent = 'PpO₂ au-delà de 1,6 bar : hors de la table NOAA. Un CNS bas ne protège pas de la convulsion.';
-  else if (s.cnsOver) $('r-cns-n').textContent = 'PpO₂ passée au-delà de 1,6 bar pendant la plongée : hors de la table NOAA.';
-  const o = $('r-otu'); o.textContent = Math.round(s.otu);
-  cls(o, s.otu > 850 ? 'ko' : '');
-  $('r-otu-n').textContent = `fin ${Math.round(O.otu)} · repère 1 jour : 850`;
-  const r = $('r-rho'); r.textContent = f(s.rho, 1) + ' g/L';
-  cls(r, s.rho > 6.2 + 1e-9 ? 'ko' : s.rho > 5.2 + 1e-9 ? 'wa' : 'ok');
-  $('r-rho-n').textContent = `max ${f(O.rhoMax, 1)} g/L à ${f(O.rhoD, 0)} m · repères 5,2 / 6,2`;
+  const O = sim.ox, lim = cnsLimit(s.po2);
+  ecrire('r-po2', f(s.po2, 2) + ' bar'); teinte('r-po2', s.po2 > PO2_HI ? 'ko' : s.po2 > 1.4 + 1e-9 ? 'wa' : '');
+  ecrire('r-po2-n', `max de la plongée ${f(O.po2Max, 2)} bar`);
+  ecrire('r-cns', cnsTxt(s.cns, s.cnsOver)); teinte('r-cns', s.cnsOver || s.cns >= 100 ? 'ko' : '');
+  ecrire('r-cns-n', s.po2 > PO2_HI ? 'PpO₂ au-delà de 1,6 bar : hors de la table NOAA. Un CNS bas ne protège pas de la convulsion.'
+    : s.cnsOver ? 'PpO₂ passée au-delà de 1,6 bar pendant la plongée : hors de la table NOAA.'
+    : (isFinite(lim) ? `limite NOAA ici ${Math.round(lim)} min` : 'sous 0,6 bar : non compté') + ` · fin ${O.cnsOver ? 'hors table' : f(O.cns, O.cns < 10 ? 1 : 0) + ' %'}`);
+  ecrire('r-otu', Math.round(s.otu)); teinte('r-otu', s.otu > 850 ? 'ko' : '');
+  ecrire('r-otu-n', `fin ${Math.round(O.otu)} · repère 1 jour : 850`);
+  ecrire('r-rho', f(s.rho, 1) + ' g/L'); teinte('r-rho', s.rho > 6.2 + 1e-9 ? 'ko' : s.rho > 5.2 + 1e-9 ? 'wa' : 'ok');
+  ecrire('r-rho-n', `max ${f(O.rhoMax, 1)} g/L à ${f(O.rhoD, 0)} m · repères 5,2 / 6,2`);
 }
 function oxWarn() {
   const O = sim.ox, w = [];

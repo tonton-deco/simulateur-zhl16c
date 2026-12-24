@@ -271,21 +271,20 @@ function renderGas() {
 }
 function gasNow(i) {
   const s = sim.S[i], gq = s.gas.ccr ? ['x-o2', 'Comment est calculée la PpO₂ de la boucle ?'] : [st.circ === 'ccr' ? 'cons-t' : 'methrow', 'Pression du bloc et rock bottom : que veut dire cette case ?'];
-  if ($('gasq').dataset.open !== gq[0]) { $('gasq').dataset.open = gq[0]; $('gasq').href = '#' + gq[0]; $('gasq').title = gq[1]; $('gasq').setAttribute('aria-label', gq[1]); }
+  if (!releve && $('gasq').dataset.open !== gq[0]) { $('gasq').dataset.open = gq[0]; $('gasq').href = '#' + gq[0]; $('gasq').title = gq[1]; $('gasq').setAttribute('aria-label', gq[1]); }
   if (s.gas.ccr) {
     const pa = pAmb(s.d), pp = ppO2(s.gas, pa);
-    $('r-gas-k').textContent = 'PpO₂ de la boucle';
-    const el = $('r-gas'); el.textContent = f(pp, 2) + ' bar'; el.className = 'v aq';
-    $('r-gas-n').textContent = pp < s.gas.sp - 1e-3 ? (pa <= s.gas.sp + 1e-9 ? `setpoint ${spf(s.gas.sp)} impossible : O₂ pur à ${f(pa, 2)} bar ambiants` : `setpoint ${spf(s.gas.sp)}`) : pp > s.gas.sp + 1e-3 ? `au-dessus du setpoint ${spf(s.gas.sp)} : diluant pur` : `setpoint ${spf(s.gas.sp)} · diluant ${s.gas.dil}`;
+    ecrire('r-gas-k', 'PpO₂ de la boucle');
+    ecrire('r-gas', f(pp, 2) + ' bar'); teinte('r-gas', 'aq');
+    ecrire('r-gas-n', pp < s.gas.sp - 1e-3 ? (pa <= s.gas.sp + 1e-9 ? `setpoint ${spf(s.gas.sp)} impossible : O₂ pur à ${f(pa, 2)} bar ambiants` : `setpoint ${spf(s.gas.sp)}`) : pp > s.gas.sp + 1e-3 ? `au-dessus du setpoint ${spf(s.gas.sp)} : diluant pur` : `setpoint ${spf(s.gas.sp)} · diluant ${s.gas.dil}`);
     return;
   }
   if (st.circ === 'ccr' && !GP.cyl.length) return;
   const c = GP.cyl.find(x => x.g === s.gas) || GP.cyl[0], l = GP.cum[i].get(c.g) || 0, p = c.P0 - l / c.V;
-  $('r-gas-k').textContent = 'Bloc en cours · ' + c.g.name;
-  const el = $('r-gas'); el.textContent = barTxt(p);
-  el.className = 'v ' + (p < 0 ? 'cor' : c === GP.cyl[0] && st.meth === 'rb' && p < GP.rbBar && s.t <= sim.tEnd + 1e-9 ? 'cor' : 'aq');
+  ecrire('r-gas-k', 'Bloc en cours · ' + c.g.name);
+  ecrire('r-gas', barTxt(p));
+  teinte('r-gas', p < 0 ? 'cor' : c === GP.cyl[0] && st.meth === 'rb' && p < GP.rbBar && s.t <= sim.tEnd + 1e-9 ? 'cor' : 'aq');
   const b = GP.cyl[0], pb = b.P0 - (GP.cum[i].get(b.g) || 0) / b.V;
-  $('r-gas-n').textContent = c !== b ? `fond ${Math.round(pb)} bar` : s.t <= sim.tEnd + 1e-9 ? (st.meth === 'rb' ? `rock bottom ${Math.round(b.turn)} bar` : st.meth === 's' ? `50 bar en surface : remontée à ${Math.ceil(b.turn - 1e-9)} bar` : `tiers : remontée à ${Math.round(b.turn)} bar`) : `${Math.round((GP.cum[i].get(c.g) || 0))} L consommés`;
-  if (p < 0) $('r-gas-n').textContent = manque(p, c.V);
+  ecrire('r-gas-n', p < 0 ? manque(p, c.V) : c !== b ? `fond ${Math.round(pb)} bar` : s.t <= sim.tEnd + 1e-9 ? (st.meth === 'rb' ? `rock bottom ${Math.round(b.turn)} bar` : st.meth === 's' ? `50 bar en surface : remontée à ${Math.ceil(b.turn - 1e-9)} bar` : `tiers : remontée à ${Math.round(b.turn)} bar`) : `${Math.round((GP.cum[i].get(c.g) || 0))} L consommés`);
 }
 

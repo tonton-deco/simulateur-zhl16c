@@ -12,7 +12,9 @@
 #tip-inst ul{margin:0 0 .5em;padding-left:22px}#tip-inst li+li{margin-top:3px}
 #detail .sb-why{margin:0;padding-left:22px}.sb-why li+li{margin-top:7px}
 .sb-v{font-size:32px;line-height:1.15;color:var(--yel)}.sb-v2{font-size:22px;line-height:1.67}
-#detail .stopbox{grid-template-rows:minmax(145px,auto) minmax(73px,auto)}#detail .stopbox.one .sb-main{grid-column:1/-1}
+#detail .stopbox{grid-template-rows:minmax(145px,auto) minmax(73px,auto)}
+#detail .sb-vide{margin:0;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:13px;line-height:1.35;color:var(--mut);max-width:none}
+#detail .ftete{min-height:var(--f-tete,0)}#detail .stopbox>:not(.sb-up){min-height:var(--f-cases,0)}#detail .sb-up{min-height:var(--f-mot,0)}#detail .stopbox+.ttline{min-height:var(--f-question,0)}#detail #stopwhy{min-height:var(--f-etapes,0)}#detail #tip-inst{min-height:var(--f-ordi,0)}#detail .expl{min-height:var(--f-expl,0)}#detail dl{min-height:var(--f-valeurs,0);align-content:start}#detail .mform{min-height:var(--f-formule,0)}
 @media(max-width:399px){#detail .stopbox{grid-template-rows:minmax(161px,auto) minmax(73px,auto)}}
 @media(min-width:560px){#detail .stopbox{grid-template-rows:minmax(110px,auto) minmax(37px,auto)}}
 #detail .tt-say b{font:inherit;font-weight:700}

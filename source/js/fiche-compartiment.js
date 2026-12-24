@@ -83,9 +83,9 @@ function stopBox(s) {
   const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : 'temps sans palier (NDL) épuisé à cette profondeur';
   const sub = !same ? ceil : sn ? `${dur} · ${ceil}` : bottom && s.d > 0 ? ndl : ceil;
   const [why, ask, steps] = stopWhy(s, sn, same, bottom, min);
-  const plan = same ? '' : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && a.lead !== s.lead ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
+  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && a.lead !== s.lead ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
   const open = openTips.has('tip-inst');
-  return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : une seconde case vient d'apparaître, car les deux paliers sont maintenant différents.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox${same ? ' one' : ''}"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
+  return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : une seconde case vient d'apparaître, car les deux paliers sont maintenant différents.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
     ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}</span></div>
     <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol></div></div>
@@ -102,6 +102,27 @@ function detail(s, pa) {
   if (st.sel >= 0) $('selrow-t').textContent = `${ZH[st.sel].id} sélectionné. Touchez une autre barre pour comparer.`;
   if (st.sel < 0 && st.mode === 'c') { el.innerHTML = ''+barsTip('Chaque barre monte du fond jusqu\'au plafond du compartiment : la profondeur la plus faible qu\'il tolère avec le GF en cours (voir <a class="xr" href="#x-m" data-open="x-m">Valeur M</a>). Elle représente l\'espace où ce compartiment autorise le plongeur. Le plafond global est celui de la barre la plus courte : c\'est le tissu directeur (<a class="xr" href="#x-who" data-open="x-who">qui est qui ?</a>). Une barre qui touche la surface n\'impose aucun plafond.')+''; return; }
   if (st.sel < 0) { el.innerHTML = ''+barsTip('Barre : tension actuelle (<a class="xr" href="#x-sat" data-open="x-sat">se charge, désature, sursaturé ?</a>). Trait blanc : tension maximale admise au GF en cours. Trait corail : <a class="xr" href="#x-m" data-open="x-m">valeur M</a> brute de Bühlmann.')+''; return; }
+  if (timer) reserver();
+  el.innerHTML = fiche(s, pa);
+}
+/* Rien ne doit bouger pendant « Plouf ! » : chaque partie de la fiche garde la hauteur de sa version la plus haute de la plongée.
+   Mesuré au lancement, puis seulement si le plan, le compartiment, la largeur ou les bulles ouvertes changent. */
+const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl', formule: '.mform' };
+let place = '';
+function liberer() { place = ''; Object.keys(PARTIES).forEach(k => $('detail').style.removeProperty('--f-' + k)); }
+function reserver() {
+  const el = $('detail'), cle = [st.sel, el.clientWidth, ...openTips].join('|'); if (cle === place) return;
+  liberer();
+  const vus = new Map(), max = {}, pas = Math.max(1, Math.floor(sim.S.length / 250));
+  sim.S.forEach((s, i) => { if (i % pas && i < sim.S.length - 1) return; const h = fiche(s, pAmb(s.d)); vus.set(h.replace(/\d/g, '0'), h); });
+  for (const h of vus.values()) {
+    el.innerHTML = h;
+    for (const [k, q] of Object.entries(PARTIES)) el.querySelectorAll(q).forEach(e => { max[k] = Math.max(max[k] || 0, e.getBoundingClientRect().height); });
+  }
+  for (const k in max) if (max[k]) el.style.setProperty('--f-' + k, Math.ceil(max[k]) + 'px');
+  place = cle;
+}
+function fiche(s, pa) {
   const i = st.sel, c = ZH[i], pn = s.Tn[i], ph = s.Th[i], p = pn + ph, M = s.Ms[i], lim = pa + s.gf * (M - pa);
   const ip = insp(s.gas, pa), tolb = s.tols[i], ce = Math.max(0, (tolb - PS) / 0.1), pi = ip.n + ip.h;
   const ea = p > 0 ? (c.a * pn + c.ah * ph) / p : c.a, eb = p > 0 ? (c.b * pn + c.bh * ph) / p : c.b;
@@ -133,7 +154,7 @@ function detail(s, pa) {
   why += s.g99[i] < 0
     ? ` ${xr('x-gf', 'GF99')} négatif : ce tissu ne contraint pas la remontée ici.`
     : ` ${xr('x-gf', 'GF99')} ${Math.round(s.g99[i])} % : il utilise ${Math.round(s.g99[i])} % de la marge entre la pression ambiante et sa valeur M.`;
-  el.innerHTML = `<b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span>${stopBox(s)}<p class="why">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1].replace(/-(?=\d)/g, '−')}</dd></div>`).join('')}</dl>
+  return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1].replace(/-(?=\d)/g, '−')}</dd></div>`).join('')}</dl>
     <p class="why mform"><b class="fm">${xr('x-m', 'Valeur M')} (Bühlmann)</b> : M = a + P<sub>amb</sub> / b = ${f(ea, 4)} + ${f(pa, 3)} / ${f(eb, 4)} = <b class="fm">${f(M, 3)} bar</b>${tx ? ' (a et b pondérés N₂/He)' : ''} ; a et b de ${ZH[i].id} : ${xc('table des coefficients')}. C'est la tension maximale tolérée à la pression ambiante absolue P<sub>amb</sub>.
     <span class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / eb, 3)}, soit ${f(0.1 / eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(ea + PS / eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</span></p>`;
 }
