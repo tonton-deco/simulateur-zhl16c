@@ -13,7 +13,7 @@ function rampTip() {
   }
   o += `<p><b>Quand quitte-t-on un palier ?</b> Quand les 16 compartiments respectent déjà le GF de la profondeur suivante, 3 m plus haut. Le dernier palier se quitte donc au GF High.</p>
     <p><b>Et si le tissu directeur change en route ?</b> Le même GF s'applique aux 16 compartiments. Un nouveau directeur à 6 m reçoit le GF de la rampe à 6 m, il ne repart pas au GF Low. Avant le premier palier, le GF reste au GF Low.</p>
-    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#page=54" target="_blank" rel="noopener">§ 4.2, étape 4, p. 48</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/GPAG5jj7kgw?t=298" target="_blank" rel="noopener">Facteurs de gradient, à 4:58</a></p>`;
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#page=54" target="_blank" rel="noopener">§ 4.2, étape 4, p. 48</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/81UMlaVoIws?t=43" target="_blank" rel="noopener">Facteurs de gradient, à 0:43</a></p>`;
   $('tip-ramp-t').innerHTML = o.replace(/ ([:?%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) m\b/g, '$1\u00a0m');
 }
 

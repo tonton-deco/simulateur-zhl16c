@@ -37,7 +37,7 @@ const PARC = [
     q: () => 'C\'est la plongée de l\'étape 3, à l\'air, avec un bloc de 15 L. À quelle pression quitter le fond pour pouvoir remonter à deux sur ce bloc ?', rep: ['Environ 90 bar', 'Environ 130 bar', 'Environ 150 bar'], ok: 2,
     exp: (a, b, g) => `Pour remonter à deux, sous stress et avec les paliers, il faut quitter le fond à ${g.rb} bar : c'est le rock bottom. Or il ne reste que ${g.fin} bar à la fin des ${DIVE40.bot} min : ce plan respecte la règle des 50 bar en surface, mais ne couvre pas une panne au fond.`,
     tab: (a, b, g) => [['50 bar en surface', `quitter le fond à ${g.s} bar`], ['Règle des tiers', `quitter le fond à ${g.t} bar`], ['Rock bottom', `quitter le fond à ${g.rb} bar`], ['Reste à la fin du fond', g.fin + ' bar']],
-    voir: ['Essayer les trois règles', 'methrow', 0], sup: ['6.2', '§ 6.2, p. 70'], vid: ['cNl_SD2dANY?t=19', 'Rock Bottom, à 0:19'] },
+    voir: ['Essayer les trois règles', 'methrow', 0], sup: ['6.2', '§ 6.2, p. 70'], vid: ['uccEMmGAiP8?t=19', 'Rock Bottom, à 0:19'] },
   { t: 'Un gaz pour la remontée', idee: 'un gaz de déco accélère l\'élimination de l\'azote.', P: { dep: 45, bot: 25, vb: 24, zoom: 1 }, B: { deco: ['EAN50'] }, AB: ['Air seul', 'Avec EAN50'],
     q: a => `À l'air seul, la remontée dure ${mn(a)}. Et si l'on respire de l'EAN50 à partir de 21 m ?`, rep: ['Environ 45 min', 'Environ 30 min', 'Environ 10 min'], ok: 1,
     exp: (a, b) => `L'EAN50 contient moins d'azote que l'air, donc vos tissus se vident plus vite : la remontée passe de ${mn(a).replace(' min', '')} à ${mn(b)}. Mais ce bloc peut manquer : le gaz de fond doit donc suffire pour la remontée la plus longue.`,
