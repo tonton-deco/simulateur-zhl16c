@@ -34,7 +34,7 @@ const PARC = [
     voir: ['Voir la comparaison complète', 'cmp', 0], sup: ['5.3', '§ 5.3, p. 60'], vid: ['6Mk-30_ntsA?t=82', 'Toxicité de l\'oxygène en plongée, à 1:22'] },
   { t: 'Quand quitter le fond ?', idee: 'le gaz peut imposer de remonter avant l\'heure prévue.', P: DIVE40, gaz: true,
     note: 'Bloc de 15 L à 200 bar, RMV de 15 L/min. En cas de panne : 1 min au fond pour réagir, stress × 1,7.',
-    q: () => 'C\'est la plongée de l\'étape 3, à l\'air, avec un bloc de 15 L. À quelle pression quitter le fond pour pouvoir remonter à deux sur ce bloc ?', rep: ['Environ 90 bar', 'Environ 130 bar', 'Environ 150 bar'], ok: 2,
+    q: () => 'C\'est la plongée de l\'étape 3, à l\'air, avec un bloc de 15 L. À quelle pression quitter le fond pour pouvoir remonter à deux sur ce bloc ?', rep: ['Environ 90 bar', 'Environ 130 bar', 'Environ 160 bar'], ok: 2,
     exp: (a, b, g) => `Pour remonter à deux, sous stress et avec les paliers, il faut quitter le fond à ${g.rb} bar : c'est le rock bottom. Or il ne reste que ${g.fin} bar à la fin des ${DIVE40.bot} min : ce plan respecte la règle des 50 bar en surface, mais ne couvre pas une panne au fond.`,
     tab: (a, b, g) => [['50 bar en surface', `quitter le fond à ${g.s} bar`], ['Règle des tiers', `quitter le fond à ${g.t} bar`], ['Rock bottom', `quitter le fond à ${g.rb} bar`], ['Reste à la fin du fond', g.fin + ' bar']],
     voir: ['Essayer les trois règles', 'methrow', 0], sup: ['6.2', '§ 6.2, p. 70'], vid: ['uccEMmGAiP8?t=19', 'Rock bottom en plongée, à 0:19'] },

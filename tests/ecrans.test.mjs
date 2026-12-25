@@ -923,3 +923,19 @@ test('bailout : textes et chiffres se tiennent', async () => {
     await saine(p, erreurs, 'bailout'); await ctx.close();
   }
 });
+
+test('tableau de bord : la bande de titre remplit la largeur de sa case, et a la même hauteur sur toute la rangée', async () => {
+  for (const largeur of [320, 390, 768, 1320]) for (const etat of [{ deco: [] }, { deco: ['EAN50'], circ: 'ccr', bail: 1 }]) {
+    const { ctx, p } = await ouvrir({ viewport: { width: largeur, height: 900 } }, { etat: { ...MES_REGLAGES, ...etat } });
+    const v = await p.evaluate(() => {
+      const cases = [...document.querySelectorAll('#tdb .read>div, #tdb .read2>div:not(.bandt)')], rangs = {}, trous = [];
+      for (const c of cases) {
+        const r = c.getBoundingClientRect(), k = [...c.querySelectorAll('.k')].map(e => e.getBoundingClientRect()), haut = k.filter(b => Math.abs(b.top - k[0].top) < 1);
+        if (Math.abs(haut[0].left - r.left) > 1 || Math.abs(haut.at(-1).right - r.right) > 1) trous.push(c.innerText.slice(0, 30));
+        for (const b of haut) (rangs[Math.round(r.top)] = rangs[Math.round(r.top)] || new Set()).add(Math.round(b.top) + ' ' + Math.round(b.height));
+      }
+      return { n: cases.length, trous, inegales: Object.values(rangs).filter(s => s.size > 1).map(s => [...s]) };
+    });
+    assert.deepEqual(v, { n: 10, trous: [], inegales: [] }, largeur + ' px'); await ctx.close();
+  }
+});

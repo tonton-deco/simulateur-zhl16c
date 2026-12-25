@@ -1,11 +1,19 @@
 /* Graphiques */
  .mini{border-collapse:collapse;font-size:12.5px;margin:.4em 0;display:block;overflow-x:auto}.mini th,.mini td{border:1px solid var(--line);padding:2px 6px;text-align:center;white-space:nowrap}.mini th{text-align:left;font-weight:600}
 .bandt{grid-column:1/-1;margin:0;padding:7px 12px;background:#163e70;color:#cfe6ff;font:600 14px var(--hd);letter-spacing:.05em;text-transform:uppercase}
+/* Titre de chaque case : une bande d'un bord à l'autre, entre la couleur du bandeau et celle de la case.
+   Les cases d'une même rangée partagent leurs lignes (subgrid) : leurs bandes ont toujours la même hauteur, même quand un titre passe sur deux lignes. */
+#tdb .read,#tdb .read2{row-gap:0}
+#tdb .read>div,#tdb .read2>div:not(.bandt){display:grid;grid-row:span 4;grid-template-rows:auto auto auto 1fr;grid-template-rows:subgrid;padding:0;border-top:1px solid var(--line)}
+#tdb .k{padding:5px 12px;background:#0f2f58;color:#dcebfa;font-weight:600;align-content:center}
+#tdb .c{grid-row:2/5;padding:6px 12px 10px}#tdb .read2 .c{padding-bottom:8px}
+#tdb .read>.big{gap:0;align-items:stretch;justify-content:stretch}#tdb .big .v{padding:4px 12px 8px}
+@media(max-width:759px){#tdb .read>.big{grid-template-columns:1fr auto;grid-row:span 2;grid-auto-flow:column}}
+@media(max-width:359px){#tdb .big .v{font-size:36px}}
 /* Bande de titre avec bouton vidéo : même hauteur que les bandes voisines */
 /* Tableau de bord : un cadre titré, deux blocs dedans. Sur téléphone, marges réduites pour garder la largeur des cases. */
 #tdb{padding-bottom:10px;margin-bottom:8px}#tdb>.refs{margin-bottom:0}#tdb h3{font-size:14px;font-weight:600}#tdb .vidhead h3{font:inherit;margin:0}#tdb .read,#tdb .read2{border-radius:10px}
 @media(max-width:599px){#tdb{padding-left:7px;padding-right:7px}#tdb>.bandt{margin-left:-5.5px;margin-right:-5.5px}}
-@media(max-width:359px){#tdb .big .v{font-size:36px}}
 .read2>.vidhead.bandt{margin:0;padding:1px 12px;min-height:31px;box-sizing:border-box;gap:2px 12px;background:#163e70}
 @media(max-width:599px){.read2>.vidhead.bandt{padding:6px 12px;gap:4px 12px}}
 .exbtn{margin:4px 0 8px;background:var(--yel);color:var(--deep)}
