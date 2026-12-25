@@ -70,7 +70,7 @@ Une source oubliée ou mal citée ? Signalez-la avec la référence précise : e
 
 ## Licence
 
-© 2026 tonton-deco. Distribué sous licence [Creative Commons Attribution - Pas d'utilisation commerciale 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) : vous pouvez copier, partager et modifier ce travail à des fins non commerciales, à condition de citer l'auteur. Tout usage commercial demande l'accord préalable de l'auteur. Texte complet dans [LICENSE](LICENSE).
+© 2026 tonton-deco. Distribué sous licence [Creative Commons Attribution - Pas d'utilisation commerciale - Pas de modification 4.0 International (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr) : vous pouvez copier et partager ce travail à des fins non commerciales, sans diffuser de version modifiée, à condition de citer l'auteur. Les versions déjà publiées, jusqu'à la v184, gardent la licence CC BY-NC 4.0. Tout usage commercial demande l'accord préalable de l'auteur. Texte complet dans [LICENSE](LICENSE).
 
 ## Vidéos du support
 

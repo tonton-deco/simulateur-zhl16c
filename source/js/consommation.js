@@ -218,7 +218,7 @@ function gasPlan() {
 function bailPlan() {
   const S = sim.S, eb = sim.endBottom, used = new Map(), cum = [new Map()], ascs = new Map();
   if (!st.bail) {
-    $('ccrcons').textContent = 'Sur la boucle, la consommation ne dépend pas de la profondeur : le plongeur consomme son O₂ métabolique (environ 1 L/min) et un peu de diluant à chaque descente. Elle n\'est pas simulée. Choisis « En bailout » dans les réglages pour calculer le gaz de secours.';
+    $('ccrcons').textContent = 'Sur la boucle, la consommation ne dépend pas de la profondeur : le plongeur consomme son O₂ métabolique (environ 1 L/min) et un peu de diluant à chaque descente. Elle n\'est pas simulée. Choisissez « En bailout » dans les réglages pour calculer le gaz de secours.';
     GP = { cum: S.map(() => new Map()), cyl: [], rbBar: 0 };
     $('cyls').innerHTML = '<p class="sm mut">Aucun bloc à dimensionner en remontée sur la boucle.</p>';
     return;

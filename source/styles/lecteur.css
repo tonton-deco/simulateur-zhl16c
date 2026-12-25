@@ -9,7 +9,7 @@ button.act[aria-pressed="true"],button.act[aria-expanded="true"]{background:var(
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #vit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 0}#vit span{color:var(--mut);font-size:14px}#vit button{font-size:14px;padding:0 12px}
 #play{min-width:112px;white-space:nowrap;background:var(--yel);color:var(--deep)}
-input[type=range]{width:100%;height:44px;accent-color:var(--aqua);margin:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--aqua);margin:0;cursor:pointer}select{cursor:pointer}
 #cur{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}
 #cur::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(79,209,217,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 #cur::-moz-range-track{height:8px;border-radius:4px;background:rgba(79,209,217,.45)}

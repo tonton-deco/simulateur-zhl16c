@@ -119,7 +119,11 @@ for (const [nom, options] of Object.entries(ECRANS)) {
 
     // Recycleur et bailout
     await p.click('#circ [data-c=ccr]'); await saine(p, erreurs, 'CCR');
-    await p.click('#bail [data-b="1"]'); await saine(p, erreurs, 'bailout'); await p.click('#circ [data-c=oc]');
+    await p.locator('#bail').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await calme(p);
+    const haut = async () => { await calme(p); await p.waitForTimeout(200); return p.evaluate(() => [document.querySelector('#bail').getBoundingClientRect().top, ...['#circ', '#gas', '#bail'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY)]); };
+    const boucle = await haut(); await p.click('#bail [data-b="1"]'); const secours = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - secours[i]) < 2), `le choix du bailout fait bouger la page : ${boucle} puis ${secours}`);
+    assert.ok(await p.isVisible('#bo.bail #bgas') && await p.isVisible('#bo.bail #deco') && await p.isDisabled('#spd'), 'réglages du bailout regroupés'); await saine(p, erreurs, 'bailout');
+    await p.click('#bail [data-b="0"]'); const retour = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - retour[i]) < 2), `le retour sur la boucle fait bouger la page : ${boucle} puis ${retour}`); assert.ok(await p.isHidden('#bgas') && await p.isEnabled('#spd')); await p.click('#bail [data-b="1"]'); await p.click('#circ [data-c=oc]');
 
     // Exercices
     await p.click('#exbtn');
@@ -508,6 +512,22 @@ test('PpO₂ trop haute, bloc de déco et bailout trop petits : la question appa
     }
     await saine(p, erreurs, ou); await ctx.close();
   }));
+});
+
+test('menus et curseurs : la main au survol, et le menu des vitesses lisible en entier', async () => {
+  // Zoomer dans le navigateur revient à rétrécir la page : 1 280 px à 150 % = 853 px. Toutes les largeurs sont donc passées en revue.
+  const { ctx, p, erreurs } = await ouvrir({ viewport: { width: 1600, height: 900 } }); await p.click('#exbtn');
+  for (let width = 1600; width >= 320; width -= 40) {
+    await p.setViewportSize({ width, height: 900 }); await calme(p);
+    const r = await p.evaluate(() => {
+      const e = document.getElementById('asc'), cs = getComputedStyle(e), c = document.createElement('canvas').getContext('2d'); c.font = cs.font;
+      const place = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 30; // 30 px : la flèche du menu
+      return { coupes: [...e.options].filter(o => c.measureText(o.text).width > place).map(o => `${o.text} : ${Math.round(c.measureText(o.text).width)} px pour ${place}`),
+        fleches: [...document.querySelectorAll('a[href], button, select, summary, input[type=range]')].filter(x => !x.disabled && !x.closest('.eteint') && !x.closest('.sig') && getComputedStyle(x).cursor !== 'pointer').map(x => x.tagName + ' ' + (x.id || x.className)) };
+    });
+    assert.deepEqual(r, { coupes: [], fleches: [] }, width + ' px');
+  }
+  await saine(p, erreurs, '320 px'); await ctx.close();
 });
 
 test('blocs : le repère jaune et les alertes disent la même chose que le verdict', async () => {
