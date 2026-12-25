@@ -48,7 +48,7 @@ function exCheck() {
       : `Aucun plafond en fin de fond : le directeur est alors le compartiment le plus proche de sa limite en surface, ${L.id} avec un SurfGF de ${Math.round(e.surf[e.lead])} %.`) + ` <a class="xr" href="#x-who" data-open="x-who">Qui est qui ?</a>`);
   const v = parseFloat(String(a4).replace(',', '.'));
   res(4, a4 !== '' && Math.abs(v - stopT) <= tol, `${stopT} min de paliers.`,
-    (has ? 'Paliers : ' + p.stops.map(x => `${x.d} m ${x.m}′ (${x.gas})`).join(' · ') + '. ' : '') + `Réponse comptée juste à ± ${tol} min près. Remontée totale ${Math.round(r.ascent)} min.`);
+    (has ? 'Paliers : ' + p.stops.map(x => `${x.d} m ${x.m}′ (${x.gas})`).join(' · ') + '. ' : '') + `Réponse comptée juste à ± ${tol} min près. Remontée totale ${minSup(r.ascent)} min.`);
   const n = out.filter(Boolean).length;
   const say = n === 4 ? 'Parfait ! Vous pourriez l’expliquer à votre palanquée.' : n >= 2 ? 'Pas mal ! Relisez les explications des réponses fausses, puis tentez un nouvel exercice.' : 'Hmm… Pas tout à fait. Relisez les explications, puis regardez la plongée dans le simulateur.';
   $('exscore').innerHTML = `<div class="tt"><span class="tt-av ${n >= 3 ? 'ok' : 'doubt'}"></span><div class="tt-say"><b>Score : ${n} / 4.</b> ${say}</div></div>`;

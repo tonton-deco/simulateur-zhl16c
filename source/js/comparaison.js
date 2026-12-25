@@ -32,8 +32,8 @@ function renderCmp() {
   rows.push(['Premier palier', sim.plan.first ? sim.plan.first + ' m' : 'aucun', simB.plan.first ? simB.plan.first + ' m' : 'aucun', dlt(sim.plan.first, simB.plan.first, 'm')]);
   rows.push(['Paliers', stopsTxt(sim), stopsTxt(simB), '']);
   rows.push(['Temps de paliers', stopT(sim) + ' min', stopT(simB) + ' min', dlt(stopT(sim), stopT(simB), 'min')]);
-  rows.push(['Remontée totale (TTS en fin de fond)', Math.round(sim.ascent) + ' min', Math.round(simB.ascent) + ' min', dlt(sim.ascent, simB.ascent, 'min')]);
-  rows.push(['Durée totale', Math.round(sim.total) + ' min', Math.round(simB.total) + ' min', dlt(sim.total, simB.total, 'min')]);
+  rows.push(['Remontée totale (TTS en fin de fond)', minSup(sim.ascent) + ' min', minSup(simB.ascent) + ' min', dlt(minSup(sim.ascent), minSup(simB.ascent), 'min')]);
+  rows.push(['Durée totale', minSup(sim.total) + ' min', minSup(simB.total) + ' min', dlt(minSup(sim.total), minSup(simB.total), 'min')]);
   rows.push(['CNS en fin de plongée', sim.ox.cnsOver ? 'hors table' : f(sim.ox.cns, 0) + ' %', simB.ox.cnsOver ? 'hors table' : f(simB.ox.cns, 0) + ' %', sim.ox.cnsOver || simB.ox.cnsOver ? '' : dlt(sim.ox.cns, simB.ox.cns, '%')]);
   rows.push(['OTU', Math.round(sim.ox.otu), Math.round(simB.ox.otu), dlt(sim.ox.otu, simB.ox.otu, '')]);
   rows.push(['Densité max du gaz', f(sim.ox.rhoMax, 1) + ' g/L', f(simB.ox.rhoMax, 1) + ' g/L', '']);

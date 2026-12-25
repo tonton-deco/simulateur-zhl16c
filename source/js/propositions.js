@@ -4,10 +4,12 @@
 
 /* Rock bottom en bars, arrondi aux 10 bar supérieurs. Tolérance : 70,00000000000001 donne 70, pas 80. */
 const arrondi10 = x => Math.ceil((x - 1e-9) / 10) * 10;
+/* Règle des 50 bar : pression où quitter le fond, arrondie au bar supérieur. C'est elle qui est affichée, c'est donc elle qui juge. */
+const seuil50 = (remontee, V) => Math.ceil(S50 + remontee / V - 1e-9);
 /* La règle m est-elle tenue ? La même réponse sert au « Bilan des blocs » et aux propositions. */
 function regleTenue(m, { V, P0, atEnd, total, rbBar }) {
   const pEnd = P0 - atEnd / V, pSurf = P0 - total / V;
-  return m === 'rb' ? pEnd >= rbBar - 1e-9 && pSurf >= 0 : m === 's' ? pSurf >= S50 - 1e-9 : pEnd >= P0 * 2 / 3 - 1e-9 && pSurf >= P0 / 3 - 1e-9;
+  return m === 'rb' ? pEnd >= rbBar - 1e-9 && pSurf >= 0 : m === 's' ? pEnd >= seuil50(total - atEnd, V) - 1e-9 : pEnd >= P0 * 2 / 3 - 1e-9 && pSurf >= P0 / 3 - 1e-9;
 }
 const volDeco = (P, n) => (P.dv || {})[n] || P.vd || 7, barDeco = (P, n) => (P.dp || {})[n] || P.pd || 200;
 /* Consommation d'une plongée (circuit ouvert, ou recycleur en bailout), sans les courbes ni les échantillons de « simulate » : cent fois plus rapide, mêmes litres.

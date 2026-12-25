@@ -46,6 +46,8 @@ function fxNow(i) {
   const m = fxMarks(sim);
   return { danger: !!dangerDe(sim.S[i]), coffin: hyperGo && playMode && i >= m.hyper, relief: m.up.some(u => i >= u && i < u + RELIEF / 1000 * sim.S.length) };
 }
+/* Une durée s'arrondit à la minute supérieure, comme le TTS du tableau de bord : jamais moins que la réalité. */
+const minSup = t => Math.ceil(t - 1e-6);
 const barTxt = (p, V) => p >= 0 ? Math.round(p) + ' bar' : 'Vide';
 const manque = (p, V) => `vide : il manque ${Math.round(-p * V)} L`;
 const cnsTxt = (c, over) => over ? 'hors table' : f(c, c < 10 ? 1 : 0) + ' %';

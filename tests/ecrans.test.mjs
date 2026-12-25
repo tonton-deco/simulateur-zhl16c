@@ -310,6 +310,29 @@ test('fiche du compartiment : chaque case affichée est expliquée, et la deuxi�
   assert.deepEqual([...vus].sort(), [1, 2]); await saine(p, erreurs, 'fiche'); await ctx.close();
 });
 
+test('fiche : le sens des échanges suit chaque gaz, et le texte ne se contredit pas', async () => {
+  const sens = new Set(), cas = new Set(), nb = x => +x.replace(',', '.').replace('−', '-');
+  await Promise.all([[{ dep: 60, bot: 20, o2: .18, he: .45, deco: ['EAN50', 'O2'], lo: 50, hi: 80 }, [0, 4, 9]], [{ dep: 50, bot: 15, o2: .21, he: 0, circ: 'ccr', bail: 1, bo2: .18, bhe: .45, sph: 1.3, spl: .7, spsw: 10, deco: [] }, [0, 5]], [{ dep: 40, bot: 25, o2: .21, he: 0, deco: [] }, [0, 8, 15]]].flatMap(([etat, tissus]) => tissus.map(async i => {
+    const { ctx, p, erreurs } = await ouvrir({}, { etat: { ...MES_REGLAGES, circ: 'oc', bail: 0, cur: 0, ...etat } });
+    await p.locator(`#bars [data-i="${i}"]`).last().dispatchEvent('click'); await calme(p);
+    const lus = await p.evaluate(async () => { const c = document.getElementById('cur'), l = []; for (let v = 0; v <= 1000; v += 8) { c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok)))); l.push([document.querySelector('.ftete').innerText, document.querySelector('.expl').innerText, [...document.querySelectorAll('#detail dl > div')].map(e => e.innerText).join(' ; ')].map(x => x.replace(/\s+/g, ' '))); } return l; });
+    for (const [tete, mot, val] of lus) {
+      const ou = `${etat.dep} m, compartiment ${i} : ${tete} | ${mot}`, dit = mot.match(/^(Se charge|Désature|Stable|À l'équilibre) :/)?.[1]; assert.ok(dit && tete.includes(dit.toLowerCase()), ou); sens.add(dit);
+      const e = ['azote', 'hélium'].map(g => mot.match(new RegExp(`L'${g} .*?(?:écart de ([+−][\\d,]+) bar\\))?, avec une période de ([\\d,]+) min`)));
+      if (e[0]) {
+        const v = e.reduce((s, m) => s + (m[1] ? nb(m[1]) : 0) / nb(m[2]), 0);
+        if (Math.abs(v) > .004) assert.equal(dit, v > 0 ? 'Se charge' : 'Désature', ou);
+        if (/sens inverse/.test(mot)) cas.add((/l'azote l'emporte/.test(mot) ? 'azote ' : 'hélium ') + dit);
+      }
+      if (dit === "À l'équilibre") assert.ok(!/entre|sort|Il (se charge|désature)/.test(mot), ou);
+      assert.ok(!/[−-]0,00 bar/.test(mot), ou); assert.equal(/GF99 négatif/.test(mot), /GF99 −/.test(val), ou);
+    }
+    await saine(p, erreurs, JSON.stringify(etat)); await ctx.close();
+  })));
+  if (process.env.VOIR) console.log([...sens], [...cas]);
+  assert.ok(['Se charge', 'Désature', "À l'équilibre"].every(x => sens.has(x)), [...sens].join()); assert.ok(cas.size >= 2, [...cas].join());
+});
+
 test('liens du support PDF : la bonne rubrique s\'ouvre', async () => {
   for (const id of ['x-m', 'x-gf', 'x-o2', 'coef', 'ex', 'cmp', 'cons-t', 'reglages']) {
     const { ctx, p, erreurs } = await ouvrir({}, { hash: '#' + id });
@@ -446,9 +469,9 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et
       assert.equal(+mien[0].match(/ : (\d+) bar/)[1], +li[1].match(/ à (\d+) bar/)[1], ou);
       const mins = cmp.map(x => x.includes('plus que le bloc') ? -1 : +(x.match(/après (\d+) min/)?.[1] ?? 999)); assert.deepEqual(mins, [...mins].sort((a, b) => a - b), ou);
       const rang = +mien[0].match(/ : (\d+) bar/)[1] - +cmp.find(x => x.startsWith('Rock bottom')).match(/ : (\d+) bar/)[1];
-      if (mins.every(x => x === 999)) { assert.match(fin, /^Avec ce plan, aucune des trois n'est atteinte/, ou); cas.add('aucune'); }
+      if (cmp.every(x => x.endsWith('pas atteint'))) { assert.match(fin, /^Avec ce plan, aucune des trois n'est atteinte/, ou); cas.add('aucune'); }
       else if (m !== 'rb') { assert.ok(fin.startsWith(rang < 0 ? 'Votre règle laisse partir plus tard' : 'Votre règle fait partir plus tôt'), ou); cas.add(m + (rang < 0 ? ' plus tard' : ' plus tôt')); }
-      else { assert.equal(/laissent partir plus tard/.test(fin), bars.some(x => x < +li[1].match(/ à (\d+) bar/)[1]), ou); assert.equal(/donc moins de 50/.test(fin), +cmp.find(x => x.startsWith('50 bar')).match(/ : (\d+) bar/)[1] > +li[1].match(/ à (\d+) bar/)[1], ou); }
+      else { assert.equal(/laissent partir plus tard/.test(fin), bars.some(x => x < +li[1].match(/ à (\d+) bar/)[1]), ou); assert.equal(/moins de 50/.test(fin), +cmp.find(x => x.startsWith('50 bar')).match(/ : (\d+) bar/)[1] > +li[1].match(/ à (\d+) bar/)[1], ou); }
       assert.equal(li[0], `Le plan : ${plongee.bot} min de fond à ${plongee.dep} m`); assert.match(li[1], new RegExp(`^${Nom} : (quitter le fond|demi-tour) à \\d+ bar`));
       const r = ps[0].match(/^(?:C'est (.+?) qui décide|(Votre bloc) ne suffit pas|(La réserve) est entamée) : /); assert.ok(r, ou); assert.ok(!r[1] || [regle, 'le plan'].includes(r[1]), ou); vus.add(m + ' ' + (r[2] || r[3] || (r[1] === 'le plan' ? 'plan' : 'règle')));
       if (process.env.VOIR) console.log([...hs, ...li, ...ps].join('\n') + '\n');
@@ -458,6 +481,42 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et
   }
   assert.deepEqual([...vus].sort(), ['rb Votre bloc', 'rb plan', 'rb règle', 's plan', 's règle', 't plan', 't règle']);
   assert.deepEqual([...cas].sort(), ['aucune', 's plus tard', 's plus tôt', 't plus tard', 't plus tôt']);
+});
+
+test('consommation : à la limite, les chiffres et les phrases ne se contredisent pas', async () => {
+  const { ctx, p, erreurs } = await ouvrir({}, { etat: { ...MES_REGLAGES, dep: 60, bot: 5, deco: ['EAN50'], sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 12, pb: 200 } });
+  const balayer = (dep, bot, meths, vbs, pbs) => p.evaluate(async ([dep, bot, meths, vbs, pbs]) => {
+    const $ = x => document.getElementById(x), mettre = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input', { bubbles: true })); }, image = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok)))), txt = e => e.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' '), vus = [];
+    mettre('dep', dep); mettre('bot', bot); await image();
+    for (const m of meths) { document.querySelector(`#meth [data-m=${m}]`).click(); await image();
+      for (const vb of vbs) for (const pb of pbs) { mettre('vb', vb); mettre('pb', pb); vus.push({ ou: `${dep} m, ${bot} min, ${m}, ${vb} L, ${pb} bar`, ok: !document.querySelector('#cyls .hd .ko'), t: txt($('cyls')), tip: txt($('tip-gas')) }); } }
+    return vus;
+  }, [dep, bot, meths, vbs, pbs]);
+  const pbs = Array.from({ length: 41 }, (_, i) => 100 + 5 * i), vus = [];
+  for (const [dep, bot] of [[60, 5], [40, 20], [30, 15], [18, 45]]) vus.push(...await balayer(dep, bot, ['rb', 't', 's'], [7, 12, 18], pbs));
+  await p.click('#deco button[data-n=EAN50]'); vus.push(...await balayer(35, 25, ['rb', 't', 's'], [7, 12, 18], pbs));
+  await regler(p, 'sacd', 60); vus.push(...await balayer(45, 12, ['t'], [24], pbs)); await regler(p, 'sacd', 15); await p.click('#deco button[data-n=EAN50]');
+  const dits = new Set();
+  for (const { ou, t, tip } of vus) {
+    const tout = t + ' ' + tip, dire = `${ou} : ${tout}`;
+    assert.ok(!/[-−]\d+ bar en surface|soit 0 bar|marge \+0 |dépassement 0 |NaN|undefined/.test(tout), dire);
+    for (const m of tout.matchAll(/avec (\d+) bar, donc moins de 50/g)) assert.ok(+m[1] < 50, dire);
+    for (const m of tout.matchAll(/que (\d+) bar en surface(?:, au lieu de (\d+))?/g)) assert.ok(+m[1] < +(m[2] ?? 50), dire);
+    // Règle des 50 bar : le verdict suit la pression affichée.
+    const q = t.match(/Quitter le fond à (\d+) bar.*?Fin du fond prévue ?(\d+) bar ?(marge|dépassement|juste)/); if (q) assert.ok(q[3] === 'dépassement' ? +q[2] <= +q[1] : +q[2] >= +q[1], dire);
+    for (const x of ['de moins de 1 bar', 'RB dès le départ', 'pendant la descente', 'prend tout le bloc', 'entame la réserve', 'Plan infaisable avec ce bloc : il faudrait']) if (tout.includes(x)) dits.add(x);
+  }
+  if (process.env.VOIR) console.log(vus.length, [...dits]);
+  assert.equal(dits.size, 6, [...dits].join(' | '));
+  // Sans palier, avec un gaz de déco : la bulle ne juge pas la plongée avec un tableau fait pour le seul bloc de fond.
+  await regler(p, 'gfh', 85); await regler(p, 'gfl', 85); await regler(p, 'dep', 30); await regler(p, 'bot', 15); await regler(p, 'vb', 12); await regler(p, 'pb', 200); await p.click('#meth [data-m=s]'); await calme(p);
+  assert.match((await p.locator('#tip-s50-t').textContent()).replace(/\u00a0/g, ' '), /vous passez sur EAN50 à 21 m\. Le tableau.*ne s'applique donc pas.*elle (ne )?couvre/);
+  // Bloc de déco vide : dit en litres manquants, jamais en pression négative.
+  await regler(p, 'dep', 45); await regler(p, 'bot', 40); await calme(p); await p.locator('#decoset [data-f=p]').evaluate(e => { e.value = 50; e.dispatchEvent(new Event('input', { bubbles: true })); }); await calme(p);
+  assert.match((await p.innerText('#cyls')).replace(/\u00a0/g, ' '), /Bloc vide : il manque \d+ L\./);
+  // Un nombre hors des bornes ne compte pas, et la case revient au dernier nombre permis.
+  await p.click('#meth [data-m=rb]'); await calme(p); await p.fill('#rbn', '3'); await p.locator('#rbn').blur(); assert.equal((await lireEtat(p)).rbn, 2); assert.equal(await p.inputValue('#rbn'), '2');
+  await saine(p, erreurs, 'consommation'); await ctx.close();
 });
 
 test('lignes « Support / Vidéo » : le même espace au-dessus partout, curseurs compris', async () => {

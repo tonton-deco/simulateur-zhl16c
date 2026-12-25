@@ -3,7 +3,7 @@
    Tous les chiffres affichés sont calculés par le moteur, jamais écrits dans les textes. */
 const PARC_BASE = { circ: 'oc', bail: 0, vdesc: 20, asc: 'buhlmann', o2: .21, he: 0, deco: [], lo: 85, hi: 85, spl: .7, spsw: 10, sph: 1.3, spd: 1.3, spdd: 6,
   meth: 'rb', sacb: 15, sacd: 15, vb: 15, pb: 200, vd: 12, pd: 200, dv: {}, dp: {}, rbt: 1, rbf: 1.7, rbn: 2, cmp: 0, zoom: 0, sync: 't', mode: 'c', sel: -1 };
-const mn = r => Math.round(r.ascent) + ' min', stopSum = r => r.plan.stops.reduce((a, s) => a + s.m, 0);
+const mn = r => minSup(r.ascent) + ' min', stopSum = r => r.plan.stops.reduce((a, s) => a + s.m, 0);
 const stopList = r => r.plan.stops.length ? r.plan.stops.map(s => `${s.m} min à ${s.d} m`).join(', ') : 'aucun';
 const endOf = r => r.S[r.endBottom];
 const endNarc = P => f(Math.max(0, (pAmb(P.dep) * (1 - P.he) - PS) / BAR_M), 0) + ' m';

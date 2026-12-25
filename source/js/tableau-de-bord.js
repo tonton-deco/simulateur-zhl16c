@@ -50,7 +50,7 @@ function valeurs(s, i) {
   } else {
     ecrire('r-tts-k', 'Remontée (TTS)');
     ecrire('r-tts', Math.ceil(s.tts - 1e-9) + ' min');
-    ecrire('r-tts-n', s.ndl === 0 ? 'Paliers obligatoires' : `Total plongée ${Math.round(sim.total)} min`);
+    ecrire('r-tts-n', s.ndl === 0 ? 'Paliers obligatoires' : `Total plongée ${minSup(sim.total)} min`);
   }
   ecrire('r-tts-5', p5[0]); ecrire('r-tts-d', p5[1]);
   ecrire('r-lead', lead.id);

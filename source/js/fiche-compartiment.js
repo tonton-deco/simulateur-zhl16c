@@ -76,7 +76,7 @@ function pcTip(s, same, sn, p, cap) {
   }
   const other = p && p.k === 'est'
     ? `le premier palier que vous feriez en remontant tout de suite. Un ordinateur peut faire ce même calcul : il lui suffit de ${guess}`
-    : `l'appli connaît toute votre plongée d'avance, durée de fond comprise. Un ordinateur, lui, ne la connaît pas. Il peut quand même prévoir : il lui suffit de ${guess}`;
+    : `l'appli connaît toute votre plongée d'avance. Un ordinateur, lui, ne connaît que ce qui est déjà fait. Il peut quand même prévoir la suite : il lui suffit de ${guess}`;
   return `${now}
       <p><b>« ${cap(p ? PLANK[p.k] : PLANK.next)} »</b> : ${other}</p>
       <p><b>Selon le modèle</b>, l'ordinateur peut donc afficher l'une ou l'autre de ces deux valeurs. Sa notice précise en principe ce qu'il affiche.</p>`;
@@ -84,14 +84,14 @@ function pcTip(s, same, sn, p, cap) {
 /* Encadré du détail : palier à l'instant affiché, et palier prévu dans une seconde case seulement s'il est différent.
    La phrase du dessous est toujours remplie, à hauteur réservée, pour que la page ne saute pas pendant la lecture. */
 function stopBox(s) {
-  const p = s.stop, a = p && p.arr, sn = stopNow(s), id = i => ZH[i].id, cap = x => x[0].toUpperCase() + x.slice(1), min = m => m >= 1 ? Math.ceil(m - 1e-6) + ' min' : 'moins de 1 min';
+  const p = s.stop, a = p && p.arr, sn = stopNow(s), id = i => ZH[i].id, cap = x => x[0].toUpperCase() + x.slice(1), min = m => m >= 1 - 1e-6 ? Math.ceil(m - 1e-6) + ' min' : 'moins de 1 min';
   const same = (p ? p.d : 0) === sn, bottom = s.ndl !== null;
   const ceil = s.ceilM > 0 ? `plafond : ${ceilTxt(s.ceilM)} (${id(s.lead)})${sn ? ', arrondi aux 3 m supérieurs' : ''}` : 'aucun plafond';
   const dur = !p ? '' : p.k === 'now' ? `reste ${min(p.m)}` : `pendant ${min(p.m)}`;
   const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : 'temps sans palier (NDL) épuisé à cette profondeur';
   const sub = !same ? ceil : sn ? `${dur} · ${ceil}` : bottom && s.d > 0 ? ndl : ceil;
   const [why, ask, steps] = stopWhy(s, sn, same, bottom, min);
-  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && a.lead !== s.lead ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
+  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && (a.lead !== s.lead || !(s.ceilM > 0)) ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
   const open = openTips.has('tip-inst');
   return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : une seconde case vient d'apparaître, car les deux paliers sont maintenant différents.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
     ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
@@ -130,12 +130,22 @@ function reserver() {
   for (const k in max) if (max[k]) el.style.setProperty('--f-' + k, Math.ceil(max[k]) + 'px');
   place = cle;
 }
+/* Azote et hélium à la fois : chaque gaz suit son propre écart, à sa propre vitesse. */
+function deuxGaz(gn, gh, c, sens) {
+  const dir = g => Math.abs(g) < 0.005 ? 'est à l\'équilibre' : g > 0 ? 'entre' : 'sort', ec = g => Math.abs(g) < 0.005 ? '' : ` (écart de ${g > 0 ? '+' : '−'}${f(Math.abs(g), 2)} bar)`;
+  const inverse = gn * gh < 0 && Math.abs(gn) >= 0.005 && Math.abs(gh) >= 0.005, gagne = (gn > 0) === (sens > 0) ? ['l\'azote', 'son écart est nettement plus grand'] : ['l\'hélium', 'il s\'échange environ 2,6 fois plus vite'];
+  return `${sens ? (sens > 0 ? 'Se charge : la tension totale du tissu augmente.' : 'Désature : la tension totale du tissu diminue.') : 'Stable : la tension totale du tissu ne change presque pas.'} L'azote ${dir(gn)}${ec(gn)}, avec une période de ${f(c.ht, 1)} min. L'hélium ${dir(gh)}${ec(gh)}, avec une période de ${f(c.hh, 2)} min.`
+    + (inverse ? ` Les deux gaz vont en sens inverse : c'est la contre-diffusion, typique après un changement de gaz. ${sens ? `Ici, ${gagne[0]} l'emporte, car ${gagne[1]}.` : 'Ici, ils se compensent.'}` : '');
+}
 function fiche(s, pa) {
   const i = st.sel, c = ZH[i], pn = s.Tn[i], ph = s.Th[i], p = pn + ph, M = s.Ms[i], lim = pa + s.gf * (M - pa);
   const ip = insp(s.gas, pa), tolb = s.tols[i], ce = Math.max(0, (tolb - PS) / 0.1), pi = ip.n + ip.h;
   const ea = p > 0 ? (c.a * pn + c.ah * ph) / p : c.a, eb = p > 0 ? (c.b * pn + c.bh * ph) / p : c.b;
   const tx = st.he > 0 || s.Th.some(v => v > 0.001), grad = pi - p;
-  const trend = Math.abs(grad) < 0.005 ? 'à l\'équilibre' : grad > 0 ? 'se charge' : 'désature';
+  // Sens des échanges. Avec de l'hélium, l'écart total ne suffit pas : l'hélium va environ 2,65 fois plus vite que l'azote, c'est la variation de la tension totale (bar/min) qui décide.
+  const gn = ip.n - pn, gh = ip.h - ph, vite = Math.LN2 * (gn / c.ht + gh / c.hh), pareil = tx ? Math.abs(gn) < 0.005 && Math.abs(gh) < 0.005 : Math.abs(grad) < 0.005;
+  const sens = pareil || (tx && Math.abs(vite) < 0.0005) ? 0 : (tx ? vite : grad) > 0 ? 1 : -1;
+  const trend = pareil ? 'à l\'équilibre' : ['désature', 'stable', 'se charge'][sens + 1];
   const rows = tx
     ? [['Tension N₂ + He', f(p, 3) + ' bar'], ['dont N₂ / He', f(pn, 3) + ' / ' + f(ph, 3)], ['P inerte inspirée', f(pi, 3) + ' bar']]
     : [['Tension N₂', f(p, 3) + ' bar'], ['PpN₂ inspirée', f(pi, 3) + ' bar']];
@@ -145,25 +155,21 @@ function fiche(s, pa) {
   if (tx) rows.push([xc('a / b pondérés'), f(ea, 4) + ' / ' + f(eb, 4)], ['T½ He', f(c.hh, 2) + ' min']);
   else rows.push(['a / b (N₂)', f(c.a, 4) + ' / ' + f(c.b, 4)]);
   const gas = tx ? 'de gaz inerte' : 'd\'azote';
-  let why = Math.abs(grad) < 0.005
+  let why = pareil
     ? `À l'équilibre : la tension du tissu égale la pression ${gas} inspirée (${f(pi, 2)} bar). Il est saturé à cette profondeur et n'échange plus rien.`
+    : tx ? deuxGaz(gn, gh, c, sens)
     : grad > 0
-      ? `Se charge : la pression ${gas} inspirée (${f(pi, 2)} bar) dépasse la tension du tissu (${f(p, 2)} bar). Ce gradient de +${f(grad, 2)} bar fait entrer le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min${tx ? ' pour l\'azote' : ''}.`
-      : `Désature : la tension du tissu (${f(p, 2)} bar) dépasse la pression ${gas} inspirée (${f(pi, 2)} bar). Le gradient de −${f(-grad, 2)} bar fait sortir le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min${tx ? ' pour l\'azote' : ''}.`;
-  if (tx) {
-    const gn = ip.n - pn, gh = ip.h - ph;
-    const dir = g => Math.abs(g) < 0.005 ? 'est à l\'équilibre' : g > 0 ? 'entre' : 'sort';
-    why += ` Azote : ${dir(gn)} (${gn >= 0 ? '+' : '−'}${f(Math.abs(gn), 2)} bar). Hélium : ${dir(gh)} (${gh >= 0 ? '+' : '−'}${f(Math.abs(gh), 2)} bar), avec une période de ${f(c.hh, 2)} min.`;
-    if (Math.sign(gn) !== Math.sign(gh) && Math.abs(gn) > 0.005 && Math.abs(gh) > 0.005) why += ' Les deux gaz vont en sens inverse : c\'est la contre-diffusion, typique après un changement de gaz.';
-  }
+      ? `Se charge : la pression ${gas} inspirée (${f(pi, 2)} bar) dépasse la tension du tissu (${f(p, 2)} bar). Ce gradient de +${f(grad, 2)} bar fait entrer le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min.`
+      : `Désature : la tension du tissu (${f(p, 2)} bar) dépasse la pression ${gas} inspirée (${f(pi, 2)} bar). Le gradient de −${f(-grad, 2)} bar fait sortir le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min.`;
   why += ` ${xr('x-sat', 'Sursaturation')} : on compare cette fois la tension à la pression ambiante absolue (${f(pa, 2)} bar), pas à la pression inspirée.` + (p > pa
-    ? (grad < 0 ? ' Le tissu désature tout en étant sursaturé : c\'est la situation recherchée aux paliers.' : ' Le tissu se charge alors qu\'il est déjà sursaturé : tissu lent pendant la déco.')
-    : (grad > 0 ? ' Il se charge sans être sursaturé : situation normale au fond.' : ' Il désature sans être sursaturé : aucune contrainte.'));
-  why += s.g99[i] < 0
+    ? (sens > 0 ? ' Le tissu se charge alors qu\'il est déjà sursaturé : c\'est l\'effet de la contre-diffusion.' : sens < 0 ? ' Le tissu désature tout en étant sursaturé : c\'est la situation recherchée aux paliers.' : ' Il est sursaturé.')
+    : sens > 0 ? (s.ndl !== null ? ' Il se charge sans être sursaturé : situation normale à la descente et au fond.' : ' Il se charge encore, sans être sursaturé : c\'est courant au début de la remontée, puis pour les tissus lents aux paliers.')
+    : sens < 0 ? ' Il désature sans être sursaturé : aucune contrainte.' : ' Il n\'est pas sursaturé : aucune contrainte.');
+  why += Math.round(s.g99[i]) < 0
     ? ` ${xr('x-gf', 'GF99')} négatif : ce tissu ne contraint pas la remontée ici.`
     : ` ${xr('x-gf', 'GF99')} ${Math.round(s.g99[i])} % : il utilise ${Math.round(s.g99[i])} % de la marge entre la pression ambiante et sa valeur M.`;
   return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1].replace(/-(?=\d)/g, '−')}</dd></div>`).join('')}</dl>
     <p class="why mform"><b class="fm">${xr('x-m', 'Valeur M')} (Bühlmann)</b> : M = a + P<sub>amb</sub> / b = ${f(ea, 4)} + ${f(pa, 3)} / ${f(eb, 4)} = <b class="fm">${f(M, 3)} bar</b>${tx ? ' (a et b pondérés N₂/He)' : ''} ; a et b de ${ZH[i].id} : ${xc('table des coefficients')}. C'est la tension maximale tolérée à la pression ambiante absolue P<sub>amb</sub>.
-    <span class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / eb, 3)}, soit ${f(0.1 / eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(ea + PS / eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</span></p>`;
+    <span class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / eb, 3)} bar par bar d'eau, soit ${f(0.1 / eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(ea + PS / eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</span></p>`;
 }
 

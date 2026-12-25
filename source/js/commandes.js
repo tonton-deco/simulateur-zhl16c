@@ -17,8 +17,11 @@ $('tapcue').onclick = () => { st.sel = sim.S[idx()].lead; render(); save(); $('s
 $('selquit').onclick = () => { st.sel = -1; render(); save(); $('tapcue').focus({ preventScroll: true }); };
 $('detail').onclick = e => { const a = e.target.closest('a[data-x]'); if (!a) return; e.preventDefault(); jumpTo(a.dataset.x, a); };
 document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); if (a.dataset.open === 'methrow' && $('tip-meth').hidden) document.querySelector('[data-tip=tip-meth]').click(); jumpTo(a.dataset.open, a); if (a.dataset.open.startsWith('src-')) signaler([$(a.dataset.open)]); });
-$('decoset').oninput = e => { const t = e.target, v = parseFloat(String(t.value).replace(',', '.')); if (!t.dataset.n || !(v > 0)) return;
+/* Un nombre tapé ne compte que s'il est dans les bornes de sa case (et entier pour le nombre de plongeurs). En quittant la case, il revient au dernier nombre permis. */
+const permis = (e, v) => v >= +e.min && v <= +e.max && (e.id !== 'rbn' || Number.isInteger(v));
+$('decoset').oninput = e => { const t = e.target, v = parseFloat(String(t.value).replace(',', '.')); if (!t.dataset.n || !permis(t, v)) return;
   const k = t.dataset.f === 'v' ? 'dv' : 'dp'; st[k] = Object.assign({}, st[k], { [t.dataset.n]: v }); gasPlan(); render(); save(); };
+$('decoset').addEventListener('change', e => { const t = e.target; if (t.dataset.n) t.value = t.dataset.f === 'v' ? dV(t.dataset.n) : dP(t.dataset.n); });
 /* Le bouton touché reste sous le doigt, même si la page change de hauteur autour de lui. */
 const surPlace = (b, changer) => { const y = b.getBoundingClientRect().top; changer(); syncInputs(); recompute(); save(); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); };
 /* Un contour clair, deux secondes, autour de ce qui vient d'apparaître. */
@@ -40,7 +43,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.calcq'); 
 /* Une question s'ouvre par la tête de Tonton (.ttq) ou par son texte (.ttx), juste à côté. */
 document.addEventListener('click', e => { const x = e.target.closest('.ttq, .ttx'), b = x && (x.matches('.ttq') ? x : x.parentElement.querySelector('.ttq')); if (!b) return; const t = $(b.dataset.tip), open = t.hidden; t.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) openTips.add(b.dataset.tip); else openTips.delete(b.dataset.tip); if (open) { propVoir(); viteCalc(); } });
 $('meth').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.meth = b.dataset.m; gasPlan(); render(); save(); };
-NUMS.forEach(k => { $(k).oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!(v > 0) && !(k === 'rbt' && v === 0)) return; st[k] = v; gasPlan(); render(); save(); }; });
+NUMS.forEach(k => { $(k).oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!permis(e.target, v)) return; st[k] = v; gasPlan(); render(); save(); }; $(k).onchange = e => { e.target.value = st[k]; }; });
 $('mode').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.m; setMode(); render(); save(); };
 $('bars').onclick = e => { const r = e.target.closest('[data-i]'); if (!r) return; const i = +r.dataset.i; st.sel = st.sel === i ? -1 : i; render(); save(); };
 const scrub = e => {
