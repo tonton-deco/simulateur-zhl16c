@@ -51,6 +51,24 @@ test('erreurs déjà corrigées en v118 : elles ne doivent pas revenir', () => {
   assert.ok(controler(r, .85, .85).gfSurface <= 85);
 });
 
+test('changement de gaz : affiché dès l\'arrivée à sa profondeur, sauf au départ en bailout', () => {
+  const b = { ...oc(18, 45), ccr: 1, sp: 1.3 }, ccr = { vdesc: 20, desc: { gas: { ...b, sp: .7 }, sw: 10 } };
+  for (const [d, t, gf, gaz, deco, opt] of [[45, 25, [.5, .8], oc(21), [EAN50, O2], {}], [45, 25, [.85, .85], oc(21), [EAN80, O2], {}], [60, 20, [.3, .7], oc(18, 45), [EAN50, EAN80, O2], {}], [45, 20, [.5, .8], b, [], ccr]]) {
+    const { S } = M.simulate(d, t, ...gf, gaz, deco, opt);
+    // Gaz affiché à l'échantillon i = gaz respiré juste après.
+    S.forEach((s, i) => { if (i < S.length - 1) assert.equal(s.gas, S[i + 1].sg, `${d} m, ${t} min, à ${s.d} m`); });
+  }
+});
+
+test('temps sans palier : calculé sans les gaz de déco, il ne laisse jamais croire à plus de temps que le plan', () => {
+  let ecart = 0;
+  for (const d of [22, 30, 40]) for (const gf of [[.85, .85], [.3, .7]]) {
+    const r = M.simulate(d, 40, ...gf, oc(21), [EAN50], { vdesc: 20 }), fond = r.S.slice(0, r.endBottom + 1), palier = fond.find(s => s.deco).t;
+    for (const s of fond) if (s.d === d && !s.deco) { assert.ok(s.t + s.ndl <= palier + 1e-6, `${d} m, ${s.t} min`); if (!s.ndl) ecart++; }
+  }
+  assert.ok(ecart > 0, 'l\'écart expliqué dans l\'appli existe bien');
+});
+
 test('oxygène et densité : valeurs publiées', () => {
   assert.deepEqual([.6, 1, 1.3, 1.4, 1.6].map(M.cnsLimit), [720, 300, 180, 150, 45]);
   assert.equal(M.cnsLimit(.5), Infinity);

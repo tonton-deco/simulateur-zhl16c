@@ -28,6 +28,8 @@ function plus5(s) {
   const d5 = Math.round(b - a);
   return [`TTS +5 : ${Math.ceil(s.tts + (b - a) - 1e-9)} min`, `Δ+5 : ${d5 >= 0 ? '+' : ''}${d5} min`];
 }
+/* Le temps sans palier (NDL) ne compte pas sur les gaz de déco : à dire dès qu'il y en a. */
+const sansDeco = () => !sim.G.list.length ? '' : st.circ === 'ccr' && !st.bail ? 'au setpoint du fond' : 'sans gaz de déco';
 /* Tous les textes du tableau de bord à l'instant s (échantillon i). */
 function valeurs(s, i) {
   const pa = pAmb(s.d), lead = ZH[s.lead], gfpc = Math.round(s.gf * 100), sn = stopNow(s), p5 = plus5(s);
@@ -42,7 +44,7 @@ function valeurs(s, i) {
   if (s.ndl !== null && !s.deco) {
     ecrire('r-tts-k', 'Sans palier (NDL)');
     ecrire('r-tts', s.ndl >= 99 ? '> 99 min' : s.ndl + ' min');
-    ecrire('r-tts-n', `TTS ${Math.ceil(s.tts - 1e-9)} min · au GF High`);
+    ecrire('r-tts-n', sansDeco() ? `${sansDeco()} · TTS ${Math.ceil(s.tts - 1e-9)} min` : `TTS ${Math.ceil(s.tts - 1e-9)} min · au GF High`);
   } else {
     ecrire('r-tts-k', 'Remontée (TTS)');
     ecrire('r-tts', Math.ceil(s.tts - 1e-9) + ' min');

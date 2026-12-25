@@ -51,9 +51,9 @@ function calcTiers(P, V) {
 /* Jusqu'à quelle profondeur (en mètres entiers) la règle des 50 bar donne au moins le rock bottom,
    pour une remontée directe sans palier obligatoire, avec ou sans 3 min de palier de sécurité à 5 m. 0 : dès 1 m, elle ne suffit pas. */
 function depth50(V, safe) {
-  const rb = d => { const pm = d / ASC * (PS + pAmb(d)) / 2 + (safe ? 3 * pAmb(5) : 0); return [Math.ceil((st.rbt * pAmb(d) + pm) * st.sacb * st.rbf * st.rbn / V / 10) * 10, S50 + pm * st.sacd / V]; };
+  const rb = d => { const pm = d / ASC * (PS + pAmb(d)) / 2 + (safe ? 3 * pAmb(5) : 0); return [arrondi10((st.rbt * pAmb(d) + pm) * st.sacb * st.rbf * st.rbn / V), Math.ceil(S50 + pm * st.sacd / V - 1e-9)]; };
   let d = 0;
-  while (d < 100) { const [need, has] = rb(d + 1); if (has < need - 1e-9) break; d++; }
+  while (d < 100) { const [need, has] = rb(d + 1); if (has < need) break; d++; }
   return d;
 }
 /* Cas de panne servant à vérifier la règle, expliqué avec les réglages en cours. */
@@ -118,11 +118,11 @@ function gasPlan() {
   for (let i = eb + 1; i < S.length; i++) if (S[i].sg === bottom) addStep(asc, S, i); else after = after || { g: S[i].sg, d: S[i - 1].d };
   let rbL = st.rbt * pAmb(st.dep) + asc.pm;
   rbL *= st.sacb * st.rbf * st.rbn;
-  const rbBar = Math.ceil(rbL / st.vb / 10) * 10;
+  const rbBar = arrondi10(rbL / st.vb);
   const cyl = [];
   {
     const pEnd = st.pb - atEnd / st.vb, pSurf = st.pb - total / st.vb;
-    const t50raw = S50 + (total - atEnd) / st.vb, t50 = Math.ceil(t50raw - 1e-9), short50 = st.meth === 's' && t50raw < rbBar;
+    const t50raw = S50 + (total - atEnd) / st.vb, t50 = Math.ceil(t50raw - 1e-9), short50 = st.meth === 's' && t50 < rbBar;
     const turn = st.meth === 'rb' ? rbBar : st.meth === 's' ? t50raw : st.pb * 2 / 3;
     if (st.meth === 's') $('tip-s50-t').innerHTML = tip50({ t50, rbBar, V: st.vb, after });
     const ok = regleTenue(st.meth, { V: st.vb, P0: st.pb, atEnd, total, rbBar });
@@ -207,7 +207,7 @@ function gasPlan() {
   for (const [g, l] of used) {
     if (g === bottom) continue;
     const V = dV(g.name), P0 = dP(g.name), pSurf = P0 - l / V, need15 = l * 1.5;
-    cyl.push({ g, name: g.name + ' (déco)', V, P0, need: l, pSurf, turn: P0 - need15 / V, ok: need15 <= V * P0 + 1e-9, risque: need15 > V * P0 + 1e-9,
+    cyl.push({ g, name: g.name + ' (déco)', V, P0, need: l, pSurf, turn: l / 2 / V, ok: need15 <= V * P0 + 1e-9, risque: need15 > V * P0 + 1e-9,
       note: `Besoin ${Math.round(l)} L, ${Math.round(l / V)} bar ; avec la réserve d'un tiers ${Math.round(need15)} L, ${Math.round(need15 / V)} bar. Reste ${Math.round(pSurf)} bar en surface.` });
   }
   GP = { cum, cyl, rbBar };
@@ -286,7 +286,7 @@ function gasNow(i) {
   const c = GP.cyl.find(x => x.g === s.gas) || GP.cyl[0], l = GP.cum[i].get(c.g) || 0, p = c.P0 - l / c.V;
   ecrire('r-gas-k', 'Bloc en cours · ' + c.g.name);
   ecrire('r-gas', barTxt(p));
-  teinte('r-gas', p < 0 ? 'cor' : c === GP.cyl[0] && st.meth === 'rb' && p < GP.rbBar && s.t <= sim.tEnd + 1e-9 ? 'cor' : 'aq');
+  teinte('r-gas', p < 0 ? 'cor' : c === GP.cyl[0] && p < c.turn - 1e-9 && s.t <= sim.tEnd + 1e-9 ? 'cor' : 'aq');
   const b = GP.cyl[0], pb = b.P0 - (GP.cum[i].get(b.g) || 0) / b.V;
   ecrire('r-gas-n', p < 0 ? manque(p, c.V) : c !== b ? `fond ${Math.round(pb)} bar` : s.t <= sim.tEnd + 1e-9 ? (st.meth === 'rb' ? `rock bottom ${Math.round(b.turn)} bar` : st.meth === 's' ? `50 bar en surface : remontée à ${Math.ceil(b.turn - 1e-9)} bar` : `tiers : remontée à ${Math.round(b.turn)} bar`) : `${Math.round((GP.cum[i].get(c.g) || 0))} L consommés`);
 }

@@ -457,6 +457,37 @@ test('PpO₂ trop haute, bloc de déco et bailout trop petits : la question appa
   }));
 });
 
+test('blocs : le repère jaune et les alertes disent la même chose que le verdict', async () => {
+  const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, circ: 'oc', deco: [], o2: .21, he: 0, lo: 85, hi: 85, vdesc: 20, dv: {}, dp: {}, vd: 7, pd: 200 };
+  const lire = async (etat, voir) => { const { ctx, p, erreurs } = await ouvrir(ECRANS.ordinateur, { etat: { ...base, ...etat } }); await voir(p); await saine(p, erreurs, JSON.stringify(etat)); await ctx.close(); };
+  const curseur = (dep, bot, deco, trouver) => { const r = M.simulate(dep, bot, .85, .85, { name: 'Air', o2: .21, he: 0 }, deco, { vdesc: 20 }); return Math.round(trouver(r) / (r.S.length - 1) * 1000); };
+  const verdicts = new Set();
+  await Promise.all([
+    // Bloc de déco : la barre atteint le repère exactement quand le bloc suffit, et le repère vaut la moitié du besoin.
+    ...[[45, 20], [45, 35], [50, 60]].map(([dep, bot]) => lire({ dep, bot, vb: 30, deco: ['EAN50'] }, async p => {
+      const b = await p.evaluate(() => { const c = [...document.querySelectorAll('#cyls .cyl')].find(e => !e.querySelector('.figs')); return { reste: parseFloat(c.querySelector('.left').style.width), repere: parseFloat(c.querySelector('.rb').style.left.match(/[\d.]+/)[0]), ok: !!c.querySelector('.ok'), besoin: +c.innerText.match(/Besoin (\d+) L/)[1] }; });
+      assert.equal(b.reste >= b.repere, b.ok, `${dep} m, ${bot} min`); assert.ok(Math.abs(b.repere - Math.min(100, b.besoin / 2 / 1400 * 100)) < .1, `repère à ${b.repere} %`); verdicts.add(b.ok);
+    })),
+    // 59,3 bar arrondis à 60, rock bottom à 60 : pas d'alerte « 60 ne suffit pas, il faut 60 ».
+    lire({ dep: 22, bot: 5, meth: 's', vb: 10, sacd: 20, rbt: 0, rbf: 3 }, async p => {
+      assert.match(await p.locator('#cyls').innerText(), /60 bar/); assert.equal(await p.getByText('suffit si tout se passe bien, pas pour remonter').count(), 0);
+    }),
+    // « Bloc en cours » passe en corail sous le seuil de la règle choisie, quelle qu'elle soit.
+    ...['rb', 't', 's'].flatMap(meth => [[10, false], [60, true]].map(([bot, corail]) => lire({ dep: 30, bot, meth }, async p => {
+      await regler(p, 'cur', curseur(30, bot, [], r => r.endBottom - 3)); await calme(p);
+      assert.equal(await p.locator('#r-gas').evaluate(e => e.parentNode.classList.contains('cor')), corail, `${meth}, ${bot} min`);
+    }))),
+    // Fenêtre où le NDL vaut 0 sans palier prévu : dite dans la case et dans la fiche.
+    lire({ dep: 30, bot: 15, deco: ['EAN50'], sel: 1 }, async p => {
+      await regler(p, 'cur', curseur(30, 15, [{ name: 'EAN50', o2: .5, he: 0, sw: 21 }], r => r.S.findIndex(s => s.d === 30 && s.ndl === 0 && !s.deco) + 2)); await calme(p);
+      assert.equal(await p.locator('#r-tts').innerText(), '0 min'); assert.match(await p.locator('#r-tts-n').innerText(), /sans gaz de déco/);
+      await p.click('.ttq[data-tip=stopwhy]'); await calme(p);
+      assert.match((await p.locator('#stopwhy').innerText()).replace(/\u00a0/g, ' '), /calculé sans gaz de déco\. Avec EAN50 dès 21 m, la remontée directe reste permise/);
+    })
+  ]);
+  assert.deepEqual([...verdicts].sort(), [false, true]);
+});
+
 test('vidéo sur l\'accident de décompression : une seule fois, et seulement si le gaz manque alors qu\'il y a des paliers', async () => {
   const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, circ: 'oc', deco: [], o2: .21, he: 0, dv: {}, dp: {}, vd: 7, pd: 200, meth: 'rb' };
   await Promise.all([

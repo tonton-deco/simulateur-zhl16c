@@ -117,7 +117,8 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
   return { stops, first, tts: t, arr: { c: arr.ceilM, lead: arr.lead } }; // arr : plafond du plongeur en arrivant au premier palier
 }
 
-/* Temps restant sans palier à profondeur constante d (GF High, remontée sur le gaz de fond). */
+/* Temps restant sans palier à profondeur constante d (GF High, remontée sur le gaz de fond).
+   Les gaz de déco ne sont pas comptés : il peut donc valoir 0 alors que planAscent, qui les compte, ne prévoit encore aucun palier. */
 function ndlAt(T, d, gfHi, g, ga = g) {
   const ok = U => okAt(seg(U, d, 0, d / ASC, ga), 0, gfHi);
   if (!ok(T)) return 0;
@@ -165,7 +166,7 @@ const otuRate = p => p > 0.5 ? Math.pow((p - 0.5) / 0.5, 0.83) : 0;
 const RT0 = 0.0831446 * 273.15; // L·bar/mol à 0 °C
 function gasDensity(g, pa) {
   const po = ppO2(g, pa), rest = Math.max(0, pa - po), fi = 1 - g.o2;
-  const fhe = g.ccr ? (fi > 0 ? g.he / fi : 0) : (fi > 0 ? g.he / fi : 0);
+  const fhe = fi > 0 ? g.he / fi : 0;
   return (po * 31.998 + rest * ((1 - fhe) * 28.014 + fhe * 4.003)) / RT0;
 }
 function oxTox(S) {
@@ -209,7 +210,7 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   };
   const onBottom = () => bottom, ds = opt.desc && Math.min(opt.desc.sw, depth);
   push(0, 'Surface', gfLo, opt.desc ? opt.desc.gas : bottom);
-  if (ds > 0) run(0, ds, ds / VD, 'Descente', () => gfLo, () => opt.desc.gas);
+  if (ds > 0) { run(0, ds, ds / VD, 'Descente', () => gfLo, () => opt.desc.gas); S[S.length - 1].gas = bottom; }
   run(ds || 0, depth, (depth - (ds || 0)) / VD, 'Descente', () => gfLo, onBottom);
   run(depth, depth, bt, 'Fond', () => gfLo, onBottom);
   const endBottom = S.length - 1, tEnd = t;
@@ -231,8 +232,8 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
     for (let d = plan.first; d >= 3; d -= 3) {
       if (m[d]) run(d, d, m[d], 'Palier ' + d + ' m', () => gfAt(d), G.at);
       run(d, d - 3, 3 / ASC, 'Remontée', gfAt, () => G.at(d));
+      S[S.length - 1].gas = G.at(d - 3); // le gaz change dès l'arrivée à sa profondeur de passage
     }
-    S[S.length - 1].gas = G.at(0);
   }
   // Pendant la remontée : palier en cours (avec le temps restant), sinon prochain palier du plan
   const stopEnd = {};
