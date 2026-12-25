@@ -504,6 +504,8 @@ test('consommation : à la limite, les chiffres et les phrases ne se contredisen
     for (const m of tout.matchAll(/que (\d+) bar en surface(?:, au lieu de (\d+))?/g)) assert.ok(+m[1] < +(m[2] ?? 50), dire);
     // Règle des 50 bar : le verdict suit la pression affichée.
     const q = t.match(/Quitter le fond à (\d+) bar.*?Fin du fond prévue ?(\d+) bar ?(marge|dépassement|juste)/); if (q) assert.ok(q[3] === 'dépassement' ? +q[2] <= +q[1] : +q[2] >= +q[1], dire);
+    // Verdict et arrivée en surface : jamais « respectée » sous 50 bar, ni « non respectée » au-dessus.
+    const v = t.match(/règle (respectée|non respectée).*?Arrivée en surface ?(\d+) bar/); if (v) assert.ok(v[1] === 'respectée' ? +v[2] >= 50 : +v[2] <= 50, dire);
     for (const x of ['de moins de 1 bar', 'RB dès le départ', 'pendant la descente', 'prend tout le bloc', 'entame la réserve', 'Plan infaisable avec ce bloc : il faudrait']) if (tout.includes(x)) dits.add(x);
   }
   if (process.env.VOIR) console.log(vus.length, [...dits]);

@@ -124,10 +124,12 @@ function gasPlan() {
   const cyl = [];
   {
     const pEnd = st.pb - atEnd / st.vb, pSurf = st.pb - total / st.vb;
-    const t50 = seuil50(total - atEnd, st.vb), short50 = st.meth === 's' && t50 < rbBar && t50 <= st.pb;
-    const turn = st.meth === 'rb' ? rbBar : st.meth === 's' ? t50 : st.pb * 2 / 3;
+    const t50raw = S50 + (total - atEnd) / st.vb, t50 = Math.ceil(t50raw - 1e-9), short50 = st.meth === 's' && t50 < rbBar && t50 <= st.pb;
+    const turn = st.meth === 'rb' ? rbBar : st.meth === 's' ? t50raw : st.pb * 2 / 3;
     if (st.meth === 's') $('tip-s50-t').innerHTML = tip50({ t50, rbBar, V: st.vb, after });
     const ok = regleTenue(st.meth, { V: st.vb, P0: st.pb, atEnd, total, rbBar });
+    // La règle est tenue avec un peu moins que la pression affichée, arrondie au bar supérieur : la fin du fond s'arrondit alors comme elle.
+    const pFin = st.meth === 's' && ok ? Math.max(pEnd, t50) : pEnd;
     let tRB = sim.tEnd;
     for (let i = 1; i <= eb; i++) if (st.pb - (cum[i].get(bottom) || 0) / st.vb < rbBar - 1e-9) { tRB = S[i].t; break; }
     let tTurn = sim.tEnd;
@@ -137,7 +139,7 @@ function gasPlan() {
     const tenuRB = pEnd >= rbBar - 1e-9, descente = st.dep / st.vdesc;
     const figs = st.meth === 's'
       ? [['Quitter le fond à', t50 + ' bar', 'pour garder 50 bar en surface', 'yel'],
-         ['Fin du fond prévue', barTxt(pEnd), ecart(pEnd - turn), ok ? 'grn' : 'cor'],
+         ['Fin du fond prévue', barTxt(pFin), ecart(ok ? pFin - t50 : pEnd - turn), ok ? 'grn' : 'cor'],
          ['Arrivée en surface', barTxt(pSurf), pSurf < 0 ? manque(pSurf, st.vb) : 'objectif : au moins 50 bar', ok ? '' : 'cor']]
       : st.meth === 'rb'
       ? [['Rock bottom', rbBar + ' bar', 'remontée obligatoire dès ' + rbBar + ' bar', 'yel'],
@@ -154,11 +156,11 @@ function gasPlan() {
     /* Bulle « Qu'est-ce qui fait remonter en premier ? », pareille pour les trois règles :
        la plongée réglée et qui décide, une remarque, puis la comparaison avec les deux autres règles. Le fonctionnement des règles est dans « Quelle règle choisir ? ». */
     const apres = t => t < descente - 1e-9 ? 'pendant la descente, avant même d\'arriver au fond' : t - descente < 1 ? `dès la première minute de fond, sur ${st.bot} prévues` : `après ${fond(t)} min de fond, sur ${st.bot} prévues`;
-    const bar = x => Math.round(x) + ' bar', enPlus = x => Math.round(x) > 0 ? `soit ${bar(x)} de plus` : 'juste ce qu\'il faut', finPlan = quoi => `<b>C'est le plan qui décide :</b> la fin des ${st.bot} min arrive avant ${quoi}. Il reste alors ${bar(pEnd)}`;
+    const bar = x => Math.round(x) + ' bar', enPlus = x => Math.round(x) > 0 ? `soit ${bar(x)} de plus` : 'juste ce qu\'il faut', finPlan = quoi => `<b>C'est le plan qui décide :</b> la fin des ${st.bot} min arrive avant ${quoi}. Il reste alors ${bar(pFin)}`;
     const R = st.meth === 's' ? {
       nom: 'La règle des 50 bar', seuil: `quitter le fond à ${t50} bar`,
       cas: ok
-        ? `${finPlan(`les ${t50} bar`)}, ${enPlus(pEnd - t50)}, et ${bar(pSurf)} en surface.`
+        ? `${finPlan(`les ${t50} bar`)}, ${enPlus(pFin - t50)}, et ${bar(pSurf)} en surface.`
         : t50 > st.pb
         ? `<b>Votre bloc ne suffit pas :</b> pour arriver en surface avec 50 bar, il faudrait quitter le fond à ${t50} bar. Votre bloc plein n'en a que ${st.pb}.`
         : `<b>C'est la règle des 50 bar qui décide :</b> elle arrive avant la fin du plan. Votre bloc descend à ${t50} bar ${apres(tTurn)}. Il faut remonter à ce moment-là : en restant jusqu'au bout, ${pSurf < 0 ? 'le bloc serait vide avant la surface' : Math.round(pSurf) >= S50 ? 'il resterait un peu moins que les 50 bar voulus en surface' : `il ne resterait que ${bar(pSurf)} en surface`}.`,
@@ -186,7 +188,7 @@ function gasPlan() {
     };
     /* Les trois règles sur la même plongée, de celle qui fait partir le plus tôt à celle qui laisse le plus de temps. */
     function comparer() {
-      const L = [{ m: 'rb', nom: 'Rock bottom', p: rbBar }, { m: 't', nom: 'Tiers', p: Math.round(st.pb * 2 / 3), brut: st.pb * 2 / 3 }, { m: 's', nom: '50 bar en surface', p: t50 }].sort((a, b) => b.p - a.p);
+      const L = [{ m: 'rb', nom: 'Rock bottom', p: rbBar }, { m: 't', nom: 'Tiers', p: Math.round(st.pb * 2 / 3), brut: st.pb * 2 / 3 }, { m: 's', nom: '50 bar en surface', p: t50, brut: t50raw }].sort((a, b) => b.p - a.p);
       for (const x of L) {
         x.quand = x.p > st.pb ? 'plus que le bloc plein' : 'pas atteint';
         if (x.p <= st.pb) for (let i = 1; i <= eb; i++) if (st.pb - (cum[i].get(bottom) || 0) / st.vb < (x.brut ?? x.p) - 1e-9) { x.quand = S[i].t < descente - 1e-9 ? 'atteint pendant la descente' : `atteint après ${fond(S[i].t)} min`; break; }
