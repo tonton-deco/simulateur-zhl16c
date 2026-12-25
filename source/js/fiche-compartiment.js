@@ -226,7 +226,7 @@ function fiche(s, pa) {
   why += Math.round(s.g99[i]) < 0
     ? ` ${xr('x-gf', 'GF99')} négatif : ce tissu ne contraint pas la remontée ici.`
     : ` ${xr('x-gf', 'GF99')} ${Math.round(s.g99[i])} % : il utilise ${Math.round(s.g99[i])} % de la marge entre la pression ambiante et sa valeur M.`;
-  return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${N(r[2], r[1].replace(/-(?=\d)/g, '−'))}</dd></div>`).join('')}</dl>
+  return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(r => `<div class="${openTips.has('calc-fiche') && r[2] === calcLigne ? 'vu' : ''}"><dt>${r[0]}</dt><dd>${N(r[2], r[1].replace(/-(?=\d)/g, '−'))}</dd></div>`).join('')}</dl>
     <button type="button" class="act calcq" data-calc="calc-fiche" aria-expanded="${openTips.has('calc-fiche')}" aria-controls="calc-fiche">Voir le calcul</button>
     <div class="calc cf" id="calc-fiche"${openTips.has('calc-fiche') ? '' : ' hidden'}>${openTips.has('calc-fiche') ? calculs(s, { pa, p, pn, ph, M, lim, ip, pi, tolb, ce, ea, eb, tx, grad }) : ''}</div>`;
 }
