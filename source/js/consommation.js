@@ -51,7 +51,7 @@ function calcTiers(P, V) {
 /* Jusqu'à quelle profondeur (en mètres entiers) la règle des 50 bar donne au moins le rock bottom,
    pour une remontée directe sans palier obligatoire, avec ou sans 3 min de palier de sécurité à 5 m. 0 : dès 1 m, elle ne suffit pas. */
 function depth50(V, safe) {
-  const rb = d => { const pm = d / ASC * (PS + pAmb(d)) / 2 + (safe ? 3 * pAmb(5) : 0); return [arrondi10((st.rbt * pAmb(d) + pm) * st.sacb * st.rbf * st.rbn / V), Math.ceil(S50 + pm * st.sacd / V - 1e-9)]; };
+  const rb = d => { const pm = trajets(vitesse(st), d, 0).reduce((s, [a, b, t]) => s + t * (pAmb(a) + pAmb(b)) / 2, 0) + (safe ? 3 * pAmb(5) : 0); return [arrondi10((st.rbt * pAmb(d) + pm) * st.sacb * st.rbf * st.rbn / V), Math.ceil(S50 + pm * st.sacd / V - 1e-9)]; };
   let d = 0;
   while (d < 100) { const [need, has] = rb(d + 1); if (has < need) break; d++; }
   return d;
@@ -264,7 +264,7 @@ function renderGas() {
       <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pSurf)}%"></div><div class="use" style="width:${100 - pct(c.pSurf)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
       <div class="n">${c.note}</div>${alerte('', i)}${calc(c, i)}</div>`;
   }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '') + blocTip();
-  propVoir();
+  propVoir(); tropVideo();
   if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
   $('rbset').hidden = st.meth === 't' || (st.meth === 's' && !openTips.has('rbset'));
   $('methnote').textContent = st.meth === 's' ? 'Règle des 50 bar : quitter le fond à temps pour arriver en surface avec 50 bar.' : st.meth === 'rb'

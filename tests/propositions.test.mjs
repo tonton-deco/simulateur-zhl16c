@@ -6,20 +6,21 @@ import vm from 'node:vm';
 import M from './moteur.mjs';
 
 const lire = f => fs.readFileSync(new URL('../source/' + f, import.meta.url), 'utf8');
-const ocDeco = lire('js/calcul.js').match(/^const ocDeco = .*$/m)[0];
+const [ocDeco, vitesse] = ['ocDeco', 'vitesse'].map(n => lire('js/calcul.js').match(new RegExp(`^const ${n} = .*$`, 'm'))[0]);
 const ctx = vm.createContext({});
 vm.runInContext(`${lire('moteur.js')}
 const DECO = [['EAN50', 50], ['EAN80', 80], ['O2', 100]], S50 = 50, num = String;
 ${ocDeco}
+${vitesse}
 ${lire('js/propositions.js')}
-globalThis.A = { conso, propositions, regleTenue, profMax };`, ctx);
-const { conso, propositions, regleTenue, profMax } = ctx.A;
+globalThis.A = { vitesse, conso, propositions, regleTenue, profMax };`, ctx);
+const { vitesse: vit, conso, propositions, regleTenue, profMax } = ctx.A;
 
 /* Litres relevés sur les échantillons de la simulation affichée, comme dans le « Bilan des blocs ». */
 function releve(P) {
   const ccr = P.circ === 'ccr', boucle = sp => ({ name: 'CCR', ccr: true, sp, o2: P.o2, he: P.he }), b = ccr ? { name: 'bailout', o2: P.bo2, he: P.bhe } : { name: 'fond', o2: P.o2, he: P.he };
   const deco = [['EAN50', 50, 21], ['EAN80', 80, 9], ['O2', 100, 6]].filter(d => P.deco.includes(d[0]) && d[2] < P.dep).map(([name, o, sw]) => ({ name, o2: o / 100, he: 0, sw }));
-  const r = M.simulate(P.dep, P.bot, P.lo / 100, P.hi / 100, ccr ? boucle(P.sph) : b, deco, { vdesc: P.vdesc, ...(ccr ? { ascBottom: b, desc: { gas: boucle(P.spl), sw: P.spsw } } : {}) }), S = r.S, d = {}, k = P.rbf * P.rbn;
+  const r = M.simulate(P.dep, P.bot, P.lo / 100, P.hi / 100, ccr ? boucle(P.sph) : b, deco, { vdesc: P.vdesc, va: vit(P), ...(ccr ? { ascBottom: b, desc: { gas: boucle(P.spl), sw: P.spsw } } : {}) }), S = r.S, d = {}, k = P.rbf * P.rbn;
   let atEnd = 0, pm = 0;
   for (let i = 1; i < S.length; i++) {
     const x = (S[i].t - S[i - 1].t) * (M.pAmb(S[i - 1].d) + M.pAmb(S[i].d)) / 2, g = S[i].sg;
@@ -40,7 +41,8 @@ const deco = [[45, 35, ['EAN50']], [45, 28, ['EAN50'], { dp: { EAN50: 120 } }], 
 const ccr = [[45, 20, []], [61, 20, []], [60, 25, ['EAN50']], [80, 20, ['EAN50', 'O2']], [40, 40, ['O2']], [30, 40, []]].flatMap(([dep, bot, d]) => [1, 2].flatMap(rbn => [{}, { o2: .18, he: .45, bo2: .18, bhe: .45, lo: 50, hi: 80 }].map(g => ({ ...base, circ: 'ccr', bail: 1, spl: .7, spsw: 10, sph: 1.3, bo2: .21, bhe: 0, dep, bot, deco: d, rbn, ...g }))));
 
 test('le calcul rapide donne les mêmes litres que la simulation', () => {
-  for (const P of [...plongees, ...deco, ...ccr]) {
+  const vites = ['cmas', 'neuf', 'quad2', 'scubapro', 'perso'].flatMap(asc => [...plongees, ...deco, ...ccr].map(P => ({ ...P, asc, va: [18, 12, 9, 3] })));
+  for (const P of [...plongees, ...deco, ...ccr, ...vites]) {
     const a = conso(P), b = releve(P), ou = JSON.stringify(P);
     assert.ok(Math.abs(a.atEnd - b.atEnd) < .01 && Math.abs(a.total - b.total) < .01, `${ou} : ${a.total} au lieu de ${b.total}`);
     assert.equal(a.rbBar, b.rbBar, ou); assert.deepEqual([...a.petits].sort(), b.petits.sort(), ou);

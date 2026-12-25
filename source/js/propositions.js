@@ -14,19 +14,19 @@ const volDeco = (P, n) => (P.dv || {})[n] || P.vd || 7, barDeco = (P, n) => (P.d
    gaz : un bloc par gaz de déco, avec les litres à emporter (en circuit ouvert, réserve d'un tiers comprise). petits : les blocs qui ne suffisent pas, « fond » compris. */
 function conso(P) {
   const ccr = P.circ === 'ccr', boucle = sp => ({ name: 'CCR', ccr: true, sp, o2: P.o2, he: P.he });
-  const b = ccr ? { name: 'fond', o2: P.bo2, he: P.bhe } : { name: 'fond', o2: P.o2, he: P.he }, G = makeGas(b, ocDeco(P)), lo = P.lo / 100, hi = P.hi / 100, D = P.dep;
+  const b = ccr ? { name: 'fond', o2: P.bo2, he: P.bhe } : { name: 'fond', o2: P.o2, he: P.he }, G = makeGas(b, ocDeco(P), vitesse(P)), lo = P.lo / 100, hi = P.hi / 100, D = P.dep;
   const auFond = ccr ? boucle(P.sph) : b, ds = ccr && P.spl < P.sph ? Math.min(P.spsw, D) : 0;
   let T = { n: ZH.map(() => 0.79 * (PS - PH2O)), h: ZH.map(() => 0) };
   if (ds > 0) T = seg(T, 0, ds, ds / P.vdesc, boucle(P.spl));
   if (D > ds) T = seg(T, ds, D, (D - ds) / P.vdesc, auFond);
   T = seg(T, D, D, P.bot, auFond);
   const plan = planAscent(T, D, lo, hi, G, b), bar = new Map(), add = (g, a, c, t) => bar.set(g, (bar.get(g) || 0) + t * (pAmb(a) + pAmb(c)) / 2);
-  const monter = (a, c, g) => { if (a > c) add(g || G.at(a), a, c, (a - c) / ASC); };
-  const seul = !plan.first && okAt(seg(T, D, 0, D / ASC, b), 0, hi);
+  const monter = (a, c, g, entre) => { for (const [x, y, t] of trajets(G.va, a, c, entre)) add(g || G.at(a), x, y, t); };
+  const seul = !plan.first && okAt(monteeSeg(T, D, 0, b, G.va), 0, hi);
   let cur = D;
   if (!seul) for (const s of G.list.map(x => x.sw).filter(s => s > plan.first && s < D)) { monter(cur, s); cur = s; }
   monter(cur, plan.first, seul ? b : null);
-  for (let d = plan.first; d >= 3; d -= 3) { const s = plan.stops.find(x => x.d === d); if (s) add(G.at(d), d, d, s.m); monter(d, d - 3); }
+  for (let d = plan.first; d >= 3; d -= 3) { const s = plan.stops.find(x => x.d === d); if (s) add(G.at(d), d, d, s.m); monter(d, d - 3, null, true); }
   const pm = bar.get(b) || 0, k = P.rbf * P.rbn, rbL = (P.rbt * pAmb(D) + pm) * P.sacb * k, rbBar = arrondi10(rbL / P.vb);
   const gaz = G.list.filter(g => bar.get(g)).map(g => ({ n: g.name, l: bar.get(g) * P.sacd * (ccr ? k : 1.5), V: volDeco(P, g.name), P0: barDeco(P, g.name) }));
   const atEnd = P.sacb * (D / P.vdesc * (PS + pAmb(D)) / 2 + P.bot * pAmb(D)), c = { V: P.vb, P0: P.pb, atEnd, total: atEnd + P.sacd * pm, rbL, rbBar, gaz };

@@ -14,6 +14,7 @@ function syncInputs() {
   $('dep').value = st.dep; $('bot').value = st.bot; $('gfl').value = st.lo; $('gfh').value = st.hi; $('cur').value = st.cur;
   $('vdesc').value = st.vdesc; $('vdesc-o').textContent = st.vdesc + ' m/min'; $('dep-o').textContent = st.dep + ' m'; $('bot-o').textContent = st.bot + ' min';
   $('gfl-o').textContent = st.lo + ' %'; $('gfh-o').textContent = st.hi + ' %';
+  ascSync();
   if (st.o2 + st.he > 1) st.he = Math.round((1 - st.o2) * 100) / 100;
   $('fo2').value = Math.round(st.o2 * 100); $('fhe').value = Math.round(st.he * 100);
   $('fo2-o').textContent = Math.round(st.o2 * 100) + ' %'; $('fhe-o').textContent = Math.round(st.he * 100) + ' %';

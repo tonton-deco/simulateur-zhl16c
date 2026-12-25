@@ -131,6 +131,57 @@ for (const [nom, options] of Object.entries(ECRANS)) {
   });
 }
 
+test('vitesse de remontée : le menu change le calcul, cite sa source, et les quatre barres n\'apparaissent que pour « Personnalisé »', async () => {
+  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, dep: 60, bot: 20, vdesc: 20 } });
+  assert.equal(await p.inputValue('#asc'), 'buhlmann'); assert.equal(await p.locator('#asc-o').innerText(), '10 m/min'); assert.equal(await p.isVisible('#ascset'), false);
+  const vus = new Set();
+  for (const k of ['buhlmann', 'cmas', 'neuf', 'shearwater', 'suunto', 'quad2', 'scubapro']) {
+    await p.selectOption('#asc', k); await calme(p);
+    assert.equal(await p.isVisible('#ascset'), false, k); assert.ok(await p.locator('#ascsrc a[href^=http]').count() >= 1, k); vus.add(await p.locator('#stops').innerText());
+    await saine(p, erreurs, k);
+  }
+  assert.ok(vus.size >= 3, [...vus].join(' | '));
+  await p.selectOption('#asc', 'perso'); await calme(p); assert.equal(await p.isVisible('#ascset'), true);
+  await regler(p, 'va3', 3); await calme(p); await p.reload(); await calme(p);
+  assert.equal(await p.inputValue('#asc'), 'perso'); assert.equal(await p.inputValue('#va3'), '3'); assert.equal(await p.locator('#va3-o').innerText(), '3 m/min');
+  await saine(p, erreurs, 'perso'); await ctx.close();
+  // Réglage abîmé : l'appli repart de valeurs sûres.
+  const b = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, asc: 'inconnu', va: [0, 'x'] } });
+  assert.equal(await b.p.inputValue('#asc'), 'buhlmann'); await saine(b.p, b.erreurs, 'réglage abîmé'); await b.ctx.close();
+});
+
+test('vitesse de remontée : un palier à 10 m/min et aucun ici, ou l\'inverse, est expliqué avec les chiffres du moteur', async () => {
+  const air = { name: 'Air', o2: .21, he: 0 }, base = { ...MES_REGLAGES, o2: .21, he: 0, deco: [], vdesc: 20, circ: 'oc' };
+  for (const [etat, montre] of [[{ dep: 30, bot: 15, lo: 85, hi: 85, asc: 'quad2' }, 1], [{ dep: 60, bot: 2, lo: 20, hi: 80, asc: 'scubapro' }, 1], [{ dep: 30, bot: 15, lo: 85, hi: 85, asc: 'buhlmann' }, 0], [{ dep: 30, bot: 15, lo: 85, hi: 85, asc: 'shearwater' }, 0], [{ dep: 40, bot: 25, lo: 85, hi: 85, asc: 'quad2' }, 0]]) {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat);
+    assert.equal(await p.isVisible('#ecartline'), !!montre, ou);
+    if (montre) {
+      await p.click('[data-tip=tip-ecart]'); const t = (await p.locator('#tip-ecart').innerText()).replace(/\u00a0/g, ' ');
+      for (const asc of ['buhlmann', etat.asc]) {
+        const e = M.simulate(etat.dep, etat.bot, 9.99, 9.99, air, [], { vdesc: 20, va: M.VITESSES[asc] }).S.at(-1); assert.ok(t.includes(`: ${Math.round(e.surfMax)} % (`), ou + asc + t);
+      }
+      await p.selectOption('#asc', 'buhlmann'); await calme(p); assert.equal(await p.isVisible('#tip-ecart'), false, ou);
+    }
+    await saine(p, erreurs, ou); await ctx.close();
+  }
+});
+
+test('remontée trop rapide : alerte au bon seuil, essai à 18 m/min puis retour aux vitesses d\'avant', async () => {
+  const base = { ...MES_REGLAGES, o2: .21, he: 0, deco: [], circ: 'oc', dep: 30, bot: 10, lo: 85, hi: 85, asc: 'perso', vb: 24, pb: 230 };
+  for (const [etat, attendu] of [[{ va: [20, 15, 14, 14] }, /plutôt rapide : 14/], [{ va: [20, 15, 15, 15] }, /trop rapide : 15.*CMAS/s], [{ va: [18, 18, 18, 18], dep: 60, bot: 25, lo: 30 }, /trop rapide : 18.*CMAS juge/s], [{ va: [20, 15, 16, 16] }, /trop rapide : 16.*FFESSM/s], [{ va: [20, 15, 10, 16], dep: 30 }, /trop rapide : 16/], [{ va: [20, 15, 12, 12] }, null],
+    [{ va: [30, 15, 10, 5], dep: 60 }, /en profondeur : 30/], [{ asc: 'quad2', dep: 60 }, null], [{ asc: 'scubapro', dep: 60 }, null], [{ asc: 'scubapro' }, null], [{ asc: 'buhlmann' }, null]]) {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat);
+    assert.equal(await p.isVisible('#tropbox'), !!attendu, ou); if (attendu) assert.match((await p.innerText('#trop')).replace(/\u00a0/g, ' '), attendu, ou);
+    assert.ok(await p.locator('.addvid:visible').count() <= 1, ou); await saine(p, erreurs, ou); await ctx.close();
+  }
+  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, asc: 'cmas', va: [9, 8, 7, 6] } });
+  await p.click('[data-tip=tip-vite]'); assert.match((await p.innerText('#vite-calc')).replace(/\u00a0/g, ' '), /SurfGF de \d+ % à l'arrivée à 10 m\/min, et de \d+ % à 18 m\/min/);
+  await p.click('#vtest'); await calme(p); assert.equal(await p.inputValue('#asc'), 'perso'); assert.ok(await p.isVisible('#tropbox')); await saine(p, erreurs, 'essai');
+  await p.reload(); await calme(p); await p.click('#vtest'); await calme(p);
+  const st = await lireEtat(p); assert.deepEqual([st.asc, st.va, st.vtest], ['cmas', [9, 8, 7, 6], undefined]); assert.equal(await p.isVisible('#tropbox'), false);
+  await p.click('#vtest'); await regler(p, 'va3', 6); await calme(p); assert.match(await p.innerText('#vtest'), /^Essayer/); await saine(p, erreurs, 'retour'); await ctx.close();
+});
+
 test('80 réglages au hasard : rien d\'absurde à l\'écran, et le plan affiché est celui du moteur', async () => {
   // Ce test vérifie des calculs, pas des appuis (testés ailleurs) : 340 appuis simulés de suite, un seul perdu par le navigateur l'a fait échouer sur GitHub le 25/12/2026.
   const presser = e => { if (!e.offsetHeight) throw new Error('bouton invisible'); e.click(); };
@@ -143,6 +194,8 @@ test('80 réglages au hasard : rien d\'absurde à l\'écran, et le plan affiché
     await p.locator('#gas button').nth(Math.floor(alea() * 7)).evaluate(presser);
     if (await p.isVisible('#deco')) await p.locator('#deco button').nth(Math.floor(alea() * 3)).evaluate(presser);
     await regler(p, 'dep', 10 + Math.floor(alea() * 91)); await regler(p, 'bot', choix([5, 5, 10, 15, 20, 30])); await regler(p, 'vdesc', choix([5, 10, 20, 30]));
+    const asc = choix(['buhlmann', 'cmas', 'neuf', 'shearwater', 'suunto', 'quad2', 'scubapro', 'perso']); await p.selectOption('#asc', asc);
+    if (asc === 'perso') for (const i of [0, 1, 2, 3]) await regler(p, 'va' + i, choix([3, 6, 9, 15, 30]));
     if (alea() < .5) await p.locator('#gfp button').nth(Math.floor(alea() * 6)).evaluate(presser);
     else { await regler(p, 'gfl', choix([10, 20, 40, 60, 100])); await regler(p, 'gfh', choix([30, 70, 85, 100])); }
     if (await p.isVisible('#meth')) await p.locator('#meth button').nth(Math.floor(alea() * 3)).evaluate(presser);
@@ -151,7 +204,7 @@ test('80 réglages au hasard : rien d\'absurde à l\'écran, et le plan affiché
     await saine(p, erreurs, ou);
     if (st.circ !== 'oc') continue;
     const deco = Object.entries(DECO).filter(([n]) => st.deco.includes(n)).map(([name, o]) => ({ name, o2: o / 100, he: 0, sw: M.switchDepth(o / 100) }));
-    const r = M.simulate(st.dep, st.bot, st.lo / 100, st.hi / 100, { name: 'fond', o2: st.o2, he: st.he }, deco, { vdesc: st.vdesc });
+    const r = M.simulate(st.dep, st.bot, st.lo / 100, st.hi / 100, { name: 'fond', o2: st.o2, he: st.he }, deco, { vdesc: st.vdesc, va: st.asc === 'perso' ? { bandes: [[50, st.va[0]], [30, st.va[1]], [10, st.va[2]], [0, st.va[3]]] } : M.VITESSES[st.asc] });
     assert.equal(await paliersAffiches(p), r.plan.stops.map(s => s.d + '/' + s.m).join(' '), ou); verifies++; if (r.plan.stops.length) avecPaliers++;
   }
   assert.ok(verifies > 40 && avecPaliers > 25, `${verifies} plans comparés, dont ${avecPaliers} avec paliers`);

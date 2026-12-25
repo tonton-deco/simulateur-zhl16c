@@ -1,7 +1,7 @@
 /* Parcours : 9 plongées types, dans l'ordre des chapitres du support, avec une seule idée nouvelle par étape.
    Chaque étape règle l'appli, pose une question avant « Plouf ! », puis explique. Lien direct : #parcours-1 à #parcours-9.
    Tous les chiffres affichés sont calculés par le moteur, jamais écrits dans les textes. */
-const PARC_BASE = { circ: 'oc', bail: 0, vdesc: 20, o2: .21, he: 0, deco: [], lo: 85, hi: 85, spl: .7, spsw: 10, sph: 1.3, spd: 1.3, spdd: 6,
+const PARC_BASE = { circ: 'oc', bail: 0, vdesc: 20, asc: 'buhlmann', o2: .21, he: 0, deco: [], lo: 85, hi: 85, spl: .7, spsw: 10, sph: 1.3, spd: 1.3, spdd: 6,
   meth: 'rb', sacb: 15, sacd: 15, vb: 15, pb: 200, vd: 12, pd: 200, dv: {}, dp: {}, rbt: 1, rbf: 1.7, rbn: 2, cmp: 0, zoom: 0, sync: 't', mode: 'c', sel: -1 };
 const mn = r => Math.round(r.ascent) + ' min', stopSum = r => r.plan.stops.reduce((a, s) => a + s.m, 0);
 const stopList = r => r.plan.stops.length ? r.plan.stops.map(s => `${s.m} min à ${s.d} m`).join(', ') : 'aucun';
@@ -62,7 +62,7 @@ const PARC = [
 
 /* Étape en cours : plongées calculées, réponse choisie, explication affichée ou non. Rien de tout cela n'est enregistré, sauf st.parc et st.vus. */
 let PC = null;
-const PARC_KEYS = ['dep', 'bot', 'vdesc', 'circ', 'bail', 'o2', 'he', 'deco', 'lo', 'hi', 'spl', 'spsw', 'sph', 'spd', 'spdd', 'cmp', 'B'];
+const PARC_KEYS = ['dep', 'bot', 'vdesc', 'asc', 'circ', 'bail', 'o2', 'he', 'deco', 'lo', 'hi', 'spl', 'spsw', 'sph', 'spd', 'spdd', 'cmp', 'B'];
 const parcOn = () => !!(st.parc && PARC[st.parc.n - 1]);
 function parcState(n) {
   const E = PARC[n - 1], P = Object.assign({}, PARC_BASE, E.P);
