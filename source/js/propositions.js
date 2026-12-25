@@ -42,11 +42,14 @@ function conso(P) {
   c.petits = [...(fond ? [] : ['fond']), ...gaz.filter(g => g.l > g.V * g.P0 + 1e-9).map(g => g.n)];
   return c;
 }
-/* Plus grand entier de [min ; max] qui convient, ou 0. Essayés un par un depuis le plus grand : une plongée plus courte peut demander plus de gaz de fond,
-   quand elle se passe de palier et remonte donc sans toucher au gaz de déco. */
+/* Plus grand entier de [min ; max] qui convient, ou 0. On descend de 4 en 4 depuis le plus grand, puis on affine : une simple dichotomie raterait des réponses,
+   car une plongée plus courte peut demander plus de gaz de fond, quand elle se passe de palier et remonte donc sans toucher au gaz de déco. */
 function plusGrand(min, max, ok) {
-  for (let x = max; x >= min; x--) if (ok(x)) return x;
-  return 0;
+  for (let x = max; ; x = Math.max(min, x - 4)) {
+    if (x < min) return 0;
+    if (ok(x)) { while (x < max && ok(x + 1)) x++; return x; }
+    if (x === min) return 0;
+  }
 }
 /* Litres à l'affichage : le besoin s'arrondit au-dessus, le contenu du bloc en dessous. Un bloc qui suffit n'affiche jamais un besoin plus grand que lui. */
 const litHaut = x => Math.ceil(x - 1e-9), litBas = x => Math.floor(x + 1e-9);
