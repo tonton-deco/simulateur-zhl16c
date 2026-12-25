@@ -554,12 +554,12 @@ test('lignes « Support / Vidéo » : le même espace au-dessus partout, curseur
   for (const [nom, ecran] of Object.entries(ECRANS)) {
     const { ctx, p } = await ouvrir(ecran); await p.click('#cmpbtn');
     const espaces = await p.evaluate(() => [...document.querySelectorAll('.box > .refs, #deco-w > .refs')].filter(r => r.offsetHeight).map(r => {
-      // Dernier élément visible avant la ligne : bas du texte, du bouton, ou du trait d'un curseur.
+      // Dernier élément visible avant la ligne : bas du texte, du bouton, du trait d'un curseur, ou d'un bloc du tableau de bord.
       const haut = r.getBoundingClientRect().top, tw = document.createTreeWalker(r.closest('.box'), NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); let n, bas = -Infinity;
       while ((n = tw.nextNode()) && n !== r) {
         let y = -Infinity;
         if (n.nodeType === 3) { if (n.data.trim() && n.parentElement.offsetHeight) { const g = document.createRange(); g.selectNodeContents(n); y = g.getBoundingClientRect().bottom; } }
-        else if (n.matches('button,svg,input') && n.offsetHeight !== 0) { const c = n.getBoundingClientRect(); if (c.height) y = n.type === 'range' ? (c.top + c.bottom) / 2 + 8 : c.bottom; }
+        else if (n.matches('button,svg,input,.read2') && n.offsetHeight !== 0) { const c = n.getBoundingClientRect(); if (c.height) y = n.type === 'range' ? (c.top + c.bottom) / 2 + 8 : c.bottom; }
         if (y <= haut + 3) bas = Math.max(bas, y);
       }
       return [Math.round(haut - bas), r.textContent.slice(0, 40)];
@@ -719,7 +719,7 @@ test('cadres : réglages et résultats se distinguent, et chaque cadre a son rô
   const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: MES_REGLAGES });
   const v = await p.evaluate(() => {
     const boite = q => document.querySelector(q).closest('.box'), st = b => { const c = getComputedStyle(b); return c.backgroundColor + c.boxShadow; };
-    const reg = ['#dep', '#cons-t', '#cmptab'].map(boite), res = ['#stops', '#cyls', '#bars', '#prof'].map(boite);
+    const reg = ['#dep', '#cons-t', '#cmptab'].map(boite), res = ['#read', '#read2', '#stops', '#cyls', '#bars', '#prof'].map(boite);
     return { roles: reg.every(b => b.matches('.reg')) && res.every(b => b.matches('.res')), reg: [...new Set(reg.map(st))], res: [...new Set(res.map(st))] };
   });
   // « Mode manuel » annonce les réglages dans les cadres au contour bleu clair : ils doivent tous y être.
