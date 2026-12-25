@@ -5,11 +5,12 @@
   "scripts": {
     "construire": "node outils/construire.mjs",
     "apercu": "node outils/construire.mjs --apercu",
-    "test": "node outils/construire.mjs && node --test tests/moteur.test.mjs tests/vitesse.test.mjs tests/references.test.mjs tests/fichiers.test.mjs tests/propositions.test.mjs tests/ecrans.test.mjs",
+    "test": "node outils/construire.mjs && node --test tests/moteur.test.mjs tests/vitesse.test.mjs tests/references.test.mjs tests/fichiers.test.mjs tests/liens-support.test.mjs tests/propositions.test.mjs tests/ecrans.test.mjs",
     "test:calcul": "node --test tests/moteur.test.mjs tests/vitesse.test.mjs tests/references.test.mjs",
     "figer-temoins": "node tests/temoins.mjs"
   },
   "devDependencies": {
+    "pdfjs-dist": "6.5.438",
     "playwright": "1.63.0"
   }
 }
