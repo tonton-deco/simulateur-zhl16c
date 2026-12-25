@@ -20,7 +20,7 @@ function renderCmp() {
   $('bgasB-l').textContent = B.circ === 'ccr' ? 'Diluant B' : 'Gaz de fond B';
   $('bdeco-w').hidden = B.circ === 'ccr';
   $('bdeco').innerHTML = DECO.map(([n, o]) => `<button type="button" data-n="${n}" aria-pressed="${B.deco.includes(n)}" class="${B.deco.includes(n) ? 'on' : ''}">${n}</button>`).join('');
-  $('bgfp').innerHTML = PRESETS.map(([l, h, t, tip]) => `<button type="button" data-l="${l}" data-h="${h}" title="${tip}" class="${l === B.lo && h === B.hi ? 'on' : ''}">${l}/${h}${t ? ' ' + t : ''}</button>`).join('');
+  $('bgfp').innerHTML = gfBoutons(B); $('bgfp-sans').hidden = avecHe(B);
   $('bgfl').value = B.lo; $('bgfh').value = B.hi; $('bgfl-o').textContent = B.lo + ' %'; $('bgfh-o').textContent = B.hi + ' %';
   $('bccr-n').hidden = B.circ !== 'ccr';
   const PA = st, PB = stB(), rows = [];

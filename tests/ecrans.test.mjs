@@ -224,7 +224,7 @@ test('80 réglages au hasard : rien d\'absurde à l\'écran, et le plan affiché
     await regler(p, 'dep', 10 + Math.floor(alea() * 91)); await regler(p, 'bot', choix([5, 5, 10, 15, 20, 30])); await regler(p, 'vdesc', choix([5, 10, 20, 30]));
     const asc = choix(['buhlmann', 'cmas', 'neuf', 'shearwater', 'suunto', 'descentx10', 'descentmk3', 'quad2', 'scubapro', 'perso']); await p.selectOption('#asc', asc);
     if (asc === 'perso') for (const i of [0, 1, 2, 3]) await regler(p, 'va' + i, choix([3, 6, 9, 15, 30]));
-    if (alea() < .5) await p.locator('#gfp button').nth(Math.floor(alea() * 6)).evaluate(presser);
+    if (alea() < .5) { const b = p.locator('#gfp button'); await b.nth(Math.floor(alea() * await b.count())).evaluate(presser); }
     else { await regler(p, 'gfl', choix([10, 20, 40, 60, 100])); await regler(p, 'gfh', choix([30, 70, 85, 100])); }
     if (await p.isVisible('#meth')) await p.locator('#meth button').nth(Math.floor(alea() * 3)).evaluate(presser);
     await calme(p); await regler(p, 'cur', Math.floor(alea() * 1001));
@@ -533,6 +533,23 @@ test('cadres : réglages et résultats se distinguent, et chaque cadre a son rô
   assert.deepEqual(await p.evaluate(() => ['#dep', '#bot', '#gas', '#deco', '#gfl', '#gfh', '#circ', '#meth', '#sacb', '#vb', '#rbt'].filter(q => !document.querySelector(q).closest('.box.reg'))), []);
   assert.ok(v.roles); assert.equal(v.reg.length, 1); assert.equal(v.res.length, 1); assert.notEqual(v.reg[0], v.res[0]);
   await saine(p, erreurs, 'cadres'); await ctx.close();
+});
+
+test('GF « hélium » : boutons et phrase seulement si un gaz en contient, et jamais de GF changé en silence', async () => {
+  const tri = { o2: .18, he: .45 }, air = { o2: .21, he: 0 }, B = x => ({ circ: 'oc', deco: [], lo: 30, hi: 70, ...x });
+  await Promise.all([[air, false], [{ o2: .32, he: 0 }, false], [tri, true], [{ circ: 'ccr', bail: 0, ...tri }, true], [{ circ: 'ccr', bail: 0, ...air, bo2: .18, bhe: .45 }, false], [{ circ: 'ccr', bail: 1, ...air, bo2: .18, bhe: .45 }, true], [{ circ: 'oc', bail: 1, ...air, bo2: .18, bhe: .45 }, false]].map(async ([etat, oui]) => {
+    const { ctx, p, erreurs } = await ouvrir({}, { etat: { dep: 50, bot: 20, circ: 'oc', deco: [], lo: 30, hi: 70, cmp: 1, B: B(oui ? air : tri), ...etat } }), ou = JSON.stringify(etat);
+    assert.equal(await p.locator('#gfp button').count(), oui ? 6 : 4, ou); assert.equal(await p.locator('#gfp .on').count(), oui ? 1 : 0, ou);
+    assert.equal(await p.isVisible('#gfp-he'), oui, ou); assert.equal(await p.isVisible('#gfp-sans'), !oui, ou);
+    // La comparaison suit le gaz B, pas le gaz A.
+    assert.equal(await p.locator('#bgfp button').count(), oui ? 4 : 6, ou); assert.equal(await p.isVisible('#bgfp-sans'), oui, ou);
+    await saine(p, erreurs, ou); await ctx.close();
+  }));
+  const { ctx, p, erreurs } = await ouvrir({}, { etat: { dep: 50, bot: 20, circ: 'oc', deco: [], ...tri, lo: 85, hi: 85 } }), gf = async () => { const e = await lireEtat(p); return [e.lo, e.hi, await p.inputValue('#gfl'), await p.inputValue('#gfh')].join(' '); };
+  await p.click('#gfp button[data-l="30"]'); await p.click('#gas button[data-o="32"]'); await calme(p);
+  assert.equal(await gf(), '30 70 30 70'); assert.equal(await p.locator('#gfp .on').count(), 0); assert.ok(await p.isVisible('#gflline'));
+  await regler(p, 'fhe', 10); await calme(p); assert.equal(await gf(), '30 70 30 70'); assert.equal(await p.locator('#gfp .on').innerText(), '30/70 hélium');
+  await saine(p, erreurs, 'hélium retiré puis remis'); await ctx.close();
 });
 
 test('hélium : « + He » et sa pastille seulement si la plongée en contient', async () => {

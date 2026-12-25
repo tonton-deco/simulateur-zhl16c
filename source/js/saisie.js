@@ -6,7 +6,7 @@ function chips() {
   $('bgas').innerHTML = GASES.map(([n, o, h]) => `<button type="button" data-o="${o}" data-h="${h}" class="${o === bo && h === bh ? 'on' : ''}">${n}</button>`).join('');
   document.querySelectorAll('#circ button').forEach(b => b.classList.toggle('on', b.dataset.c === st.circ));
   document.querySelectorAll('#bail button').forEach(b => b.classList.toggle('on', +b.dataset.b === st.bail));
-  $('gfp').innerHTML = PRESETS.map(([l, h, t, tip]) => `<button type="button" data-l="${l}" data-h="${h}" title="${tip}" class="${l === st.lo && h === st.hi ? 'on' : ''}">${l}/${h}${t ? ' ' + t : ''}</button>`).join('');
+  $('gfp').innerHTML = gfBoutons(st); $('gfp-he').hidden = !avecHe(st); $('gfp-sans').hidden = avecHe(st);
 }
 
 function syncInputs() {

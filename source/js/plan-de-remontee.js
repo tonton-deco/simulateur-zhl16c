@@ -21,7 +21,7 @@ function rampTip() {
    Pas de seuil choisi : avec de l'hélium, la question apparaît dès que le premier palier est plus profond ; sans hélium, dès que les GF diffèrent. */
 function gfLowBas() {
   if (!(st.lo < st.hi)) return null;
-  const he = st.he > 0, a = build(Object.assign({}, st, { lo: st.hi })).plan, b = sim.plan, tot = p => p.stops.reduce((s, x) => s + x.m, 0) + ' min';
+  const he = avecHe(st), a = build(Object.assign({}, st, { lo: st.hi })).plan, b = sim.plan, tot = p => p.stops.reduce((s, x) => s + x.m, 0) + ' min';
   const plus = b.stops.length > 0 && b.first > (a.first || 0), avant = a.first ? `${a.first} m` : 'aucun palier';
   if (he && !plus) return null;
   const D = 'https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#';

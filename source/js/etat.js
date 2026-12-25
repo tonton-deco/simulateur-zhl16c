@@ -11,6 +11,10 @@ const PRESETS = [
   [50, 80, 'hélium', 'Mélanges à l\'hélium : CMAS (GF Low 30 à 50, GF High 70 à 80)'],
   [30, 70, 'hélium', 'Mélanges à l\'hélium : CMAS (GF Low 30 à 50, GF High 70 à 80)'],
   [100, 100, 'brut', 'Bühlmann brut (GF 100 %) : référence pédagogique, non recommandé en plongée']];
+/* Un des gaz respirés de la plongée P contient de l'hélium : gaz de fond ou diluant, ou bailout de fond en recycleur. Les gaz de déco n'en ont pas. */
+const avecHe = P => P.he > 0 || (P.circ === 'ccr' && !!P.bail && P.bhe > 0);
+/* Boutons de GF de la plongée P. Ceux de l'hélium n'apparaissent qu'avec de l'hélium ; les curseurs, eux, permettent toujours ces valeurs. */
+const gfBoutons = P => PRESETS.filter(x => x[2] !== 'hélium' || avecHe(P)).map(([l, h, t, tip]) => `<button type="button" data-l="${l}" data-h="${h}" title="${tip}" class="${l === P.lo && h === P.hi ? 'on' : ''}">${l}/${h}${t ? ' ' + t : ''}</button>`).join('');
 const KEY = 'zhl16c-sim-v1';
 const spf = x => String(Math.round(x * 100) / 100).replace('.', ',');
 
