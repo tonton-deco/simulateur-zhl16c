@@ -653,6 +653,50 @@ test('fiche : toucher un chiffre ouvre son calcul juste dessous, sans déplacer 
   }
 });
 
+for (const [nom, options] of Object.entries({ ...ECRANS, 'grand écran': { viewport: { width: 1920, height: 950 } } })) test(`${nom} : ouvrir ou fermer un panneau laisse son titre à la même place`, async () => {
+  const { ctx, p, erreurs } = await ouvrir(options), titres = p.locator('details > summary'), H = options.viewport.height, sauts = [];
+  const haut = t => t.evaluate(e => e.getBoundingClientRect().top);
+  const n = await titres.count(); assert.ok(n >= 11, 'panneaux trouvés : ' + n);
+  for (let i = 0; i < n; i++) for (const place of [20, H / 2, H - 60, 'fin de page']) {
+    const t = titres.nth(i);
+    await t.evaluate((e, y) => scrollTo({ top: y === 'fin de page' ? document.documentElement.scrollHeight : scrollY + e.getBoundingClientRect().top - y, behavior: 'instant' }), place); await calme(p);
+    if (await haut(t) < 0) continue; // en fin de page, les premiers panneaux sont hors de l'écran
+    for (const geste of ['ouvrir', 'fermer']) {
+      const y = await haut(t), x = (await t.boundingBox()).x;
+      await p.mouse.click(x + 60, y + 12); await calme(p); await calme(p);
+      assert.equal(await t.evaluate(e => e.parentNode.open), geste === 'ouvrir', `${geste} : panneau ${i}`);
+      const y2 = await haut(t); if (Math.abs(y2 - y) > 1) { sauts.push(`${geste} « ${(await t.textContent()).slice(0, 30)} » : ${Math.round(y)} → ${Math.round(y2)}`); await t.evaluate(e => { e.parentNode.open = false; }); break; }
+    }
+  }
+  assert.deepEqual(sauts, []); assert.deepEqual(erreurs, []); await ctx.close();
+});
+test('pause automatique : « apparaître » la première fois, « réapparaître » ensuite, et un plafond à peine sous un palier se lit sans erreur', async () => {
+  const { ctx, p, erreurs } = await ouvrir({}, { etat: { dep: 33, bot: 33, lo: 85, hi: 85, sel: 0 } });
+  // Joue jusqu'à la énième pause, sans attendre l'horloge.
+  const jouer = n => p.evaluate(n => {
+    if (!window.avance) window.setInterval = f => { window.avance = f; return -1; };
+    const cur = document.getElementById('cur'), play = document.getElementById('play'), l = [];
+    document.querySelector('.stopbox').scrollIntoView({ block: 'center', behavior: 'instant' });
+    for (let i = 0; l.length < n && i < 2000; i++) {
+      if (!/Pause/.test(play.textContent)) play.click(); window.avance();
+      if (document.querySelector('.autopause')) l.push([document.querySelector('.autopause span').textContent, document.querySelector('.sb-main .sb-v').textContent, document.querySelector('.sb-main .sb-n').textContent, document.getElementById('r-ceil').textContent]);
+      if (+cur.value >= 1000) break;
+    }
+    return l;
+  }, n);
+  const l = await jouer(4), premier = /une seconde case vient d'apparaître/, suite = /la seconde case vient de réapparaître/;
+  assert.equal(l.length, 4); assert.match(l[0][0], premier); l.slice(1).forEach(x => assert.match(x[0], suite));
+  assert.deepEqual(l[1].slice(1), ['9 m', 'plafond\u00a0: un peu plus de 6 m (C3), arrondi vers le fond', '> 6 m']);
+  await regler(p, 'cur', 0); await calme(p); assert.match((await jouer(1))[0][0], premier, 'plongée relancée depuis le début');
+  await regler(p, 'bot', 30); await calme(p); assert.match((await jouer(1))[0][0], premier, 'réglage modifié');
+  // Toute la plongée : le plafond affiché ne contredit jamais le palier.
+  for (let i = 0; i <= 1000; i += 4) {
+    await regler(p, 'cur', i); await calme(p);
+    const [v, n] = await p.evaluate(() => ['.sb-v', '.sb-n'].map(x => document.querySelector('.sb-main ' + x).textContent)), c = n.match(/plafond\s: ([\d,]+) m/);
+    if (c && v !== 'aucun') assert.equal(Math.ceil(+c[1].replace(',', '.') / 3) * 3, parseInt(v, 10), `instant ${i} : ${v}, ${n}`);
+  }
+  assert.deepEqual(erreurs, []); await ctx.close();
+});
 test('fiche : chaque formule nomme son auteur, et le lien mène à sa source', async () => {
   const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, sel: 3 } });
   const cles = await p.locator('#detail .chif').evaluateAll(l => l.map(e => e.dataset.cl)), sans = [], ids = new Set(); assert.ok(cles.includes('pa') && !cles.includes('gf'));

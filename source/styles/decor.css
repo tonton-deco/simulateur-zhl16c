@@ -21,8 +21,9 @@ background:radial-gradient(circle at calc(100% - 140px) 22px,#fffef2 0 11px,rgba
 @keyframes swell{to{background-position:330px 0}}
 @keyframes swell2{to{background-position:240px 0}}
 
-/* Faune dans les marges (grand écran seulement) */
-.decor{position:absolute!important;left:0;right:0;top:58px;bottom:0;z-index:0!important;pointer-events:none;overflow-x:clip;overflow-y:visible}
+/* Faune dans les marges (grand écran seulement).
+   overflow-anchor : ses éléments sont placés en % de la hauteur de page ; sans cela, le navigateur s'en sert de repère et la page saute dès qu'un panneau s'ouvre. */
+.decor{overflow-anchor:none;position:absolute!important;left:0;right:0;top:58px;bottom:0;z-index:0!important;pointer-events:none;overflow-x:clip;overflow-y:visible}
 .decor .mg{position:absolute;top:0;bottom:0;width:calc(max((100% - 1240px) / 2, 0px) + max(4vw, 16px) - 6px)}
 .decor .l{left:0}.decor .r{right:0}
 .dc{position:absolute;display:block;height:auto}

@@ -4,7 +4,7 @@ $('play').onclick = () => {
   const held = document.querySelector('.autopause') && document.querySelector('#detail .stopbox').getBoundingClientRect().top;
   if (st.sync !== 't') { st.sync = 't'; syncChips(); }
   if (st.cur >= 1000) st.cur = 0;
-  if (st.cur === 0 && !ackResume) { playAck.clear(); hyperGo = false; }
+  if (st.cur === 0 && !ackResume) { playAck.clear(); hyperGo = false; pauses = 0; }
   if (!ackResume) twoBefore = twoBoxes(sim.S[idx()]);
   ackResume = false; playMode = true;
   $('play').textContent = '❚❚ Pause'; $('play').setAttribute('aria-label', 'Mettre en pause');
@@ -22,7 +22,7 @@ function twoStop() {
   if (!fresh || st.sel < 0) return;
   const b = document.querySelector('#detail .stopbox'), q = b && b.getBoundingClientRect();
   if (!q || !q.height || q.bottom < 40 + $('lect').offsetHeight || q.top > innerHeight - 40) return;
-  pausedAt = st.cur; stop(); render(); keepBoxes(q.top);
+  pausedAt = st.cur; pauses++; stop(); render(); keepBoxes(q.top);
   const m = document.querySelector('.autopause').getBoundingClientRect(); const libre = 8 + $('lect').offsetHeight; if (m.top < libre) scrollBy({ top: m.top - libre, behavior: 'instant' });
 }
 /* Le message de pause s'insère au-dessus des cases : on compense le défilement pour qu'elles restent au même endroit à l'écran. */

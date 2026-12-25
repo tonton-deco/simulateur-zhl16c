@@ -63,8 +63,8 @@ st.B = Object.assign({ circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 }, 
 const hot = window.claude && window.claude.hot;
 
 let sim = null, timer = null, raf = 0;
-// Pause automatique quand la seconde case apparaît de palier : état au pas précédent, et curseur où la lecture s'est arrêtée.
-let twoBefore = false, pausedAt = -1;
+// Pause automatique quand la seconde case apparaît de palier : état au pas précédent, curseur où la lecture s'est arrêtée, et nombre de pauses depuis le début de la plongée.
+let twoBefore = false, pausedAt = -1, pauses = 0;
 
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}

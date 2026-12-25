@@ -41,17 +41,17 @@ function exCheck() {
   res(1, a1 !== '' && (a1 === '1') === has, has ? 'Oui, paliers obligatoires.' : 'Non, pas de palier obligatoire.',
     `En fin de fond, le SurfGF vaut ${Math.round(e.surfMax)} %. Le moteur simule une remontée directe${ascPhrase(P)} : si le SurfGF à l'arrivée en surface dépasse le GF High (${P.hi} %), des paliers sont obligatoires. ${has ? '' : 'Le palier de sécurité reste recommandé.'} <a class="xr" href="#x-gf" data-open="x-gf">GF99 et SurfGF</a>`);
   res(2, a2 !== '' && +a2 === (p.first || 0), p.first ? `Premier palier à ${p.first} m.` : 'Aucun palier.',
-    p.first ? `En fin de fond, le plafond au GF Low (${P.lo} %) est à ${f(e.ceilM, 1)} m (tissu ${ZH[e.lead].id}). Le moteur remonte jusqu'au premier multiple de 3 m qu'il ne peut pas dépasser sans franchir ce plafond, qui continue d'évoluer pendant la remontée.` : 'Aucun plafond ne bloque la remontée.');
+    p.first ? `En fin de fond, le plafond au GF Low (${P.lo} %) est à ${say(e.ceilM)} (tissu ${ZH[e.lead].id}). Le moteur remonte jusqu'au premier multiple de 3 m qu'il ne peut pas dépasser sans franchir ce plafond, qui continue d'évoluer pendant la remontée.` : 'Aucun plafond ne bloque la remontée.');
   const top = e.tols.map((v, i) => [v, i]).sort((x, y) => y[0] - x[0]).slice(1, 3).map(([v, i]) => `${ZH[i].id} ${v > PS ? f((v - PS) / BAR_M, 1) + ' m' : 'sans plafond'}`).join(', ');
   res(3, a3 !== '' && +a3 === e.lead, `${L.id} (T½ N₂ ${f(L.ht, 1)} min).`,
-    (e.ceilM > 0 ? `Le directeur est le compartiment dont le plafond est le plus profond : ${L.id}, plafond ${f(e.ceilM, 1)} m au GF Low, tension ${f(e.T[e.lead], 2)} bar. Suivants : ${top}.`
+    (e.ceilM > 0 ? `Le directeur est le compartiment dont le plafond est le plus profond : ${L.id}, plafond ${say(e.ceilM)} au GF Low, tension ${f(e.T[e.lead], 2)} bar. Suivants : ${top}.`
       : `Aucun plafond en fin de fond : le directeur est alors le compartiment le plus proche de sa limite en surface, ${L.id} avec un SurfGF de ${Math.round(e.surf[e.lead])} %.`) + ` <a class="xr" href="#x-who" data-open="x-who">Qui est qui ?</a>`);
   const v = parseFloat(String(a4).replace(',', '.'));
   res(4, a4 !== '' && Math.abs(v - stopT) <= tol, `${stopT} min de paliers.`,
     (has ? 'Paliers : ' + p.stops.map(x => `${x.d} m ${x.m}′ (${x.gas})`).join(' · ') + '. ' : '') + `Réponse comptée juste à ± ${tol} min près. Remontée totale ${minSup(r.ascent)} min.`);
   const n = out.filter(Boolean).length;
-  const say = n === 4 ? 'Parfait ! Vous pourriez l’expliquer à votre palanquée.' : n >= 2 ? 'Pas mal ! Relisez les explications des réponses fausses, puis tentez un nouvel exercice.' : 'Hmm… Pas tout à fait. Relisez les explications, puis regardez la plongée dans le simulateur.';
-  $('exscore').innerHTML = `<div class="tt"><span class="tt-av ${n >= 3 ? 'ok' : 'doubt'}"></span><div class="tt-say"><b>Score : ${n} / 4.</b> ${say}</div></div>`;
+  const bravo = n === 4 ? 'Parfait ! Vous pourriez l’expliquer à votre palanquée.' : n >= 2 ? 'Pas mal ! Relisez les explications des réponses fausses, puis tentez un nouvel exercice.' : 'Hmm… Pas tout à fait. Relisez les explications, puis regardez la plongée dans le simulateur.';
+  $('exscore').innerHTML = `<div class="tt"><span class="tt-av ${n >= 3 ? 'ok' : 'doubt'}"></span><div class="tt-bravo"><b>Score : ${n} / 4.</b> ${bravo}</div></div>`;
   $('exapp').hidden = false; EX.done = true;
 }
 function exApply() {

@@ -13,8 +13,10 @@ function perteIci(s) {
   return ` Ce temps compte sur ${liste(l.map(g => g.name))}.` + (p.stops.length ? ` Si vous ne pouviez plus ${l.length > 1 ? 'les ' : "l'"}utiliser, il faudrait déjà ${paliersTxt(p)}, sur votre ${st.circ === 'ccr' ? 'bailout de fond' : 'bloc de fond'}.` : '');
 }
 const ceilTxt = c => c >= 0.05 ? f(c, 1) + ' m' : c > 0 ? '&lt; 0,1 m' : 'aucun';
-/* Plafond dans une phrase. Juste au-dessus d'un palier, l'arrondi afficherait « 3,0 m » alors que 3 m est encore interdit : on dit « un peu plus de 3 m ». */
-const say = c => { const m = Math.floor(c / 3 + 1e-9) * 3; return c < .05 ? 'moins de 0,1 m' : m > 0 && c > m + 1e-9 && +c.toFixed(1) <= m ? `un peu plus de ${m} m` : ceilTxt(c); };
+/* Plafond à peine plus profond qu'un palier (6,02 m) : l'arrondi afficherait « 6,0 m » alors que 6 m est encore interdit. Donne ce palier, sinon 0. */
+const aPeine = c => { const m = Math.floor(c / 3 + 1e-9) * 3; return m > 0 && c > m + 1e-9 && +c.toFixed(1) <= m ? m : 0; };
+/* Plafond en toutes lettres : « un peu plus de 6 m » dans ce cas. */
+const say = c => c > 0 && c < .05 ? 'moins de 0,1 m' : aPeine(c) ? `un peu plus de ${aPeine(c)} m` : ceilTxt(c);
 /* Explication de l'encadré pour un débutant : [phrase courte, question du bouton, étapes]. Les chiffres viennent du moteur à l'instant affiché. */
 function stopWhy(s, sn, same, bottom, min) {
   const p = s.stop, a = p && p.arr, here = num(s.d) + ' m', C = say(s.ceilM), to = d => d > 0 ? `à ${d} m` : 'en surface';
@@ -88,14 +90,14 @@ function pcTip(s, same, sn, p, cap) {
 function stopBox(s) {
   const p = s.stop, a = p && p.arr, sn = stopNow(s), id = i => ZH[i].id, cap = x => x[0].toUpperCase() + x.slice(1), min = m => m >= 1 - 1e-6 ? Math.ceil(m - 1e-6) + ' min' : 'moins de 1 min';
   const same = (p ? p.d : 0) === sn, bottom = s.ndl !== null;
-  const ceil = s.ceilM > 0 ? `plafond : ${ceilTxt(s.ceilM)} (${id(s.lead)})${sn ? ', arrondi vers le fond' : ''}` : 'aucun plafond';
+  const ceil = s.ceilM > 0 ? `plafond : ${say(s.ceilM)} (${id(s.lead)})${sn ? ', arrondi vers le fond' : ''}` : 'aucun plafond';
   const dur = !p ? '' : p.k === 'now' ? `reste ${min(p.m)}` : `pendant ${min(p.m)}`;
   const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : 'temps sans palier (NDL) épuisé à cette profondeur';
   const sub = !same ? ceil : sn ? `${dur} · ${ceil}` : bottom && s.d > 0 ? ndl : ceil;
   const [why, ask, steps] = stopWhy(s, sn, same, bottom, min);
-  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && (a.lead !== s.lead || !(s.ceilM > 0)) ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
+  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${say(a.c)}${a.c > 0 && (a.lead !== s.lead || !(s.ceilM > 0)) ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
   const open = openTips.has('tip-inst');
-  return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : une seconde case vient d'apparaître, car les deux paliers sont maintenant différents.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
+  return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : ${pauses > 1 ? 'la seconde case vient de réapparaître, car les deux paliers sont de nouveau différents' : 'une seconde case vient d\'apparaître, car les deux paliers sont maintenant différents'}.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
     ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}<i></i></span></div>
     <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol>${sn || p ? PAS3M : ''}</div></div>
@@ -126,7 +128,7 @@ function reserver() {
   const el = $('detail'), cle = [st.sel, el.clientWidth, chifre, ...openTips].join('|'); if (cle === place) return;
   liberer();
   const vus = new Map(), max = {}, pas = Math.max(1, Math.floor(sim.S.length / 250));
-  sim.S.forEach((s, i) => { if (i % pas && i < sim.S.length - 1) return; const h = fiche(s, pAmb(s.d)); const large = h.replace(/>[^<]+/g, t => t.replace(/\d/g, '0')); vus.set(large.replace(/\d/g, '0'), large); });
+  sim.S.forEach((s, i) => { if (i % pas && i < sim.S.length - 1 && !aPeine(s.ceilM) && !(s.stop && s.stop.arr && aPeine(s.stop.arr.c))) return; const h = fiche(s, pAmb(s.d)); const large = h.replace(/>[^<]+/g, t => t.replace(/\d/g, '0')); vus.set(large.replace(/\d/g, '0'), large); });
   for (const h of vus.values()) {
     el.innerHTML = h;
     for (const [k, q] of Object.entries(PARTIES)) el.querySelectorAll(q).forEach(e => { max[k] = Math.max(max[k] || 0, e.getBoundingClientRect().height); });

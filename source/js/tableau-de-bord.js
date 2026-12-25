@@ -39,7 +39,7 @@ function valeurs(s, i) {
   ecrire('r-depth', f(s.d, 1) + ' m');
   ecrire('r-time', mmss(s.t));
   ecrire('p-temps', Math.floor(s.t + 1e-6) + ' min'); ecrire('p-prof', f(s.d, 1).replace(',0', '') + ' m');
-  ecrire('r-ceil', s.ceilM > 0 ? f(s.ceilM, 1) + ' m' : 'aucun'); teinte('r-ceil', s.ceilM > 0 ? 'cor' : 'grn');
+  ecrire('r-ceil', s.ceilM > 0 ? aPeine(s.ceilM) ? `> ${aPeine(s.ceilM)} m` : f(s.ceilM, 1) + ' m' : 'aucun'); teinte('r-ceil', s.ceilM > 0 ? 'cor' : 'grn');
   // Les trois lignes sont toujours remplies : une ligne qui apparaît et disparaît clignote à la vitesse Max.
   ecrire('r-ceil-n', `au GF ${gfpc} % · ${f(s.cb, 2)} bar tolérés`);
   ecrire('r-ceil-p', `palier maintenant : ${sn ? sn + ' m' : 'aucun'}`);
