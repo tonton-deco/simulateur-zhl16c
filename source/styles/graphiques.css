@@ -24,3 +24,6 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mut)}
 @keyframes tap{50%{transform:translateY(3px)}}
 #bars [data-i]{cursor:pointer}#bars [data-i]:hover{fill:rgba(255,255,255,.07)}
 @media(prefers-reduced-motion:reduce){#cuewrap{animation:none}}
+/* Titre de cadre en bandeau, comme au tableau de bord : toute la largeur, sans couvrir le contour du cadre. */
+.box>.bandt{margin:-10.5px -10.5px 12px;padding:9px 12px 8px 10.5px;border-radius:12.5px 12.5px 0 0;font-size:16px;border-bottom:1px solid var(--line)}
+.box.reg>.bandt{border-bottom-color:#4a86c9}
