@@ -17,8 +17,31 @@ function rampTip() {
   $('tip-ramp-t').innerHTML = o.replace(/ ([:?%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) m\b/g, '$1\u00a0m');
 }
 
+/* GF Low plus bas que GF High : ce qu'il change au premier palier, comparé à des GF égaux, et l'histoire des paliers profonds.
+   Pas de seuil choisi : avec de l'hélium, la question apparaît dès que le premier palier est plus profond ; sans hélium, dès que les GF diffèrent. */
+function gfLowBas() {
+  if (!(st.lo < st.hi)) return null;
+  const he = st.he > 0, a = build(Object.assign({}, st, { lo: st.hi })).plan, b = sim.plan, tot = p => p.stops.reduce((s, x) => s + x.m, 0) + ' min';
+  const plus = b.stops.length > 0 && b.first > (a.first || 0), avant = a.first ? `${a.first} m` : 'aucun palier';
+  if (he && !plus) return null;
+  const D = 'https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#';
+  const reperes = `<b>${he ? 'Avec de l\'hélium' : 'À l\'air et au nitrox'}</b>, ${he
+    ? `la CMAS garde un GF Low plus bas que le GF High : de 30 à 50 pour le premier, de 70 à 80 pour le second.${st.lo < 30 ? ` Votre GF Low (${st.lo}) est sous ce repère.` : ''} À l'air et au nitrox, elle recommande au contraire des GF égaux.`
+    : 'la FFESSM et la CMAS recommandent des GF égaux. Avec de l\'hélium, la CMAS garde un GF Low plus bas.'} <a class="xr" href="#h-gf" data-open="h-gf">Voir les repères publiés</a>`;
+  return {
+    q: plus ? `GF Low à ${st.lo} : premier palier à ${b.first} m au lieu de ${avant}. ${he ? 'D\'où vient cette idée ?' : 'Est-ce conseillé ?'}` : `GF Low plus bas que GF High, sans hélium : est-ce conseillé ?`,
+    t: `<p>${reperes}</p>
+      <p><b>Sur votre plongée</b>, ${plus ? `le GF ${st.lo}/${st.hi} place le premier palier à ${b.first} m, contre ${avant} avec des GF égaux (${st.hi}/${st.hi}). Durée des paliers : ${tot(b)}, contre ${tot(a)}. Aux paliers profonds, les tissus rapides se vident, mais les plus lents peuvent encore se charger.` : b.stops.length ? `le premier palier reste à ${b.first} m, comme avec des GF égaux (${st.hi}/${st.hi}). Plus bas, le GF Low donnerait des paliers plus profonds.` : 'il n\'y a pas de palier obligatoire : le GF Low ne change rien.'}</p>
+      <p><b>Deux paliers profonds à ne pas confondre :</b></p>
+      <ul><li><b>Le palier de Pyle</b> s'ajoute au calcul. Richard Pyle étudie les poissons. En remontant, il s'arrêtait 2 à 3 min pour vider leur vessie natatoire, et se sentait moins fatigué ces jours-là. Il en a tiré une règle : un arrêt à mi-distance entre le fond et le premier palier (${lien('https://pbs.bishopmuseum.org/palautz97/deepstops.html', 'Pyle')}).</li>
+      <li><b>Le palier profond d'un GF Low bas</b> vient du calcul. Erik Baker a prévu ce réglage pour cela : plus il est bas, plus le premier palier est profond (${lien('https://wrobell.dcmod.org/decotengu/_downloads/409857e129615ef6fdd576c951941108/deepstops.pdf', 'Baker')}).</li></ul>
+      <p><b>Ce qu'un essai a montré depuis.</b> En 2011, à l'air, à 52 m et à durée de paliers égale, la US Navy a compté plus d'accidents avec des paliers profonds (${lien('https://www.johnchatterton.com/wp-content/uploads/2013/03/NEDU_TR_2011-06.pdf', 'NEDU, 2011')}). Cet essai n'a testé ni la règle de Pyle, ni un réglage de GF.</p>
+      <p class="refs">📖 Support : <a href="${D}page=64" target="_blank" rel="noopener">encart Pyle, p. 55 bis</a> et <a href="${D}nameddest=section.4.3" target="_blank" rel="noopener">§ 4.3, p. 50</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/_qD_-5n6vLo?t=265" target="_blank" rel="noopener">Décompression moderne, à 4:25</a></p>`.replace(/ ([:?!%»])/g, '\u00a0$1').replace(/(\d) (?=(?:min|m)\b)/g, '$1\u00a0')
+  };
+}
+
 function renderPlan() {
-  rampTip(); renderEcart();
+  rampTip(); renderAsk('ecart', ascEcart()); renderAsk('gfl', gfLowBas());
   const p = sim.plan, mx = Math.max(1, ...p.stops.map(s => s.m));
   if (!p.stops.length) {
     $('stops').innerHTML = `<p>Pas de palier obligatoire : remontée directe${ascPhrase(st)}.${st.asc === 'cmas' ? ' La fiche CMAS ne traite pas ce cas : garder 10 m/min jusqu\'à la surface est un choix de l\'appli.' : ''}</p><div class="tt"><span class="tt-av"></span><div class="tt-say">Pas de palier obligatoire… mais le palier de sécurité de 3 à 5 min entre 3 et 5 m reste recommandé.${tropVite().n === 2 ? ' Et ici, vous remontez trop vite : voyez l\'alerte sous « Vitesse de remontée ».' : ''}</div></div>`;

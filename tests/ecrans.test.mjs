@@ -170,6 +170,25 @@ test('vitesse de remontée : un palier à 10 m/min et aucun ici, ou l\'inverse, 
   }
 });
 
+test('GF Low bas : la question apparaît quand il faut, avec les chiffres du moteur et le lien vers l\'encart Pyle', async () => {
+  const base = { ...MES_REGLAGES, o2: .21, he: 0, deco: [], vdesc: 20, circ: 'oc', asc: 'buhlmann' };
+  for (const [etat, attendu] of [[{ dep: 40, bot: 20, lo: 30, hi: 85 }, 'plus'], [{ dep: 30, bot: 25, lo: 75, hi: 85 }, 'pareil'], [{ dep: 18, bot: 20, lo: 30, hi: 85 }, 'aucun'], [{ dep: 40, bot: 20, lo: 85, hi: 85 }, ''], [{ dep: 60, bot: 20, lo: 30, hi: 70, o2: .18, he: .45 }, 'plus'], [{ dep: 60, bot: 20, lo: 20, hi: 80, o2: .18, he: .45 }, 'plus']]) {
+    const e = { ...base, ...etat }, ou = JSON.stringify(etat), { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: e });
+    assert.equal(await p.isVisible('#gflline'), !!attendu, ou);
+    if (attendu) {
+      const plan = lo => M.simulate(e.dep, e.bot, lo / 100, e.hi / 100, { name: 'x', o2: e.o2, he: e.he }, [], { vdesc: 20, va: M.VITESSES.buhlmann }).plan, a = plan(e.hi), b = plan(e.lo), txt = async s => (await p.locator(s).innerText()).replace(/\u00a0/g, ' ');
+      const q = await txt('#gflline'); assert.equal(q.includes(`premier palier à ${b.first} m au lieu de ${a.first} m`), attendu === 'plus', ou + q);
+      await p.click('[data-tip=tip-gfl]'); const t = await txt('#tip-gfl');
+      if (attendu === 'plus') { const m = x => x.stops.reduce((s, y) => s + y.m, 0) + ' min'; assert.ok(t.includes(`Durée des paliers : ${m(b)}, contre ${m(a)}`), ou + t); }
+      assert.equal(t.includes('reste à'), attendu === 'pareil', ou); assert.equal(t.includes('ne change rien'), attendu === 'aucun', ou);
+      assert.equal(t.includes('sous ce repère'), e.he > 0 && e.lo < 30, ou);
+      assert.ok(await p.locator('#tip-gfl a[href$="comprendre-la-decompression.pdf#page=64"]').isVisible());
+      await p.click('#gfp button[data-l="85"]'); await calme(p); assert.equal(await p.isVisible('#tip-gfl') || await p.isVisible('#gflline'), false, ou);
+    }
+    await saine(p, erreurs, ou); await ctx.close();
+  }
+});
+
 test('remontée trop rapide : alerte au bon seuil, essai à 18 m/min puis retour aux vitesses d\'avant', async () => {
   const base = { ...MES_REGLAGES, o2: .21, he: 0, deco: [], circ: 'oc', dep: 30, bot: 10, lo: 85, hi: 85, asc: 'perso', vb: 24, pb: 230 };
   for (const [etat, attendu] of [[{ va: [20, 15, 14, 14] }, /plutôt rapide : 14/], [{ va: [20, 15, 15, 15] }, /trop rapide : 15.*CMAS/s], [{ va: [18, 18, 18, 18], dep: 60, bot: 25, lo: 30 }, /trop rapide : 18.*CMAS juge/s], [{ va: [20, 15, 16, 16] }, /trop rapide : 16.*FFESSM/s], [{ va: [20, 15, 10, 16], dep: 30 }, /trop rapide : 16/], [{ va: [20, 15, 12, 12] }, null],

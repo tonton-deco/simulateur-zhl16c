@@ -26,7 +26,6 @@ let simB = null;
 const stB = () => Object.assign({}, st, st.B, { bail: 0 });
 function recompute() {
   playAck.clear(); endPlay(); twoBefore = false; pausedAt = -1;
-  $('gfnote').hidden = !(st.lo < st.hi && !(st.he > 0));
   sim = build(st);
   simB = st.cmp ? build(stB()) : null;
   setMode(); gasPlan();

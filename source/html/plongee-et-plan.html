@@ -79,12 +79,13 @@
     <div class="chips" id="gfp"></div>
     <p class="mut" style="margin:.3em 0 .5em;font-size:.88em">Préréglages des organismes : air et nitrox 90/90, 85/85 (FFESSM, CMAS), 80/80 (CMAS) ; mélanges à l'hélium 50/80, 30/70 (CMAS) ; 100/100 = Bühlmann brut, référence pédagogique, non recommandé. <a class="xr" href="#x-src" data-open="x-src">Sources</a></p>
     <div id="gfwarnbox" class="tt" role="status" hidden><span class="tt-av"></span><div class="tt-say" id="gfwarn"></div></div>
-    <div id="gfnote" class="tt" hidden><span class="tt-av"></span><div class="tt-say"><b>Bon à savoir.</b> GF asymétriques sans hélium : à l'air et au nitrox, la FFESSM et la CMAS recommandent des GF égaux (GF Low = GF High), un GF Low bas imposant des paliers profonds. <a class="xr" href="#h-gf" data-open="h-gf">Voir les repères publiés</a></div></div>
     <div class="ctl">
       <div><label for="gfl">GF Low <output id="gfl-o">85 %</output></label><input type="range" id="gfl" min="10" max="100" step="5" value="85"></div>
       <div><label for="gfh">GF High <output id="gfh-o">85 %</output></label><input type="range" id="gfh" min="30" max="100" step="5" value="85"></div>
     </div>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.4.2" target="_blank" rel="noopener">§ 4.2, p. 47-49</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/81UMlaVoIws" target="_blank" rel="noopener">Facteurs de gradient</a> ; <a href="https://youtu.be/pT58QVMPL7I" target="_blank" rel="noopener">Maîtriser ses Gradient Factors</a></p>
+    <div class="ttline" id="gflline" hidden><button type="button" class="tt-av ttq" data-tip="tip-gfl" aria-expanded="false" aria-controls="tip-gfl"></button><span class="ttx"><span id="gfl-q"></span><i></i></span></div>
+    <div class="ttpop" id="tip-gfl" hidden><div class="tt-say" id="tip-gfl-t"></div></div>
   </div>
   <div class="box res">
     <h2 class="bandt">Plan de remontée</h2>

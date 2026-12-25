@@ -62,10 +62,11 @@ function ascEcart() {
   };
 }
 const SANS_IMITER = new Set(['neuf', 'shearwater', 'suunto', 'quad2', 'scubapro']); // préréglages tirés de manuels d'ordinateurs
-function renderEcart() {
-  const e = ascEcart(); $('ecartline').hidden = !e; $('tip-ecart').hidden = !e || !openTips.has('tip-ecart'); if (!e) return;
-  const b = document.querySelector('[data-tip=tip-ecart]'), q = e.q.replace(/ \?/, '\u00a0?'); $('ecart-q').textContent = b.title = q; b.setAttribute('aria-label', 'Tonton explique : ' + q);
-  b.setAttribute('aria-expanded', openTips.has('tip-ecart') ? 'true' : 'false'); $('tip-ecart-t').innerHTML = e.t;
+/* Question qui n'apparaît que dans certains cas : e = { q, t }, ou null pour la cacher. Ses éléments s'appellent <id>line, <id>-q, tip-<id> et tip-<id>-t. */
+function renderAsk(id, e) {
+  const tip = 'tip-' + id, open = openTips.has(tip); $(id + 'line').hidden = !e; $(tip).hidden = !e || !open; if (!e) return;
+  const b = document.querySelector(`[data-tip=${tip}]`), q = e.q.replace(/ ([:?])/g, '\u00a0$1').replace(/(\d) m\b/g, '$1\u00a0m'); $(id + '-q').textContent = b.title = q; b.setAttribute('aria-label', 'Tonton explique : ' + q);
+  b.setAttribute('aria-expanded', open ? 'true' : 'false'); $(tip + '-t').innerHTML = e.t;
 }
 function ascSync() {
   // Réglages rendus par une ancienne version, ou abîmés : repartir de valeurs sûres.
