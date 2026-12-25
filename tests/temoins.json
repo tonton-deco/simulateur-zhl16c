@@ -437,7 +437,7 @@
    "gf99": 0,
    "arret": null
   },
-  "ndl": "99 35 30 25 20 15 10 5 0"
+  "ndl": "99 36 31 26 21 16 11 6 1"
  },
  {
   "plongee": "33 m, 30 min, O2 32 %, GF 90/90, descente 20 m/min",
@@ -477,7 +477,7 @@
    "gf99": 0,
    "arret": "3 m 4 min"
   },
-  "ndl": "99 16 11 6 1 0 0"
+  "ndl": "99 17 12 7 2 0 0"
  },
  {
   "plongee": "45 m, 20 min, Tx 21/35, GF 50/80, descente 20 m/min",

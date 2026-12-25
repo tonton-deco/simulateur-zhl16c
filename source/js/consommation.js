@@ -247,6 +247,29 @@ function bailPlan() {
   GP = { cum, cyl, rbBar: 0 };
   renderGas();
 }
+/* Remontée depuis l'état T à la profondeur d si aucun gaz de déco n'est utilisable : tout se fait sur le gaz de fond (ou le bailout de fond). */
+const planSansDeco = (T, d) => planAscent(T, d, st.lo / 100, st.hi / 100, makeGas(sim.bottom, [], sim.G.va), sim.bottom);
+const paliersTxt = p => { const n = p.stops.reduce((s, x) => s + x.m, 0), l = p.stops; return !l.length ? 'aucun palier' : l.length === 1 ? `${n} min de palier à ${l[0].d} m` : `${n} min de paliers, de ${l[0].d} à ${l[l.length - 1].d} m`; };
+/* Litres demandés au bloc de fond si les gaz de déco sont perdus à la fin du fond, et litres dont il dispose à ce moment-là. */
+function perteDeco() {
+  const ccr = st.circ === 'ccr', e = sim.S[sim.endBottom], p = planSansDeco({ n: e.Tn, h: e.Th }, st.dep), va = sim.G.va; let pm = 0;
+  const monter = (a, b, entre) => { for (const [x, y, t] of trajets(va, a, b, entre)) pm += t * (pAmb(x) + pAmb(y)) / 2; };
+  monter(st.dep, p.first);
+  for (let d = p.first; d >= 3; d -= 3) { const s = p.stops.find(x => x.d === d); if (s) pm += s.m * pAmb(d); monter(d, d - 3, true); }
+  const c = GP.cyl[0], besoin = ccr ? (st.rbt * pAmb(st.dep) + pm) * st.sacb * st.rbf * st.rbn : pm * st.sacd;
+  return { p, besoin, reste: ccr ? c.V * c.P0 : Math.max(0, c.pEnd * c.V) };
+}
+function perteTip() {
+  const l = blocsDeco(); if (!l.length || !GP.cyl.length) return '';
+  const ccr = st.circ === 'ccr', un = l.length === 1, noms = l.map(g => g.name).join(' et '), bloc = ccr ? 'bailout de fond' : 'bloc de fond', x = perteDeco(), b = sim.bottom, ok = x.besoin <= x.reste + 1e-9, ask = un ? 'Et si je perds mon gaz de déco ?' : 'Et si je perds mes gaz de déco ?', open = openTips.has('tip-perte');
+  const t = `<p>Une fuite, un détendeur en panne, un bloc perdu : c'est un accident possible. Toute la remontée se fait alors sur le ${bloc}, avec un gaz qui désature moins vite.</p>
+    <h4>Si cela arrive à la fin de vos ${st.bot} min à ${st.dep} m</h4>
+    <ul><li><b>Prévu, avec ${noms} :</b> ${paliersTxt(sim.plan)}, remontée en ${Math.ceil(sim.ascent - 1e-9)} min.</li><li><b>Sans ${noms} :</b> ${paliersTxt(x.p)}, remontée en ${Math.ceil(x.p.tts - 1e-9)} min.</li><li><b>Gaz du ${bloc} :</b> il faut ${Math.ceil(x.besoin)} L pour cette remontée. ${ccr ? 'Il en contient' : 'Il en reste'} ${Math.floor(x.reste)} : ${ok ? 'c\'est suffisant.' : `<b>il manque ${Math.ceil(x.besoin - x.reste)} L</b>, les paliers ne pourraient pas être faits en entier.`}</li></ul>
+    ${b.o2 * PS < .16 ? '<p><b>Attention :</b> ce gaz est trop pauvre en oxygène pour être respiré près de la surface (hypoxie).</p>' : ''}
+    <p>${ccr ? `Calcul avec votre scénario de panne : ${num(st.rbt)} min au fond, stress × ${num(st.rbf)}, ${st.rbn} plongeur${st.rbn > 1 ? 's' : ''}.` : `Calcul pour vous seul, au calme (RMV déco de ${num(st.sacd)} L/min), sans la panne d'air d'un binôme.`} Le plan et le temps sans palier (NDL) affichés, eux, comptent sur ${noms}.</p>`;
+  return `<div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-perte" aria-expanded="${open}" aria-controls="tip-perte" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}<i></i></span></div>
+    <div class="ttpop" id="tip-perte"${open ? '' : ' hidden'}><div class="tt-say">${insec(t).replace(/ ([:?!])/g, '\u00a0$1')}</div></div>`;
+}
 function renderGas() {
   const calc = (c, i) => c.calc ? `<button type="button" class="act calcq" data-calc="calc-${i}" aria-expanded="${openTips.has('calc-' + i)}" aria-controls="calc-${i}">Voir le calcul</button><div class="calc" id="calc-${i}"${openTips.has('calc-' + i) ? '' : ' hidden'}>${c.calc}</div>` : '';
   /* Gaz trop juste alors qu'il y a des paliers : lien vers la vidéo sur l'accident de décompression, une seule fois, dans la première alerte. */
@@ -263,7 +286,7 @@ function renderGas() {
     return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>
       <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pSurf)}%"></div><div class="use" style="width:${100 - pct(c.pSurf)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
       <div class="n">${c.note}</div>${alerte('', i)}${calc(c, i)}</div>`;
-  }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '') + blocTip();
+  }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '') + blocTip() + perteTip();
   propVoir(); tropVideo();
   if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
   $('rbset').hidden = st.meth === 't' || (st.meth === 's' && !openTips.has('rbset'));

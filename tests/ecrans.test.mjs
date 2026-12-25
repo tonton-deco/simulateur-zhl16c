@@ -521,13 +521,39 @@ test('menus et curseurs : la main au survol, et le menu des vitesses lisible en 
     await p.setViewportSize({ width, height: 900 }); await calme(p);
     const r = await p.evaluate(() => {
       const e = document.getElementById('asc'), cs = getComputedStyle(e), c = document.createElement('canvas').getContext('2d'); c.font = cs.font;
-      const place = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 30; // 30 px : la flèche du menu
+      const place = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 30; // 30 px : la flèche du menu, avec de la marge car les lettres sont un peu plus larges sur certains ordinateurs
       return { coupes: [...e.options].filter(o => c.measureText(o.text).width > place).map(o => `${o.text} : ${Math.round(c.measureText(o.text).width)} px pour ${place}`),
         fleches: [...document.querySelectorAll('a[href], button, select, summary, input[type=range]')].filter(x => !x.disabled && !x.closest('.eteint') && !x.closest('.sig') && getComputedStyle(x).cursor !== 'pointer').map(x => x.tagName + ' ' + (x.id || x.className)) };
     });
     assert.deepEqual(r, { coupes: [], fleches: [] }, width + ' px');
   }
   await saine(p, erreurs, '320 px'); await ctx.close();
+});
+
+test('gaz de déco perdu : le plan et le NDL comptent dessus, et l\'appli dit ce qu\'il faudrait faire sans', async () => {
+  const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 200, circ: 'oc', deco: ['EAN50'], o2: .21, he: 0, bo2: .21, bhe: 0, lo: 85, hi: 85, vdesc: 20, asc: 'buhlmann', dv: {}, dp: {}, vd: 7, pd: 200, sel: 1, bail: 0, spl: .7, spsw: 10, sph: 1.3 };
+  await Promise.all([[{ dep: 22, bot: 29 }, false], [{ dep: 45, bot: 25 }, true], [{ dep: 40, bot: 20, deco: ['EAN50', 'O2'], vb: 24 }, null], [{ dep: 40, bot: 20, circ: 'ccr', bail: 1, vb: 10 }, null], [{ dep: 60, bot: 15, o2: .1, he: .7 }, null], [{ dep: 30, bot: 15, deco: [] }, 'rien'], [{ dep: 40, bot: 20, circ: 'ccr', bail: 0 }, 'rien']].map(async ([etat, manque]) => {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat), P = { ...base, ...etat }, q = p.locator('.ttq[data-tip=tip-perte]');
+    assert.equal(await q.count(), manque === 'rien' ? 0 : 1, ou);
+    if (manque !== 'rien') {
+      await q.click(); await calme(p); const t = (await p.locator('#tip-perte').innerText()).replace(/\u00a0/g, ' ');
+      const ligne = d => t.split('\n').find(l => l.startsWith(d));
+      const gaz = P.circ === 'ccr' ? { name: 'CCR', ccr: 1, sp: P.sph, o2: P.o2, he: P.he } : { name: 'fond', o2: P.o2, he: P.he }, opt = P.circ === 'ccr' ? { ascBottom: { name: 'bail', o2: P.bo2, he: P.bhe }, desc: { gas: { ...gaz, sp: P.spl }, sw: P.spsw } } : {}, total = s => /aucun palier/.test(s) ? 0 : +s.match(/: (\d+) min de paliers?/)[1];
+      const r = M.simulate(P.dep, P.bot, .85, .85, gaz, [], { vdesc: 20, ...opt }); // la même plongée, simulée sans gaz de déco
+      assert.equal(total(ligne('Sans')), r.plan.stops.reduce((s, x) => s + x.m, 0), ou + t);
+      let L = 0; for (let i = r.endBottom + 1; i < r.S.length; i++) L += (r.S[i].t - r.S[i - 1].t) * (M.pAmb(r.S[i].d) + M.pAmb(r.S[i - 1].d)) / 2;
+      L = P.circ === 'ccr' ? (L + P.rbt * M.pAmb(P.dep)) * P.sacb * P.rbf * P.rbn : L * P.sacd;
+      assert.ok(Math.abs(+t.match(/il faut (\d+) L/)[1] - L) <= 1.01, `${ou} : ${L} L`);
+      const [, faut, reste] = t.match(/il faut (\d+) L.*? (\d+) :/); assert.equal(/il manque/.test(t), +faut > +reste, ou + t); if (manque !== null) assert.equal(/il manque/.test(t), manque, ou + t);
+      assert.equal(/hypoxie/.test(t), P.o2 < .15, ou);
+    }
+    if (etat.dep === 22) {
+      const r = M.simulate(22, 29, .85, .85, { name: 'Air', o2: .21, he: 0 }, [{ name: 'EAN50', o2: .5, he: 0, sw: 21 }], { vdesc: 20 });
+      await regler(p, 'cur', Math.round((r.endBottom - 2) / (r.S.length - 1) * 1000)); await calme(p); assert.match(await p.locator('#r-tts-n').innerText(), /avec gaz de déco/);
+      await p.click('.ttq[data-tip=stopwhy]'); await calme(p); assert.match((await p.locator('#stopwhy').innerText()).replace(/\u00a0/g, ' '), /Ce temps compte sur EAN50\. Si vous ne pouviez plus l'utiliser, il faudrait déjà \d+ min de palier à 3 m, sur votre bloc de fond/);
+    }
+    await saine(p, erreurs, ou); await ctx.close();
+  }));
 });
 
 test('blocs : le repère jaune et les alertes disent la même chose que le verdict', async () => {
@@ -549,14 +575,7 @@ test('blocs : le repère jaune et les alertes disent la même chose que le verdi
     ...['rb', 't', 's'].flatMap(meth => [[10, false], [60, true]].map(([bot, corail]) => lire({ dep: 30, bot, meth }, async p => {
       await regler(p, 'cur', curseur(30, bot, [], r => r.endBottom - 3)); await calme(p);
       assert.equal(await p.locator('#r-gas').evaluate(e => e.parentNode.classList.contains('cor')), corail, `${meth}, ${bot} min`);
-    }))),
-    // Fenêtre où le NDL vaut 0 sans palier prévu : dite dans la case et dans la fiche.
-    lire({ dep: 30, bot: 15, deco: ['EAN50'], sel: 1 }, async p => {
-      await regler(p, 'cur', curseur(30, 15, [{ name: 'EAN50', o2: .5, he: 0, sw: 21 }], r => r.S.findIndex(s => s.d === 30 && s.ndl === 0 && !s.deco) + 2)); await calme(p);
-      assert.equal(await p.locator('#r-tts').innerText(), '0 min'); assert.match(await p.locator('#r-tts-n').innerText(), /sans gaz de déco/);
-      await p.click('.ttq[data-tip=stopwhy]'); await calme(p);
-      assert.match((await p.locator('#stopwhy').innerText()).replace(/\u00a0/g, ' '), /calculé sans gaz de déco\. Avec EAN50 dès 21 m, la remontée directe reste permise/);
-    })
+    })))
   ]);
   assert.deepEqual([...verdicts].sort(), [false, true]);
 });

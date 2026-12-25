@@ -6,8 +6,12 @@ const PLANK = { est: 'si vous remontez maintenant, premier palier', now: 'palier
 /* Palier à l'instant affiché : plafond du moment arrondi aux 3 m supérieurs, sans rien prévoir de la suite.
    0 tant que la remontée directe reste permise au GF High. */
 const stopNow = s => s.ndl !== null && !s.deco ? 0 : Math.ceil(s.ceilM / 3 - 1e-9) * 3;
-/* Premier changement de gaz, ou de setpoint, de la remontée. */
-const passage = () => { const g = sim.G.list[0]; return `${g.ccr ? 'le setpoint ' + spf(g.sp) : g.name} dès ${g.sw} m`; };
+/* Le temps sans palier compte sur les gaz de déco : ce que deviendrait la remontée, à cet instant, si on les perdait. */
+function perteIci(s) {
+  const l = blocsDeco(); if (!l.length) return '';
+  const p = planSansDeco({ n: s.Tn, h: s.Th }, s.d);
+  return ` Ce temps compte sur ${l.map(g => g.name).join(' et ')}.` + (p.stops.length ? ` Si vous ne pouviez plus ${l.length > 1 ? 'les ' : "l'"}utiliser, il faudrait déjà ${paliersTxt(p)}, sur votre ${st.circ === 'ccr' ? 'bailout de fond' : 'bloc de fond'}.` : '');
+}
 const ceilTxt = c => c >= 0.05 ? f(c, 1) + ' m' : c > 0 ? '&lt; 0,1 m' : 'aucun';
 /* Explication de l'encadré pour un débutant : [phrase courte, question du bouton, étapes]. Les chiffres viennent du moteur à l'instant affiché. */
 function stopWhy(s, sn, same, bottom, min) {
@@ -30,7 +34,7 @@ function stopWhy(s, sn, same, bottom, min) {
       return [`${s.ceilM > 0 ? `Il y a un plafond (${C}), mais la` : 'La'} remontée directe reste permise : à l'arrivée en surface, la limite du GF High (${st.hi} %) est respectée.`, ask, [
         s.ceilM > 0 ? `<b>Maintenant</b>, à ${here}, il y a un plafond à ${C}. Il est calculé avec le GF Low (${st.lo} %).${st.lo < st.hi ? ` Dès que vous remontez sans palier, l'appli passe au GF High (${st.hi} %) : ce plafond change donc d'un coup.` : ''}` : now,
         `<b>Si vous remontez maintenant</b>, vos tissus respectent la limite en arrivant en surface (GF High, ${st.hi} %) : la remontée directe est permise.`,
-        s.ndl > 0 ? `<b>Si vous restez</b>, vos tissus continuent à se charger. Il reste ${s.ndl >= 99 ? 'plus de 99' : s.ndl} min à cette profondeur avant qu'un palier devienne obligatoire${sansDeco() ? ` (calcul ${sansDeco()})` : ''}.` : sansDeco() ? `<b>Si vous restez</b>, un palier deviendra bientôt obligatoire. Le temps sans palier (NDL) affiche déjà 0 min, car il est calculé ${sansDeco()}. Avec ${passage()}, la remontée directe reste permise pour l'instant.` : '<b>Si vous restez</b> une minute de plus à cette profondeur, un palier deviendra obligatoire.']];
+        (s.ndl > 0 ? `<b>Si vous restez</b>, vos tissus continuent à se charger. Il reste ${s.ndl >= 99 ? 'plus de 99' : s.ndl} min à cette profondeur avant qu'un palier devienne obligatoire.` : '<b>Si vous restez</b> une minute de plus à cette profondeur, un palier deviendra obligatoire.') + perteIci(s)]];
     }
     const ask = `Pourquoi ${sn} m ?`;
     if (p.k === 'now') return ['C\'est aussi le palier prévu dans le plan.', ask, [now, `<b>Il reste ${min(p.m)}</b> à attendre, le temps de pouvoir monter ${to(p.d - 3)}.`]];
@@ -84,7 +88,7 @@ function stopBox(s) {
   const same = (p ? p.d : 0) === sn, bottom = s.ndl !== null;
   const ceil = s.ceilM > 0 ? `plafond : ${ceilTxt(s.ceilM)} (${id(s.lead)})${sn ? ', arrondi aux 3 m supérieurs' : ''}` : 'aucun plafond';
   const dur = !p ? '' : p.k === 'now' ? `reste ${min(p.m)}` : `pendant ${min(p.m)}`;
-  const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : `temps sans palier (NDL) épuisé à cette profondeur${sansDeco() ? ` (calcul ${sansDeco()})` : ''}`;
+  const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : 'temps sans palier (NDL) épuisé à cette profondeur';
   const sub = !same ? ceil : sn ? `${dur} · ${ceil}` : bottom && s.d > 0 ? ndl : ceil;
   const [why, ask, steps] = stopWhy(s, sn, same, bottom, min);
   const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && a.lead !== s.lead ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;

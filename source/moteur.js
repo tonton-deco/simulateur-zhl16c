@@ -144,10 +144,10 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
   return { stops, first, tts: t, arr: { c: arr.ceilM, lead: arr.lead } }; // arr : plafond du plongeur en arrivant au premier palier
 }
 
-/* Temps restant sans palier à profondeur constante d (GF High, remontée sur le gaz de fond).
-   Les gaz de déco ne sont pas comptés : il peut donc valoir 0 alors que planAscent, qui les compte, ne prévoit encore aucun palier. */
-function ndlAt(T, d, gfHi, g, ga = g, va = VITESSES.buhlmann) {
-  const ok = U => okAt(monteeSeg(U, d, 0, ga, va), 0, gfHi);
+/* Temps restant sans palier à profondeur constante d : minutes que l'on peut encore passer ici avant que planAscent prévoie un palier.
+   Même règle que le plan, gaz de déco compris : il tombe à 0 quand le premier palier apparaît. */
+function ndlAt(T, d, gfLo, gfHi, g, G, bottom) {
+  const ok = U => !planAscent(U, d, gfLo, gfHi, G, bottom).stops.length;
   if (!ok(T)) return 0;
   let U = T, n = 0;
   while (n < 99) { const V = seg(U, d, d, 1, g); if (!ok(V)) break; U = V; n++; }
@@ -283,7 +283,7 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
       const p = planAscent(U, s.d, gfLo, gfHi, G, asc0);
       s.tts = p.tts; s.deco = p.stops.length > 0;
       s.stop = p.stops.length ? { d: p.stops[0].d, m: p.stops[0].m, k: 'est', arr: p.arr } : null;
-      s.ndl = s.deco ? 0 : ndlAt(U, s.d, gfHi, s.gas, asc0, G.va);
+      s.ndl = s.deco ? 0 : ndlAt(U, s.d, gfLo, gfHi, s.gas, G, asc0);
     } else { s.tts = t - s.t; s.deco = plan.stops.length > 0 && s.t < t - fin3m; s.ndl = null; s.stop = nextStop(s); }
   }
   const relays = [];
