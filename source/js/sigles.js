@@ -19,7 +19,7 @@
     for (const n of nodes) {
       re.lastIndex = 0; if (!re.test(n.data)) continue;
       const unit = n.parentElement.closest(UNIT) || document.body;
-      const used = new Set([...unit.querySelectorAll('.sig')].filter(s => s.closest(UNIT) === unit).map(s => s.dataset.s));
+      const used = new Set([...unit.querySelectorAll('.sig')].filter(s => s.closest(UNIT) === unit && !s.closest('button')).map(s => s.dataset.s));
       const txt = n.data, frag = document.createDocumentFragment(); let last = 0, hit = false, m;
       re.lastIndex = 0;
       while ((m = re.exec(txt))) {

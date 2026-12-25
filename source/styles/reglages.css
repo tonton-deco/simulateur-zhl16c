@@ -14,7 +14,7 @@ button .sig:hover,button .sig[aria-expanded="true"]{color:inherit}button .sig:fo
 #sigpop::before{content:"";position:absolute;left:var(--ax,20px);border:7px solid transparent}
 #sigpop.dn::before{top:-7px;border-top:0;border-bottom-color:#eaf7ff}
 #sigpop.up::before{bottom:-7px;border-bottom:0;border-top-color:#eaf7ff}
-#sigpop b{color:#0b6cb8}#sigpop p{margin:0}
+dd .refs,#sigpop .refs{display:block;margin-top:4px}#sigpop .refs{color:#3b6a96}#sigpop .refs a{color:#0b5cad}#sigpop b{color:#0b6cb8}#sigpop p{margin:0}
 #sigpop .all{display:inline-block;margin-top:6px;color:#0b6cb8;font-weight:600;font-size:14px}
 .ptitle{margin:0 0 4px}.ptxt{margin:0 0 6px;font-size:15px;max-width:none}
 #backbtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:900;min-height:44px;padding:0 18px;border-radius:22px;background:var(--yel);color:#0b2540;font:700 16px var(--hd);box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap}

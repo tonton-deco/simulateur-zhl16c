@@ -43,6 +43,7 @@ async function saine(p, erreurs, ou) {
   assert.deepEqual({ ...v, erreurs }, { faux: null, svg: undefined, vide: [], large: 0, erreurs: [] }, ou);
 }
 const regler = (p, id, v) => p.locator('#' + id).evaluate((e, x) => { e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, String(v));
+const BORD = { position: { x: 20, y: 22 } }; // « Recycleur CCR (PpO₂ constante) » : à côté des deux sigles, qui ouvrent leur définition
 const lireEtat = p => p.evaluate(() => JSON.parse(localStorage.getItem('zhl16c-sim-v1')));
 const paliersAffiches = p => p.locator('#stops .st').evaluateAll(l => l.map(e => e.dataset.d + '/' + parseInt(e.querySelector('.r').textContent, 10)).join(' '));
 
@@ -89,14 +90,16 @@ for (const [nom, options] of Object.entries(ECRANS)) {
     await p.locator('.sig:visible').first().click(); assert.ok(await p.isVisible('#sigpop')); await saine(p, erreurs, 'sigle'); await p.keyboard.press('Escape');
     for (const q of await p.locator('.read .q:visible, .read2 .q:visible').all()) { await q.click(); await calme(p); await saine(p, erreurs, 'lien « ? »'); if (await p.isVisible('#backbtn')) await p.click('#backbtn'); }
 
-    // « CCR » souligné dans le bouton : sa définition s'ouvre sans changer de circuit, à la souris ou au doigt comme au clavier
-    const circuit = (await lireEtat(p)).circ, ccr = p.locator('#circ .sig');
-    for (const ouvre of [() => ccr.click(), () => ccr.press('Enter'), () => ccr.press('Space')]) {
-      await ouvre(); assert.match(await p.innerText('#sigpop'), /recycleur à circuit fermé/); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, 'définition de CCR'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#sigpop'));
+    // « CCR » et « PpO₂ » soulignés dans le bouton : la définition s'ouvre, avec son renvoi au support, sans changer de circuit, à la souris ou au doigt comme au clavier
+    const circuit = (await lireEtat(p)).circ;
+    for (const [sigle, sens] of [['CCR', /recycleur à circuit fermé[^]*§ 7\.3/], ['PpO₂', /loi de Dalton[^]*§ 1\.4/]]) {
+      const el = p.locator(`#circ .sig[data-s="${sigle}"]`);
+      for (const ouvre of [() => el.click(), () => el.press('Enter'), () => el.press('Space')]) {
+        await ouvre(); assert.match(await p.innerText('#sigpop'), sens); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, 'définition de ' + sigle); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#sigpop'));
+      }
     }
-
-    if (options.hasTouch) { // un doigt au milieu du bouton, juste à côté du sigle, choisit bien le recycleur
-      const c = await p.locator('#circ [data-c=ccr]').boundingBox(); await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2);
+    if (options.hasTouch) for (const cote of [-6, 6]) { // un doigt posé tout près d'un sigle choisit bien le recycleur
+      const c = await p.locator(`#circ .sig[data-s="${cote < 0 ? 'CCR' : 'PpO₂'}"]`).boundingBox(); await p.touchscreen.tap(cote < 0 ? c.x + cote : c.x + c.width + cote, c.y + c.height / 2);
       assert.equal((await lireEtat(p)).circ, 'ccr'); assert.ok(!await p.isVisible('#sigpop')); await p.click('#circ [data-c=oc]');
     }
 
@@ -108,7 +111,7 @@ for (const [nom, options] of Object.entries(ECRANS)) {
     assert.ok(await p.locator('#cmptab tbody tr').count() >= 10); await p.click('#cmpbtn');
 
     // Recycleur et bailout
-    await p.click('#circ [data-c=ccr]'); await saine(p, erreurs, 'CCR');
+    await p.click('#circ [data-c=ccr]', BORD); await saine(p, erreurs, 'CCR');
     await p.click('#bail [data-b="1"]'); await saine(p, erreurs, 'bailout'); await p.click('#circ [data-c=oc]');
 
     // Exercices
@@ -126,7 +129,7 @@ test('80 réglages au hasard : rien d\'absurde à l\'écran, et le plan affiché
   const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone), DECO = { EAN50: 50, EAN80: 80, O2: 100 };
   let verifies = 0, avecPaliers = 0;
   for (let k = 0; k < 80; k++) {
-    await p.locator(`#circ [data-c=${alea() < .25 ? 'ccr' : 'oc'}]`).click();
+    await p.locator(`#circ [data-c=${alea() < .25 ? 'ccr' : 'oc'}]`).click(BORD);
     if (await p.isVisible('#bail')) await p.locator('#bail button').nth(alea() < .5 ? 0 : 1).click();
     await p.locator('#gas button').nth(Math.floor(alea() * 7)).click();
     if (await p.isVisible('#deco')) await p.locator('#deco button').nth(Math.floor(alea() * 3)).click();
