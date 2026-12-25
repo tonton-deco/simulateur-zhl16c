@@ -135,7 +135,7 @@ function deuxGaz(gn, gh, c, sens) {
   const dir = g => Math.abs(g) < 0.005 ? 'est à l\'équilibre' : g > 0 ? 'entre' : 'sort', ec = g => Math.abs(g) < 0.005 ? '' : ` (écart de ${g > 0 ? '+' : '−'}${f(Math.abs(g), 2)} bar)`;
   const inverse = gn * gh < 0 && Math.abs(gn) >= 0.005 && Math.abs(gh) >= 0.005, gagne = (gn > 0) === (sens > 0) ? ['l\'azote', 'son écart est nettement plus grand'] : ['l\'hélium', 'il s\'échange environ 2,6 fois plus vite'];
   return `${sens ? (sens > 0 ? 'Se charge : la tension totale du tissu augmente.' : 'Désature : la tension totale du tissu diminue.') : 'Stable : la tension totale du tissu ne change presque pas.'} L'azote ${dir(gn)}${ec(gn)}, avec une période de ${f(c.ht, 1)} min. L'hélium ${dir(gh)}${ec(gh)}, avec une période de ${f(c.hh, 2)} min.`
-    + (inverse ? ` Les deux gaz vont en sens inverse : c'est la contre-diffusion, typique après un changement de gaz. ${sens ? `Ici, ${gagne[0]} l'emporte, car ${gagne[1]}.` : 'Ici, ils se compensent.'}` : '');
+    + (inverse ? ` Les deux gaz vont en sens inverse : c'est la contre-diffusion, surtout marquée après un changement de gaz. ${sens ? `Ici, ${gagne[0]} l'emporte, car ${gagne[1]}.` : 'Ici, ils se compensent.'}` : '');
 }
 function fiche(s, pa) {
   const i = st.sel, c = ZH[i], pn = s.Tn[i], ph = s.Th[i], p = pn + ph, M = s.Ms[i], lim = pa + s.gf * (M - pa);
