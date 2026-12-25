@@ -2,9 +2,9 @@
 const backBtn = (() => { const b = document.createElement('button'); b.type = 'button'; b.id = 'backbtn'; b.hidden = true; b.textContent = '↑ Revenir où j’étais'; document.body.appendChild(b); return b; })();
 let backY = null, backArmed = false, backEl = null, backOff = 0;
 function scrollToEl(t) {
-  const y = Math.max(0, t.getBoundingClientRect().top + scrollY - 8);
+  const libre = cachePar(t), y = Math.max(0, t.getBoundingClientRect().top + scrollY - 8 - libre);
   scrollTo(0, y); const se = document.scrollingElement || document.documentElement; if (Math.abs(se.scrollTop - y) > 2) se.scrollTop = y;
-  if (Math.abs(t.getBoundingClientRect().top) > 40) t.scrollIntoView({ block: 'start' });
+  if (Math.abs(t.getBoundingClientRect().top - libre) > 40) t.scrollIntoView({ block: 'start' });
 }
 function jumpTo(id, from) {
   const t = document.getElementById(id); if (!t) return;

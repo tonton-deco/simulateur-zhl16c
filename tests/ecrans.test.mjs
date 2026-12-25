@@ -270,6 +270,19 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
   }));
 });
 
+for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : la ligne « Plouf ! » reste en haut devant les graphiques et la fiche, puis s'efface`, async () => {
+  const { ctx, p, erreurs } = await ouvrir(options, { etat: { ...MES_REGLAGES, dep: 33, bot: 33, deco: [], o2: .21, he: 0, circ: 'oc', sel: 4 } });
+  const voir = async (id, marge) => { await p.evaluate(([i, m]) => scrollTo(0, document.getElementById(i).getBoundingClientRect().top + scrollY - m), [id, marge]); await calme(p); return p.evaluate(() => { const l = document.getElementById('lect'), r = l.getBoundingClientRect(); return { haut: Math.round(r.top), h: r.height, colle: l.classList.contains('colle'), page: document.documentElement.scrollHeight, places: [...l.querySelectorAll('#play, #cur, .ici')].map(e => { const q = e.getBoundingClientRect(); return [q.left, q.top - r.top, q.width].map(Math.round).join(' '); }) }; }); };
+  const avant = await voir('lect', 200), fiche = await voir('detail', 200);
+  assert.deepEqual([avant.haut, avant.colle, fiche.haut, fiche.colle], [200, false, 0, true]);
+  assert.deepEqual([fiche.h, fiche.places, fiche.page], [avant.h, avant.places, avant.page], 'rien ne change de place quand la ligne se colle');
+  const lire = () => p.evaluate(() => [document.getElementById('p-temps').textContent, document.getElementById('p-prof').textContent, document.querySelector('#detail dl').innerText]), un = await lire();
+  await p.locator('#cur').focus(); for (let i = 0; i < 150; i++) await p.keyboard.press('ArrowRight'); await calme(p);
+  const deux = await lire(); assert.ok(un.every((x, i) => i === 1 || x !== deux[i]), 'les flèches du clavier déplacent le plongeur'); assert.match(deux[0] + deux[1], /^\d+ min[\d,]+ m$/);
+  assert.ok((await voir('dep', 10)).haut <= -60, 'la ligne ne suit pas jusqu\'aux réglages');
+  await saine(p, erreurs, 'ligne en haut'); await ctx.close();
+});
+
 test('gaz dangereux : alerte affichée et lecture interrompue', async () => {
   const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone);
   await regler(p, 'dep', 70); await calme(p);

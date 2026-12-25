@@ -21,9 +21,9 @@ function twoStop() {
   const two = twoBoxes(sim.S[idx()]), fresh = two && !twoBefore; twoBefore = two;
   if (!fresh || st.sel < 0) return;
   const b = document.querySelector('#detail .stopbox'), q = b && b.getBoundingClientRect();
-  if (!q || !q.height || q.bottom < 40 || q.top > innerHeight - 40) return;
+  if (!q || !q.height || q.bottom < 40 + $('lect').offsetHeight || q.top > innerHeight - 40) return;
   pausedAt = st.cur; stop(); render(); keepBoxes(q.top);
-  const m = document.querySelector('.autopause').getBoundingClientRect(); if (m.top < 8) scrollBy({ top: m.top - 8, behavior: 'instant' });
+  const m = document.querySelector('.autopause').getBoundingClientRect(); const libre = 8 + $('lect').offsetHeight; if (m.top < libre) scrollBy({ top: m.top - libre, behavior: 'instant' });
 }
 /* Le message de pause s'insère au-dessus des cases : on compense le défilement pour qu'elles restent au même endroit à l'écran. */
 function keepBoxes(top) {

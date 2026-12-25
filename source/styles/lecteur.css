@@ -1,5 +1,10 @@
 /* Lecteur */
-.player{display:flex;gap:10px;align-items:center;margin-top:8px}
+/* Collée en haut de l'écran pendant qu'on parcourt les graphiques et la fiche (js/lecteur-en-haut.js). */
+.lect{position:sticky;top:0;z-index:5}.lect.colle{background:#041e42;box-shadow:0 4px 14px rgba(0,8,24,.55)}
+.player{display:flex;gap:10px;align-items:center;padding-top:8px;padding-bottom:8px}.vitesse{padding-top:0;padding-bottom:18px}
+.ici{flex:none;font:600 16px/1.3 var(--hd);font-variant-numeric:tabular-nums;white-space:nowrap}.ici .gab+.gab{color:var(--aqua)}
+.suite :is(button,a,input,summary,.sig){scroll-margin-top:76px}
+.colle #curfx .ouft{bottom:auto;top:calc(100% + 3px)}.colle #curfx .ouft::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
 button{font:600 16px Barlow,sans-serif;color:var(--ink);background:var(--line);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 button.on{background:var(--aqua);color:var(--deep)}
 /* Action secondaire : contour jaune, rempli quand elle est en cours. Le jaune plein reste à « Plouf ! » et aux modes. */
