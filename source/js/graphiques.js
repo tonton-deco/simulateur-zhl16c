@@ -87,8 +87,11 @@ function drawCeils(s, pa, sb) {
   svg.innerHTML = o;
 }
 
+/* Hélium respiré à un moment ou à un autre de la plongée r (fond, diluant ou bailout). */
+const avecHelium = r => !!r && r.S.some(s => s.gas.he > 0);
 function setMode() {
-  $('b-title').textContent = st.mode === 'c' ? 'Plafond de chaque compartiment (m)' : "Tension des gaz inertes, N₂ + He (bar)";
+  $('b-title').textContent = st.mode === 'c' ? 'Plafond de chaque compartiment (m)' : avecHelium(sim) || avecHelium(simB) ? 'Tension des gaz inertes, N₂ + He (bar)' : 'Tension du gaz inerte, N₂ (bar)';
+  $('key-he').hidden = !avecHelium(sim); // violet = hélium de la plongée A ; celui de B est en orange clair
   $('key-t').hidden = st.mode === 'c'; $('key-c').hidden = st.mode !== 'c';
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === st.mode));
 }

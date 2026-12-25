@@ -495,6 +495,16 @@ test('cadres : réglages et résultats se distinguent, et chaque cadre a son rô
   await saine(p, erreurs, 'cadres'); await ctx.close();
 });
 
+test('hélium : « + He » et sa pastille seulement si la plongée en contient', async () => {
+  const B = he => ({ circ: 'oc', o2: .21, he, deco: [], lo: 30, hi: 70 }), tri = { o2: .18, he: .45 };
+  await Promise.all([[{}, false, false], [tri, true, true], [{ circ: 'ccr', bail: 0, ...tri }, true, true], [{ circ: 'ccr', bail: 0, bo2: .18, bhe: .45 }, false, false], [{ circ: 'ccr', bail: 1, bo2: .18, bhe: .45 }, true, true],
+    [{ cmp: 1, B: B(0) }, false, false], [{ cmp: 1, B: B(.35) }, true, false]].map(async ([etat, titre, pastille]) => {
+    const { ctx, p, erreurs } = await ouvrir({}, { etat: { dep: 50, bot: 20, mode: 't', circ: 'oc', o2: .21, he: 0, ...etat } });
+    assert.equal(/\+ He/.test(await p.innerText('#b-title')), titre, JSON.stringify(etat)); assert.equal(await p.isVisible('#key-he'), pastille, JSON.stringify(etat));
+    assert.deepEqual(erreurs, []); await ctx.close();
+  }));
+});
+
 test('PpO₂ trop haute, bloc de déco et bailout trop petits : la question apparaît quand il faut', async () => {
   const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, circ: 'oc', deco: [], o2: .21, he: 0, dv: {}, dp: {}, vd: 7, pd: 200 };
   await Promise.all([

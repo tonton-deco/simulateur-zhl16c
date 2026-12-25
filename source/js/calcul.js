@@ -29,7 +29,7 @@ function recompute() {
   $('gfnote').hidden = !(st.lo < st.hi && !(st.he > 0));
   sim = build(st);
   simB = st.cmp ? build(stB()) : null;
-  gasPlan();
+  setMode(); gasPlan();
   renderPlan(); renderTrop(); renderCmp(); relever(); liberer(); render(); parcCheck();
 }
 

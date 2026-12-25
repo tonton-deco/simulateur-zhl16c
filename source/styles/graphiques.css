@@ -27,3 +27,4 @@ svg text{font:13px Barlow,sans-serif;fill:var(--mut)}
 /* Titre de cadre en bandeau, comme au tableau de bord : toute la largeur, sans couvrir le contour du cadre. */
 .box>.bandt{margin:-10.5px -10.5px 12px;padding:9px 12px 8px 10.5px;border-radius:12.5px 12.5px 0 0;font-size:16px;border-bottom:1px solid var(--line)}
 .box.reg>.bandt{border-bottom-color:#4a86c9}
+.box>.vidhead.bandt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:37px;box-sizing:border-box;padding-top:4px;padding-bottom:4px}.vidhead.bandt h2{font:inherit;margin:0}.vidhead.bandt .vid{text-transform:none;letter-spacing:0;padding-top:4px;padding-bottom:4px}
