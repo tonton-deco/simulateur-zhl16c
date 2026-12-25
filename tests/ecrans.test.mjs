@@ -123,6 +123,8 @@ for (const [nom, options] of Object.entries(ECRANS)) {
     await p.click('#circ [data-c=ccr]'); await saine(p, erreurs, 'CCR');
     await p.locator('#bail').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await calme(p);
     const haut = async () => { await calme(p); await p.waitForTimeout(200); return p.evaluate(() => [document.querySelector('#bail').getBoundingClientRect().top, ...['#circ', '#gas', '#bail'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY)]); };
+    // Calculs de la fiche ouverts : leur longueur dépend des gaz, mais le bouton touché reste sous le doigt. Fermés, rien ne bouge du tout.
+    if (await p.isVisible('#calc-fiche')) { const y = (await haut())[0]; for (const b of [1, 0]) { await p.click(`#bail [data-b="${b}"]`); assert.ok(Math.abs((await haut())[0] - y) < 2, 'calculs ouverts : le bouton du bailout bouge'); } await p.locator('[data-calc=calc-fiche]').evaluate(e => e.click()); await calme(p); await p.locator('#bail').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); }
     const boucle = await haut(); await p.click('#bail [data-b="1"]'); const secours = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - secours[i]) < 2), `le choix du bailout fait bouger la page : ${boucle} puis ${secours}`);
     assert.ok(await p.isVisible('#bo.bail #bgas') && await p.isVisible('#bo.bail #deco') && await p.isDisabled('#spd'), 'réglages du bailout regroupés'); await saine(p, erreurs, 'bailout');
     await p.click('#bail [data-b="0"]'); const retour = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - retour[i]) < 2), `le retour sur la boucle fait bouger la page : ${boucle} puis ${retour}`); assert.ok(await p.isHidden('#bgas') && await p.isEnabled('#spd')); await p.click('#bail [data-b="1"]'); await p.click('#circ [data-c=oc]');
@@ -253,6 +255,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
   const base = { ...MES_REGLAGES, deco: [], o2: .21, he: 0, circ: 'oc', vit: 1, sel: 4 };
   await Promise.all([{ dep: 61, bot: 22, lo: 85, hi: 85 }, { dep: 40, bot: 20, lo: 30, hi: 85 }, { dep: 70, bot: 20, o2: .18, he: .45, deco: ['EAN50'] }, { dep: 60, bot: 20, circ: 'ccr', bail: 1, o2: .18, he: .45 }].map(async etat => {
     const { ctx, p, erreurs } = await ouvrir(options, { etat: { ...base, ...etat } });
+    if (etat.dep !== 40) await p.click('[data-calc=calc-fiche]');
     // La lecture est avancée pas à pas, sans attendre l'horloge.
     const bouge = await p.evaluate(() => {
       let pas; window.setInterval = f => { pas = f; return -1; };
@@ -260,7 +263,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
       for (let n = 0; +cur.value < 1000 && n < 600; n++) {
         if (!document.getElementById('stopdlg').hidden) document.getElementById('stopdlg-go').click(); else if (!/Pause/.test(play.textContent)) play.click();
         pas(); if (document.querySelector('.autopause')) continue;
-        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, .stopbox>*, #detail .ttx, #detail .tt-say').forEach((e, i) => {
+        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, #calc-fiche>*, #calc-fiche li, .stopbox>*, #detail .ttx, #detail .tt-say').forEach((e, i) => {
           const r = e.getBoundingClientRect(); (vus[i] = vus[i] || new Set()).add([e.className.split?.(' ')[0], r.left, r.top + scrollY, r.width, r.height].map(x => typeof x === 'number' ? Math.round(x) : x === 'sb-vide' ? '' : x).join(' '));
         });
       }
@@ -605,6 +608,42 @@ test('« Voir le calcul » : chaque chiffre affiché se retrouve à la main', as
     await saine(p, erreurs, ou); await ctx.close();
   }
   assert.deepEqual([...vus].sort(), ['bars', 'litres', 'moyenne', 'pression', 'rock bottom', 'étape', 'tiers', 'demi-tour'].sort());
+});
+
+test('fiche, « Voir le calcul » : chaque ligne se refait à la main et tombe sur le chiffre du tableau', async () => {
+  const base = { ...MES_REGLAGES, circ: 'oc', bail: 0, o2: .21, he: 0, deco: [], sel: 0 }, formes = new Set();
+  await Promise.all([{ dep: 33, bot: 33, lo: 30, hi: 80 }, { dep: 18, bot: 20, lo: 85, hi: 85, sel: 4 }, { dep: 60, bot: 20, o2: .18, he: .45, deco: ['EAN50', 'O2'], lo: 30, hi: 70, sel: 2 }, { dep: 50, bot: 20, circ: 'ccr', o2: .18, he: .45, sph: 1.3, spl: .7, spsw: 10, spd: 1.3, sel: 1 }, { dep: 66, bot: 15, circ: 'ccr', sph: .9, spl: .7, spsw: 10, spd: .9, sel: 8 }].map(async etat => {
+    const { ctx, p, erreurs } = await ouvrir({}, { etat: { ...base, ...etat } }); await p.click('[data-calc=calc-fiche]');
+    const lus = await p.evaluate(async () => { const c = document.getElementById('cur'), l = [];
+      for (let v = 0; v <= 1000; v = v < 60 ? v + 6 : v + 47) { c.value = Math.min(1000, v); c.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok))));
+        const table = {}; document.querySelectorAll('#detail .chif').forEach(b => { table[b.dataset.cl] ??= b.textContent; });
+        l.push({ v, table, lignes: [...document.querySelectorAll('#calc-fiche li')].map(li => { const d = li.cloneNode(true); d.querySelector('.cf-f').remove(); d.querySelectorAll('sup').forEach(e => { e.textContent = '**(' + e.textContent + ')'; }); d.querySelectorAll('br').forEach(e => e.replaceWith('\n')); return [li.id.slice(3), d.textContent, d.querySelector('.yel').textContent, li.querySelector('.cf-f').textContent]; }) }); }
+      return l; });
+    const nb = x => +x.replace(/\s|bar|m$|%/g, '').replace(',', '.').replace('−', '-').replace('+', '');
+    for (const { v, table, lignes } of lus) {
+      assert.equal(lignes.length, 13);
+      for (const [k, texte, fin, formule] of lignes) {
+        const ou = `${JSON.stringify(etat)}, instant ${v} : ${texte}`; formes.add(k + ' ' + formule.replace(/[\d,]+/g, '0').slice(0, 40));
+        for (const seg of texte.split('\n')) for (const [, calcul, resultat] of seg.matchAll(/([(\d−][^=;]*[×÷−+][^=;]*)= ([+−]?\d+(?:,\d+)?)/g)) {
+          const e = calcul.replace(/\u00a0/g, ' ').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2'); assert.match(e, /^[\d.()*/+ -]+$/, ou);
+          const fait = Function(`return ${e}`)(); assert.ok(Math.abs(fait - nb(resultat)) <= (k === 'plaf' ? .051 : k === 'g99' || k === 'surf' ? .0025 : .0016), `${ou} : ${fait}`);
+        }
+        if (table[k] && k !== 'ab') assert.equal(fin.replace(/\s/g, ' '), table[k].replace(/\s/g, ' '), ou);
+      }
+    }
+    await saine(p, erreurs, JSON.stringify(etat)); await ctx.close();
+  }));
+  for (const f of ['t Au départ', 't T₀', 'gf GF Low', 'gf GF High −', 'gf GF High :', 'pi Setpoint', 'pi Le diluant', 'pi (Pamb', 'pi (part']) assert.ok([...formes].some(x => x.replace(/\u00a0/g, ' ').startsWith(f)), `${f} jamais rencontré : ${[...formes].filter(x => x.startsWith(f.slice(0, 2)))}`);
+});
+
+test('fiche : toucher un chiffre ouvre son calcul, le surligne et le montre', async () => {
+  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, sel: 3 } });
+  assert.equal(await p.isVisible('#calc-fiche'), false);
+  for (const k of ['t', 'm', 'surf']) {
+    await p.click(`#detail .chif[data-cl=${k}] >> nth=0`); await calme(p);
+    assert.deepEqual(await p.locator('#calc-fiche li.vu').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [e.id, r.top >= document.getElementById('lect').offsetHeight, r.bottom <= innerHeight]; })), [['cl-' + k, true, true]]);
+  }
+  await p.click('[data-calc=calc-fiche]'); await calme(p); assert.equal(await p.isVisible('#calc-fiche'), false); await saine(p, erreurs, 'refermé'); await ctx.close();
 });
 
 test('cadres : réglages et résultats se distinguent, et chaque cadre a son rôle', async () => {

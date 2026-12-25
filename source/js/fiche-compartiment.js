@@ -118,7 +118,8 @@ function detail(s, pa) {
 /* Rien ne doit bouger pendant « Plouf ! » : chaque partie de la fiche garde la hauteur de sa version la plus haute de la plongée.
    Tous les chiffres y sont remplacés par des 0, les plus larges de la police (un 1 l'est d'un tiers de moins) : sans cela, un mot peut passer à la ligne en cours de lecture.
    Mesuré au lancement, puis seulement si le plan, le compartiment, la largeur ou les bulles ouvertes changent. */
-const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl', formule: '.mform' };
+const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl' };
+['pa', 'pi', 't', 'grad', 'ab', 'm', 'gf', 'lim', 'tol', 'plaf', 'sur', 'g99', 'surf'].forEach(k => { PARTIES['cl-' + k] = '#cl-' + k; });
 let place = '';
 function liberer() { place = ''; Object.keys(PARTIES).forEach(k => $('detail').style.removeProperty('--f-' + k)); }
 function reserver() {
@@ -140,6 +141,59 @@ function deuxGaz(gn, gh, c, sens) {
   return `Le tissu ${c.id} ${sens ? (sens > 0 ? 'se charge : sa tension totale augmente.' : 'désature : sa tension totale diminue.') : 'est stable : sa tension totale ne change presque pas.'} L'azote ${dir(gn)}${ec(gn)}, avec une période de ${f(c.ht, 1)} min. L'hélium ${dir(gh)}${ec(gh)}, avec une période de ${f(c.hh, 2)} min.`
     + (inverse ? ` Les deux gaz vont en sens inverse : c'est la contre-diffusion, surtout marquée après un changement de gaz. ${sens ? `Ici, ${gagne[0]} l'emporte, car ${gagne[1]}.` : 'Ici, ils se compensent.'}` : '');
 }
+/* Nombre avec son signe, « + » compris. */
+const signe = (x, n) => (x >= 0 ? '+' : '−') + f(Math.abs(x), n);
+/* « Voir le calcul » de la fiche : une ligne par chiffre du tableau, dans l'ordre où ils s'enchaînent. Le calcul avec les valeurs du moment, puis la formule.
+   Les valeurs de départ ont une décimale de plus que les résultats : refait à la main, un calcul retombe juste, au dernier chiffre près. */
+let calcLigne = '';
+const court = (x, n) => { const s = f(x, n); return (n ? s.replace(/,?0+$/, '') : s).replace('-', '−'); };
+function calculs(s, v) {
+  const S = sim.S, i = S.indexOf(s), c = ZH[st.sel], g = s.gas, q = x => f(x, 4).replace('-', '−'), PA = 'P<sub>amb</sub>', deci = x => court(x, 4).replace(/^(\d+)$/, '$1,00').replace(/,(\d)$/, ',$10'), gf = deci(s.gf), w = `(${q(v.pa)} − 0,0627)`;
+  const ligne = (k, nom, calc, formule) => `<li id="cl-${k}" class="${calcLigne === k ? 'vu' : ''}" style="min-height:var(--f-cl-${k},0)"><b>${nom}</b> ${k === 'ab' && v.tx ? ':<br>' : '= '}${[].concat(calc).join('<br>')}<span class="cf-f">${formule}</span></li>`;
+  const res = (x, u = 'bar') => `<b class="yel">${x.replace('-', '−')}${u && ' ' + u}</b>`;
+  // Gaz inerte inspiré
+  const fn = 1 - g.o2 - g.he, fi = 1 - g.o2, part = v.tx ? ` ; dont N₂ ${q(v.ip.n)} et He ${q(v.ip.h)}` : '', sec = v.pa - PH2O;
+  let insp1, insp2;
+  if (!g.ccr) { insp1 = v.tx ? `(${court(fn, 2)} + ${court(g.he, 2)}) × ${w} = ${res(f(v.pi, 3))}${part}` : `${court(fn, 2)} × ${w} = ${res(f(v.pi, 3))}`; insp2 = `(part de ${v.tx ? 'N₂ et de He' : 'N₂'} dans ${g.name === 'Air' ? 'l\'air' : g.name}) × (${PA} − vapeur d'eau des poumons)`; }
+  else if (sec <= g.sp) { insp1 = res(f(0, 3)) + part; insp2 = `Setpoint de ${spf(g.sp)} bar impossible à atteindre si près de la surface : boucle en O₂ pur, donc sans gaz inerte`; }
+  else if (fi * sec < sec - g.sp) { insp1 = `${court(fi, 2)} × ${w} = ${res(f(v.pi, 3))}${part}`; insp2 = `Le diluant seul dépasse déjà le setpoint : (part de gaz inerte du diluant) × (${PA} − vapeur d'eau)`; }
+  else { insp1 = `${w} − ${court(g.sp, 2)} = ${res(f(v.pi, 3))}${part}`; insp2 = `(${PA} − vapeur d'eau) − setpoint${v.tx ? ', réparti comme dans le diluant' : ''}`; }
+  // Tension : depuis le début du séjour à cette profondeur sur ce gaz, sinon depuis le pas de calcul précédent
+  let t1, t2;
+  if (!i) { t1 = `0,79 × (1,013 − 0,0627) = ${res(f(v.p, 3))}`; t2 = 'Au départ, le tissu est à l\'équilibre avec l\'air respiré en surface'; }
+  else {
+    let j = i; while (j > 0 && S[j - 1].d === s.d && S[j].sg === s.sg) j--;
+    const pas = j === i, r = S[pas ? i - 1 : j], dt = s.t - r.t, a = insp(s.sg, pAmb(r.d)), b = insp(s.sg, v.pa), un = (T0, x, demi, dec, fin, nom) => `${nom}${q(T0)} + (${q(x)} − ${q(T0)}) × (1 − 2<sup>−${court(dt, 4)} ÷ ${f(demi, dec)}</sup>) = ${fin}`;
+    const N2 = un(r.Tn[st.sel], (a.n + b.n) / 2, c.ht, 1, v.tx ? q(v.pn) : res(f(v.p, 3)), v.tx ? 'N₂ : ' : '');
+    t1 = v.tx ? [`${q(v.pn)} + ${q(v.ph)} = ${res(f(v.p, 3))}`, N2, un(r.Th[st.sel], (a.h + b.h) / 2, c.hh, 2, q(v.ph), 'He : ')] : N2;
+    t2 = 'T₀ + (P inspirée − T₀) × (1 − 2<sup>−t ÷ T½</sup>), t en minutes. ' + (pas
+      ? `T₀ : tension ${Math.round(dt * 60)} s plus tôt, au pas de calcul précédent. P inspirée : moyenne sur ce pas, car la profondeur change.`
+      : `T₀ : tension au début de ces ${court(dt, 1)} min à ${court(s.d, 1)} m, ${s.sg.ccr ? `sur la boucle (${s.sg.name})` : s.sg.name === 'Air' ? 'à l\'air' : 'avec ' + s.sg.name}.`);
+  }
+  // GF à cet instant : le même choix que dans le plan
+  const rampe = i > sim.endBottom && sim.plan.first && s.d < sim.plan.first - 1e-9, lo = st.lo / 100, hi = st.hi / 100;
+  const gf1 = rampe ? `${deci(hi)} − (${deci(hi)} − ${deci(lo)}) × ${court(s.d, 2)} ÷ ${sim.plan.first} = ${res(gf, '')}, soit ${court(s.gf * 100, 1)} %` : `${res(gf, '')}, soit ${court(s.gf * 100, 1)} %`;
+  const gf2 = rampe ? 'GF High − (GF High − GF Low) × profondeur ÷ profondeur du premier palier' : i > sim.endBottom && !sim.plan.first ? 'GF High : la remontée se fait sans palier' : 'GF Low, jusqu\'au premier palier';
+  const pc = x => f(x, 4).replace('-', '−'), T = v.tx ? 'tension totale' : 'tension', brut = (v.tolb - PS) * 10;
+  return `<ol>${[
+    ligne('pa', PA, `${court(s.d, 3)} ÷ 10 + 1,013 = ${res(f(v.pa, 3))}`, 'Pression ambiante : profondeur ÷ 10 + pression de l\'air en surface'),
+    ligne('pi', v.tx ? 'P inerte inspirée' : 'PpN₂ inspirée', insp1, insp2),
+    ligne('t', v.tx ? 'Tension N₂ + He' : 'Tension N₂', t1, t2),
+    ligne('grad', 'Gradient', `${q(v.pi)} − ${q(v.p)} = ${res(signe(v.grad, 3))}`, `${v.tx ? 'P inerte' : 'PpN₂'} inspirée − ${T}`),
+    ligne('ab', 'a et b', v.tx ? [`a = (${q(c.a)} × ${q(v.pn)} + ${q(c.ah)} × ${q(v.ph)}) ÷ ${q(v.p)} = ${res(q(v.ea), '')}`, `b = (${q(c.b)} × ${q(v.pn)} + ${q(c.bh)} × ${q(v.ph)}) ÷ ${q(v.p)} = ${res(q(v.eb), '')}`] : `${res(q(c.a), '')} et ${res(q(c.b), '')}`,
+      `${v.tx ? 'Valeurs de N₂ et de He, pondérées par leur tension.' : `Valeurs de ${c.id}, fixées par Bühlmann.`} Elles sont dans la ${xc('table des coefficients')}${v.tx ? `, comme la période de He (T½ ${f(c.hh, 2)} min)` : ''}`),
+    ligne('m', xr('x-m', 'Valeur M'), `${q(v.ea)} + ${q(v.pa)} ÷ ${q(v.eb)} = ${res(f(v.M, 3))}`, `a + ${PA} ÷ b (Bühlmann). C'est la tension maximale tolérée à cette pression ambiante`),
+    ligne('gf', 'GF en cours', gf1, gf2),
+    ligne('lim', 'Limite au GF', `${q(v.pa)} + ${gf} × (${q(v.M)} − ${q(v.pa)}) = ${res(f(v.lim, 3))}`, `${PA} + GF × (M − ${PA})`),
+    ligne('tol', 'P amb tolérée', `(${q(v.p)} − ${gf} × ${q(v.ea)}) ÷ (${gf} ÷ ${q(v.eb)} − ${gf} + 1) = ${res(f(v.tolb, 3))}`, `(${T} − GF × a) ÷ (GF ÷ b − GF + 1)`),
+    ligne('plaf', `Plafond de ${c.id} seul`, `(${q(v.tolb)} − 1,013) × 10 = ${v.ce > 0 ? res(ceilTxt(v.ce), '') : `${f(brut, 1).replace('-', '−')} m, donc ${res('aucun', '')}`}`, `(P amb tolérée − pression en surface) × 10${v.ce > 0 ? '' : '. Résultat négatif : la surface est permise'}`),
+    ligne('sur', xr('x-sat', 'Sursaturation'), `${q(v.p)} − ${q(v.pa)} = ${res(signe(v.p - v.pa, 3))}`, `${T} − ${PA}`),
+    ligne('g99', xr('x-gf', 'GF99'), `(${q(v.p)} − ${q(v.pa)}) ÷ (${q(v.M)} − ${q(v.pa)}) = ${pc(s.g99[st.sel] / 100)}, soit ${res(Math.round(s.g99[st.sel]) + '', '%')}`, `(${T} − ${PA}) ÷ (M − ${PA})`),
+    ligne('surf', xr('x-gf', 'SurfGF'), `(${q(v.p)} − 1,013) ÷ (${q(v.ea)} + 1,013 ÷ ${q(v.eb)} − 1,013) = ${pc(s.surf[st.sel] / 100)}, soit ${res(Math.round(s.surf[st.sel]) + '', '%')}`, `La même formule qu'au-dessus, avec la pression de surface (1,013 bar) à la place de ${PA}`)
+  ].join('').replace(/ (?=(?:[;:%]|(?:bar|m|min|s)(?![\wà-ÿ]))(?!=))/g, '\u00a0')}</ol>
+    <p class="mut">Résultats arrondis à l'affichage : l'appli garde toutes les décimales.</p>
+    <p class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / v.eb, 3)} bar par bar d'eau, soit ${f(0.1 / v.eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(v.ea + PS / v.eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</p>`;
+}
 function fiche(s, pa) {
   const i = st.sel, c = ZH[i], pn = s.Tn[i], ph = s.Th[i], p = pn + ph, M = s.Ms[i], lim = pa + s.gf * (M - pa);
   const ip = insp(s.gas, pa), tolb = s.tols[i], ce = Math.max(0, (tolb - PS) / 0.1), pi = ip.n + ip.h;
@@ -149,14 +203,15 @@ function fiche(s, pa) {
   const gn = ip.n - pn, gh = ip.h - ph, vite = Math.LN2 * (gn / c.ht + gh / c.hh), pareil = tx ? Math.abs(gn) < 0.005 && Math.abs(gh) < 0.005 : Math.abs(grad) < 0.005;
   const sens = pareil || (tx && Math.abs(vite) < 0.0005) ? 0 : (tx ? vite : grad) > 0 ? 1 : -1;
   const trend = pareil ? 'à l\'équilibre' : ['désature', 'stable', 'se charge'][sens + 1];
+  const N = (k, v) => `<button type="button" class="chif" data-cl="${k}" title="Voir le calcul">${v}</button>`;
   const rows = tx
-    ? [['Tension N₂ + He', f(p, 3) + ' bar'], ['dont N₂ / He', f(pn, 3) + ' / ' + f(ph, 3)], ['P inerte inspirée', f(pi, 3) + ' bar']]
-    : [['Tension N₂', f(p, 3) + ' bar'], ['PpN₂ inspirée', f(pi, 3) + ' bar']];
-  rows.push(['Gradient (inspiré − tension)', (grad >= 0 ? '+' : '−') + f(Math.abs(grad), 3) + ' bar'], [xr('x-m', 'Valeur M') + ' ici', f(M, 3) + ' bar'],
-    ['Limite au GF ' + Math.round(s.gf * 100) + ' %', f(lim, 3) + ' bar'], ['P amb tolérée', f(tolb, 3) + ' bar'], [`Plafond de ${c.id} seul`, ceilTxt(ce)],
-    [xr('x-sat', 'Sursaturation') + ' (tension − P amb)', (p - pa >= 0 ? '+' : '−') + f(Math.abs(p - pa), 3) + ' bar'], [xr('x-gf', 'GF99'), Math.round(s.g99[i]) + ' %'], [xr('x-gf', 'SurfGF'), Math.round(s.surf[i]) + ' %']);
-  if (tx) rows.push([xc('a / b pondérés'), f(ea, 4) + ' / ' + f(eb, 4)], ['T½ He', f(c.hh, 2) + ' min']);
-  else rows.push(['a / b (N₂)', f(c.a, 4) + ' / ' + f(c.b, 4)]);
+    ? [['Tension N₂ + He', f(p, 3) + ' bar', 't'], ['dont N₂ / He', f(pn, 3) + ' / ' + f(ph, 3), 't'], ['P inerte inspirée', f(pi, 3) + ' bar', 'pi']]
+    : [['Tension N₂', f(p, 3) + ' bar', 't'], ['PpN₂ inspirée', f(pi, 3) + ' bar', 'pi']];
+  rows.push(['Gradient (inspiré − tension)', signe(grad, 3) + ' bar', 'grad'], [xr('x-m', 'Valeur M') + ' ici', f(M, 3) + ' bar', 'm'],
+    ['Limite au GF ' + Math.round(s.gf * 100) + ' %', f(lim, 3) + ' bar', 'lim'], ['P amb tolérée', f(tolb, 3) + ' bar', 'tol'], [`Plafond de ${c.id} seul`, ceilTxt(ce), 'plaf'],
+    [xr('x-sat', 'Sursaturation') + ' (tension − P amb)', signe(p - pa, 3) + ' bar', 'sur'], [xr('x-gf', 'GF99'), Math.round(s.g99[i]) + ' %', 'g99'], [xr('x-gf', 'SurfGF'), Math.round(s.surf[i]) + ' %', 'surf']);
+  if (tx) rows.push([xc('a / b pondérés'), f(ea, 4) + ' / ' + f(eb, 4), 'ab'], ['T½ He', f(c.hh, 2) + ' min', 'ab']);
+  else rows.push(['a / b (N₂)', f(c.a, 4) + ' / ' + f(c.b, 4), 'ab']);
   const gas = tx ? 'de gaz inerte' : 'd\'azote';
   let why = pareil
     ? `Le tissu ${c.id} est à l'équilibre : sa tension égale la pression ${gas} inspirée (${f(pi, 2)} bar). Il est saturé à cette profondeur et n'échange plus rien.`
@@ -171,8 +226,8 @@ function fiche(s, pa) {
   why += Math.round(s.g99[i]) < 0
     ? ` ${xr('x-gf', 'GF99')} négatif : ce tissu ne contraint pas la remontée ici.`
     : ` ${xr('x-gf', 'GF99')} ${Math.round(s.g99[i])} % : il utilise ${Math.round(s.g99[i])} % de la marge entre la pression ambiante et sa valeur M.`;
-  return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1].replace(/-(?=\d)/g, '−')}</dd></div>`).join('')}</dl>
-    <p class="why mform"><b class="fm">${xr('x-m', 'Valeur M')} (Bühlmann)</b> : M = a + P<sub>amb</sub> / b = ${f(ea, 4)} + ${f(pa, 3)} / ${f(eb, 4)} = <b class="fm">${f(M, 3)} bar</b>${tx ? ' (a et b pondérés N₂/He)' : ''} ; a et b de ${ZH[i].id} : ${xc('table des coefficients')}. C'est la tension maximale tolérée à la pression ambiante absolue P<sub>amb</sub>.
-    <span class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / eb, 3)} bar par bar d'eau, soit ${f(0.1 / eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(ea + PS / eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</span></p>`;
+  return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${N(r[2], r[1].replace(/-(?=\d)/g, '−'))}</dd></div>`).join('')}</dl>
+    <button type="button" class="act calcq" data-calc="calc-fiche" aria-expanded="${openTips.has('calc-fiche')}" aria-controls="calc-fiche">Voir le calcul</button>
+    <div class="calc cf" id="calc-fiche"${openTips.has('calc-fiche') ? '' : ' hidden'}>${openTips.has('calc-fiche') ? calculs(s, { pa, p, pn, ph, M, lim, ip, pi, tolb, ce, ea, eb, tx, grad }) : ''}</div>`;
 }
 

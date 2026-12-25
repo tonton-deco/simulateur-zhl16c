@@ -39,7 +39,14 @@ $('bgasB').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('bdeco').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; st.B.deco = st.B.deco.includes(n) ? st.B.deco.filter(x => x !== n) : st.B.deco.concat(n); recompute(); save(); };
 $('bgfp').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.B.lo = +b.dataset.l; st.B.hi = +b.dataset.h; recompute(); save(); };
 ['bgfl', 'bgfh'].forEach(id => { $(id).oninput = e => { const k = id === 'bgfl' ? 'lo' : 'hi'; st.B[k] = +e.target.value; if (st.B.lo > st.B.hi) { if (k === 'lo') st.B.hi = st.B.lo; else st.B.lo = st.B.hi; } $('bgfl-o').textContent = st.B.lo + ' %'; $('bgfh-o').textContent = st.B.hi + ' %'; later(recompute); save(); }; });
-document.addEventListener('click', e => { const b = e.target.closest('.calcq'); if (!b) return; const id = b.dataset.calc, open = !openTips.has(id); if (open) openTips.add(id); else openTips.delete(id); $(id).hidden = !open; b.setAttribute('aria-expanded', open); });
+document.addEventListener('click', e => { const b = e.target.closest('.calcq'); if (!b) return; const id = b.dataset.calc, open = !openTips.has(id); if (open) openTips.add(id); else openTips.delete(id); $(id).hidden = !open; b.setAttribute('aria-expanded', open); if (id === 'calc-fiche') { calcLigne = ''; render(); } });
+/* Un chiffre du tableau de la fiche ouvre son calcul et surligne sa ligne. */
+$('detail').addEventListener('click', e => {
+  const b = e.target.closest('.chif'); if (!b) return;
+  calcLigne = b.dataset.cl; openTips.add('calc-fiche'); render();
+  const l = $('cl-' + calcLigne), q = l.getBoundingClientRect(), n = document.querySelector(`#detail .chif[data-cl="${calcLigne}"]`);
+  if (q.top < $('lect').offsetHeight || q.bottom > innerHeight) jumpTo(l.id, n);
+});
 /* Une question s'ouvre par la tête de Tonton (.ttq) ou par son texte (.ttx), juste à côté. */
 document.addEventListener('click', e => { const x = e.target.closest('.ttq, .ttx'), b = x && (x.matches('.ttq') ? x : x.parentElement.querySelector('.ttq')); if (!b) return; const t = $(b.dataset.tip), open = t.hidden; t.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) openTips.add(b.dataset.tip); else openTips.delete(b.dataset.tip); if (open) { propVoir(); viteCalc(); } });
 $('meth').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.meth = b.dataset.m; gasPlan(); render(); save(); };

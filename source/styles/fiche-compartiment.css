@@ -3,7 +3,13 @@
 #detail .why{margin:6px 0 4px;font-size:14px;line-height:1.45;max-width:none}
 #detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;margin:6px 0 0}
 @media(min-width:560px){#detail dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#detail .mform{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}#detail .fm{font-size:14px}
+/* Chiffres du tableau : chacun ouvre son calcul. */
+#detail .chif{font:inherit;color:inherit;background:none;min-height:0;padding:3px 0;margin:-3px 0;border-radius:4px;text-align:left;text-decoration:underline dotted 1.5px var(--aqua);text-underline-offset:4px}
+@media(hover:hover){#detail .chif:hover{color:var(--aqua)}}
+#detail .calcq{margin:12px 0 8px}#detail .cf{padding:0;margin:0}
+.cf ol{list-style:none;margin:0;padding:0}.cf li{margin:0;padding:8px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cf li.vu{background:rgba(255,210,63,.14);box-shadow:inset 3px 0 0 var(--yel)}
+#detail .cf b{font:inherit;font-weight:700}.cf .yel{color:var(--yel)}.cf-f{display:block;font-size:13px;color:var(--mut)}.cf sup,.cf sub{line-height:0}
 #detail a.xr{color:var(--aqua);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 #detail .stopbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 #detail .stopbox>div{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
@@ -14,7 +20,7 @@
 .sb-v{font-size:32px;line-height:1.15;color:var(--yel)}.sb-v2{font-size:22px;line-height:1.67}
 #detail .stopbox{grid-template-rows:minmax(145px,auto) minmax(73px,auto)}
 #detail .sb-vide{margin:0;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:13px;line-height:1.35;color:var(--mut);max-width:none}
-#detail .ftete{min-height:var(--f-tete,0)}#detail .stopbox>:not(.sb-up){min-height:var(--f-cases,0)}#detail .sb-up{min-height:var(--f-mot,0)}#detail .stopbox+.ttline{min-height:var(--f-question,0)}#detail #stopwhy{min-height:var(--f-etapes,0)}#detail #tip-inst{min-height:var(--f-ordi,0)}#detail .expl{min-height:var(--f-expl,0)}#detail dl{min-height:var(--f-valeurs,0);align-content:start}#detail .mform{min-height:var(--f-formule,0)}
+#detail .ftete{min-height:var(--f-tete,0)}#detail .stopbox>:not(.sb-up){min-height:var(--f-cases,0)}#detail .sb-up{min-height:var(--f-mot,0)}#detail .stopbox+.ttline{min-height:var(--f-question,0)}#detail #stopwhy{min-height:var(--f-etapes,0)}#detail #tip-inst{min-height:var(--f-ordi,0)}#detail .expl{min-height:var(--f-expl,0)}#detail dl{min-height:var(--f-valeurs,0);align-content:start}
 @media(max-width:399px){#detail .stopbox{grid-template-rows:minmax(161px,auto) minmax(73px,auto)}}
 @media(min-width:560px){#detail .stopbox{grid-template-rows:minmax(110px,auto) minmax(37px,auto)}}
 /* La question change pendant « Plouf ! » : sa bulle garde toute la largeur et la hauteur réservée. */
