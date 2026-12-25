@@ -2,7 +2,7 @@ const xr = (id, t) => `<a class="xr" href="#${id}" data-x="${id}">${t}</a>`;
 const xc = t => `<a class="xr" href="#coef" data-open="coef">${t}</a>`;
 const barsTip = t => { $('tip-bars-t').innerHTML = t; $('detail').hidden = true; return ''; };
 const NOWK = 'palier d\'après vos tissus maintenant';
-const PLANK = { est: 'si vous remontez maintenant, premier palier', now: 'palier prévu dans le plan', next: 'prochain palier prévu dans le plan' };
+const PLANK = { est: 'si vous remontez maintenant, premier palier', now: 'palier prévu dans le plan de plongée', next: 'prochain palier prévu dans le plan de plongée' };
 /* Palier à l'instant affiché : plafond du moment arrondi aux 3 m supérieurs, sans rien prévoir de la suite.
    0 tant que la remontée directe reste permise au GF High. */
 const stopNow = s => s.ndl !== null && !s.deco ? 0 : Math.ceil(s.ceilM / 3 - 1e-9) * 3;
@@ -85,7 +85,7 @@ function stopBox(s) {
   const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : 'temps sans palier (NDL) épuisé à cette profondeur';
   const sub = !same ? ceil : sn ? `${dur} · ${ceil}` : bottom && s.d > 0 ? ndl : ceil;
   const [why, ask, steps] = stopWhy(s, sn, same, bottom, min);
-  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && a.lead !== s.lead ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
+  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${ceilTxt(a.c)}${a.c > 0 && a.lead !== s.lead ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
   const open = openTips.has('tip-inst');
   return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : une seconde case vient d'apparaître, car les deux paliers sont maintenant différents.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
     ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
