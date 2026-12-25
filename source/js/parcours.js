@@ -16,7 +16,7 @@ const PARC = [
     q: () => 'Après 40 min à 18 m, quels compartiments contiennent le plus d\'azote ?', rep: ['Les rapides', 'Les lents', 'Tous autant'], ok: 0,
     exp: a => { const T = endOf(a).T; return `Le plus rapide (${ZH[0].id}, période de ${f(ZH[0].ht)} min) est à l'équilibre avec l'azote respiré, à ${f(T[0], 2)} bar, alors que le plus lent (${ZH[15].id}, ${f(ZH[15].ht)} min) a à peine bougé : ${f(T[15], 2)} bar. Aucun ne dépasse la limite à respecter en surface : la remontée se fait sans palier obligatoire.`; },
     tab: a => [['Paliers', stopList(a)], ['Remontée', mn(a)]],
-    voir: ['Voir les 16 compartiments à la fin du fond', 'b-title', 1], sup: ['2.1', '§ 2.1, p. 19'], vid: ['0auqineAJc4?t=105', 'Haldane : d\'où viennent les paliers, à 1:45'] },
+    voir: ['Voir les 16 compartiments à la fin du fond', 'b-title', 1], sup: ['2.1', '§ 2.1, p. 19'], vid: ['MN-HGu5RbZE?t=84', 'Haldane : d\'où viennent les paliers, à 1:24'] },
   { t: 'Le plafond et les paliers', idee: 'un seul compartiment, le tissu directeur, impose le palier.', P: { dep: 30, bot: 25 },
     q: () => 'Après 25 min à 30 m, il y a des paliers. Quel compartiment impose le premier ?', rep: ['Celui qui contient le plus d\'azote', 'Celui dont le plafond est le plus profond', 'Le plus lent'], ok: 1,
     exp: a => { const s = endOf(a), c = maxOf(s.T); return `À la fin du fond, ${ZH[c].id} contient le plus d'azote (${f(s.T[c], 2)} bar), mais c'est ${ZH[s.lead].id} qui a le plafond le plus profond, à ${f(s.ceilM, 1)} m : c'est lui, le tissu directeur. Ce plafond s'arrondit au multiple de 3 m plus profond, d'où un premier palier à ${a.plan.first} m.`; },
