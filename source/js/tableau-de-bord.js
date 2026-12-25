@@ -23,8 +23,10 @@ function plus5(s) {
   if (s.d <= 0 || s.t >= sim.total - 1e-6) return ['', ''];
   if (releve) return ['TTS +5 : 000 min', 'Δ+5 : +00 min'];
   const lo = st.lo / 100, hi = st.hi / 100, U = { n: s.Tn, h: s.Th };
-  const a = planAscent(U, s.d, lo, hi, sim.G, sim.bottom).tts;
-  const b = planAscent(seg(U, s.d, s.d, 5, s.gas), s.d, lo, hi, sim.G, sim.bottom).tts;
+  // Une fois le premier palier atteint, on suit la rampe du plan en cours, sans la faire repartir au GF Low.
+  const p1 = sim.plan.first, enCours = s.t > sim.tEnd && s.d <= p1 + 1e-6;
+  const tts = T => enCours ? finRemontee(T, s.d, lo, hi, sim.G, p1) : planAscent(T, s.d, lo, hi, sim.G, sim.bottom).tts;
+  const a = tts(U), b = tts(seg(U, s.d, s.d, 5, s.gas));
   const d5 = Math.round(b - a);
   return [`TTS +5 : ${Math.ceil(s.tts + (b - a) - 1e-9)} min`, `Δ+5 : ${d5 >= 0 ? '+' : ''}${d5} min`];
 }

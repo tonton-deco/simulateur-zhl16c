@@ -28,6 +28,10 @@ function syncInputs() {
     : 'Le recycleur fonctionne : vous remontez en respirant dessus.';
   // En bailout, ces deux réglages ne servent plus : ils restent à leur place, éteints, pour que rien ne bouge au-dessus du bouton.
   ['spd', 'spdd'].forEach(k => { $(k).disabled = !!st.bail; $(k + '-w').classList.toggle('eteint', !!st.bail); });
+  // L'appli ne change de gaz que pendant la remontée : un gaz de déco qui se respire dès le fond n'entre pas dans le plan (ocDeco), à dire plutôt qu'à taire.
+  const muets = DECO.filter(([n, o]) => st.deco.includes(n) && switchDepth(o / 100) >= st.dep);
+  $('deco-n').hidden = !muets.length;
+  $('deco-n').textContent = muets.map(([n, o]) => `${n} : sans effet ici. L'appli change de gaz pendant la remontée, en arrivant à ${switchDepth(o / 100)} m, et votre fond est à ${st.dep} m.`.replace(' :', '\u00a0:').replace(/(\d) m\b/g, '$1\u00a0m')).join(' ');
   $('deco-l').textContent = ccr ? 'Gaz de déco du bailout (passage à PpO₂ ≤ 1,6 bar)' : 'Gaz de déco (passage à PpO₂ ≤ 1,6 bar)';
   if (st.spl > st.sph) st.spl = st.sph;
   const bar = v => spf(v) + '\u00a0bar';

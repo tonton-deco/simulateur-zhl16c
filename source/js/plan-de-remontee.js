@@ -48,7 +48,11 @@ function renderPlan() {
   } else {
     $('stops').innerHTML = p.stops.map(s => `<div class="st" data-d="${s.d}"><b>${s.d} m</b><div><div class="bar" style="width:${Math.max(4, s.m / mx * 100)}%"></div></div><span class="r">${s.m} min · ${s.gas} · GF ${Math.round(s.gf * 100)}</span></div>`).join('');
   }
-  const dz = planDanger(sim.S); $('planwarn').hidden = !dz; if (dz) $('planwarn').innerHTML = dz === 'hyper' ? '⛔ <b>Plan théorique, à ne pas plonger.</b> La PpO₂ dépasse 1,6 bar pendant cette plongée.' : '⛔ <b>Plan théorique, à ne pas plonger sans gaz de voyage.</b> Le gaz de fond est hypoxique près de la surface (PpO₂ sous 0,16 bar) ; l\'appli ne simule pas le gaz de voyage.'; $('stops').classList.toggle('danger', dz); $('sum').classList.toggle('danger', dz);
+  const dz = planDanger(sim.S); $('planwarn').hidden = !dz; if (dz) $('planwarn').innerHTML = dz === 'hyper' ? '⛔ <b>Plan théorique, à ne pas plonger.</b> La PpO₂ dépasse 1,6 bar pendant cette plongée.' : '⛔ <b>Plan théorique, à ne pas plonger sans gaz de voyage.</b> Le gaz de fond est hypoxique près de la surface (PpO₂ sous 0,16 bar) ; l\'appli ne simule pas le gaz de voyage.'; 
+  // Palier jamais terminé (GF très bas, gaz pauvre en oxygène) : le moteur s'arrête à MAX_PALIER, le plan ne vaut plus rien.
+  const infini = p.stops.find(s => s.m >= MAX_PALIER);
+  if (infini) { $('planwarn').hidden = false; $('planwarn').innerHTML = `${dz ? $('planwarn').innerHTML + '<br>' : ''}⛔ <b>Calcul interrompu, ce plan n'est pas valable.</b> À ${infini.d}\u00a0m, vos tissus ne sont toujours pas assez vides après ${MAX_PALIER}\u00a0min. Montez le GF High, raccourcissez la plongée ou changez de gaz.`; }
+  $('stops').classList.toggle('danger', !!(dz || infini)); $('sum').classList.toggle('danger', !!(dz || infini));
   const stopT = p.stops.reduce((a, s) => a + s.m, 0);
   $('sum').innerHTML = `<span>Remontée totale <b>${Math.round(sim.ascent)} min</b></span><span>Paliers <b>${stopT} min</b></span><span>Plongée <b>${Math.round(sim.total)} min</b></span>${p.first ? `<span>Premier palier calculé <b>${p.first} m</b></span>` : ''}<span>CNS <b>${cnsTxt(sim.ox.cns, sim.ox.cnsOver)}</b></span><span>OTU <b>${Math.round(sim.ox.otu)}</b></span><span>Densité max <b>${f(sim.ox.rhoMax, 1)} g/L</b></span>`;
   oxWarn();

@@ -110,17 +110,24 @@ function makeGas(bottom, deco, va = VITESSES.buhlmann) {
     for (const x of list) if (x.sw < cur - 1e-9 && x.sw > d1 + 1e-9) { P = monteeSeg(P, cur, x.sw, at(cur), va, entre); cur = x.sw; }
     return monteeSeg(P, cur, d1, at(cur), va, entre);
   };
-  return { list, at, asc, va, duree: (a, b, entre) => dureeMontee(va, a, b, entre) };
+  // Remontée d'un trait depuis d0. Un setpoint de déco (CCR) se règle d'avance : il s'applique toujours, même s'il est plus bas qu'au fond.
+  // Un gaz de déco est dans un bloc à part : on n'en change que si le gaz de fond ne suffit pas (voir planAscent).
+  const auto = deco.some(g => g.ccr), directe = (T, d0, gaz) => auto ? asc(T, d0, 0) : monteeSeg(T, d0, 0, gaz, va);
+  return { list, at, asc, auto, directe, va, duree: (a, b, entre) => dureeMontee(va, a, b, entre) };
 }
 
+/* Durée maximale d'un palier (min). Avec un GF très bas et un gaz pauvre en oxygène, les tissus ne descendent jamais assez : il faut une fin.
+   Un plan qui l'atteint n'est pas valable, l'appli le dit. */
+const MAX_PALIER = 999;
+
 /* Plan de remontée depuis l'état T à la profondeur d (convention Bühlmann/Baker, identique à DecoTengu, sauf l'écart voulu ci-dessous) :
-   - sans palier si la remontée directe sur le gaz de fond respecte le GF High en surface ;
+   - sans palier si la remontée directe sur le gaz de fond (en CCR, avec le setpoint de déco réglé) respecte le GF High en surface ;
    - premier palier = plafond au GF Low arrondi aux 3 m supérieurs, recalculé pendant la remontée,
      avec un arrêt à chaque profondeur de passage de gaz pour changer de gaz ; si le plafond est descendu entre-temps
      (plongée profonde et très courte), on s'arrête plus bas, là où DecoTengu signale une erreur (plafond dépassé) ;
    - on quitte un palier quand le plafond, au GF du palier suivant, est au-dessus du palier suivant. */
-function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
-  if (d <= 0 || okAt(monteeSeg(T, d, 0, bottom, G.va), 0, gfHi))
+function planAscent(T, d, gfLo, gfHi, G, bottom) {
+  if (d <= 0 || okAt(G.directe(T, d, bottom), 0, gfHi))
     return { stops: [], first: 0, tts: G.duree(d, 0) };
   const lim = U => Math.max(0, Math.ceil((ceilBar(U, gfLo) - PS) / BAR_M / 3 - 1e-9) * 3);
   const nextSw = c => Math.max(0, ...G.list.map(x => x.sw).filter(s => s < c - 1e-9));
@@ -139,13 +146,26 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
   const first = cur, gfAt = x => gfHi - (gfHi - gfLo) * x / first, stops = [], arr = evalState(P, first, gfLo);
   while (cur >= 3) {
     const nx = cur - 3, g = gfAt(nx), gas = G.at(cur);
-    let m = 0;
-    if (minOne) { P = seg(P, cur, cur, 1, gas); m = 1; }
-    while (m < 999 && !okAt(P, nx, g)) { P = seg(P, cur, cur, 1, gas); m++; }
-    if (m) stops.push({ d: cur, m, gf: gfAt(cur), gas: gas.name });
+    let m = 1; P = seg(P, cur, cur, 1, gas); // une minute au moins à chaque palier
+    while (m < MAX_PALIER && !okAt(P, nx, g)) { P = seg(P, cur, cur, 1, gas); m++; }
+    stops.push({ d: cur, m, gf: gfAt(cur), gas: gas.name });
     t += m + G.duree(cur, nx, true); P = G.asc(P, cur, nx, true); cur = nx;
   }
   return { stops, first, tts: t, arr: { c: arr.ceilM, lead: arr.lead } }; // arr : plafond du plongeur en arrivant au premier palier
+}
+
+/* Remontée déjà commencée : durée (min) jusqu'à la surface depuis la profondeur d, sur la rampe du plan en cours (premier palier à first).
+   planAscent ne convient pas ici : il ferait repartir la rampe au GF Low à la profondeur du moment. */
+function finRemontee(T, d, gfLo, gfHi, G, first) {
+  const gfAt = x => gfHi - (gfHi - gfLo) * x / first;
+  let cur = d, P = T, t = 0;
+  while (cur > 1e-9) {
+    const nx = Math.ceil(cur / 3 - 1e-9) * 3 - 3, g = gfAt(nx);
+    let m = 0;
+    while (m < MAX_PALIER && (!okAt(P, nx, g) || (cur < d && m < 1))) { P = seg(P, cur, cur, 1, G.at(cur)); m++; }
+    t += m + G.duree(cur, nx, true); P = G.asc(P, cur, nx, true); cur = nx;
+  }
+  return t;
 }
 
 /* Temps restant sans palier à profondeur constante d : minutes que l'on peut encore passer ici avant que planAscent prévoie un palier.
@@ -201,18 +221,19 @@ function gasDensity(g, pa) {
   return (po * 31.998 + rest * ((1 - fhe) * 28.014 + fhe * 4.003)) / RT0;
 }
 function oxTox(S) {
+  // Le danger se juge sur le pic : le gaz respiré pendant le pas, à sa profondeur de départ comme d'arrivée (départ en bailout compris).
   let cns = 0, otu = 0, cnsOver = false, po2Max = 0, rhoMax = 0, rhoD = 0;
   S.forEach((s, i) => {
     const g = s.gas, pa = pAmb(s.d);
-    s.po2 = ppO2(g, pa); s.rho = gasDensity(g, pa);
+    s.po2 = ppO2(g, pa); s.rho = gasDensity(g, pa); s.pic = s.po2;
     if (i) {
       const q = S[i - 1], dt = s.t - q.t, gs = s.sg || g, pm = (ppO2(gs, pAmb(q.d)) + ppO2(gs, pAmb(s.d))) / 2;
       cns += dt / cnsLimit(pm) * 100; otu += dt * otuRate(pm);
-      if (pm > PO2_HI) cnsOver = true;
+      s.pic = Math.max(s.po2, ppO2(gs, pAmb(q.d)), ppO2(gs, pAmb(s.d)));
       const r = Math.max(gasDensity(gs, pAmb(q.d)), gasDensity(gs, pAmb(s.d)));
       if (r > rhoMax) { rhoMax = r; rhoD = Math.max(q.d, s.d); }
     }
-    po2Max = Math.max(po2Max, s.po2);
+    po2Max = Math.max(po2Max, s.pic); cnsOver = po2Max > PO2_HI;
     s.cns = cns; s.otu = otu; s.cnsOver = cnsOver;
   });
   return { cns, otu, cnsOver, po2Max, rhoMax, rhoD };
@@ -244,14 +265,14 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   const onBottom = () => bottom, ds = opt.desc && Math.min(opt.desc.sw, depth);
   push(0, 'Surface', gfLo, opt.desc ? opt.desc.gas : bottom);
   if (ds > 0) { run(0, ds, ds / VD, 'Descente', () => gfLo, () => opt.desc.gas); S[S.length - 1].gas = bottom; }
-  run(ds || 0, depth, (depth - (ds || 0)) / VD, 'Descente', () => gfLo, onBottom);
+  if (!(ds >= depth)) run(ds || 0, depth, (depth - (ds || 0)) / VD, 'Descente', () => gfLo, onBottom);
   run(depth, depth, bt, 'Fond', () => gfLo, onBottom);
   const endBottom = S.length - 1, tEnd = t;
   const plan = planAscent(T, depth, gfLo, gfHi, G, asc0);
   const gfAt = x => plan.first ? (x >= plan.first ? gfLo : gfHi - (gfHi - gfLo) * x / plan.first) : gfHi;
   if (!plan.first) {
     // Sans palier sur le gaz de fond seul, sinon grâce au changement de gaz en route
-    const alone = okAt(monteeSeg(T, depth, 0, asc0, G.va), 0, gfHi);
+    const alone = !G.auto && okAt(G.directe(T, depth, asc0), 0, gfHi);
     let c = depth;
     for (const s of alone ? [0] : [...G.list.map(x => x.sw).filter(s => s > 0 && s < depth), 0].sort((x, y) => y - x)) {
       monter(c, s, 'Remontée directe', gfAt, alone ? () => asc0 : G.at); c = s;
@@ -298,4 +319,4 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   return { S, plan, endBottom, tEnd, total: t, ascent: t - tEnd, relays, switches, ox: oxTox(S) };
 }
 
-if (typeof module !== 'undefined') module.exports = { VITESSES, trajets, cnsLimit, gasDensity, oxTox, ZH, seg, insp, ppO2, planAscent, simulate, ceilBar, pAmb, ndlAt, makeGas, switchDepth, PS, PH2O };
+if (typeof module !== 'undefined') module.exports = { VITESSES, trajets, cnsLimit, gasDensity, oxTox, MAX_PALIER, ZH, seg, insp, ppO2, planAscent, finRemontee, simulate, ceilBar, pAmb, ndlAt, makeGas, switchDepth, PS, PH2O };

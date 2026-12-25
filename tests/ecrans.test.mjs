@@ -274,6 +274,22 @@ test('gaz dangereux : alerte affichée et lecture interrompue', async () => {
   await p.click('#stopdlg-go'); await calme(p); assert.ok(!await p.isVisible('#stopdlg')); await p.click('#play'); await saine(p, erreurs, 'reprise'); await ctx.close();
 });
 
+test('bailout trop riche, gaz de déco sans effet, palier sans fin : l\'appli le dit', async () => {
+  const base = { ...MES_REGLAGES, deco: [], o2: .21, he: 0, lo: 85, hi: 85, bot: 10, circ: 'oc', bail: 0 }, ccr = { circ: 'ccr', bail: 1, bo2: .36, bhe: 0, sph: 1.3, spl: .7, spsw: 10 };
+  await Promise.all([
+    [{ ...ccr, dep: 34 }, { plan: null, deco: null }], [{ ...ccr, dep: 35 }, { plan: /PpO₂ dépasse 1,6 bar/, deco: null, mort: /1,6[23] bar/ }],
+    [{ dep: 22, deco: ['EAN50'] }, { plan: null, deco: null }], [{ dep: 21, deco: ['EAN50', 'O2'] }, { plan: null, deco: /^EAN50 : sans effet ici.*en arrivant à 21 m, et votre fond est à 21 m\.$/ }],
+    [{ dep: 40, bot: 60, o2: .1, he: .7, lo: 30, hi: 30 }, { plan: /Calcul interrompu, ce plan n'est pas valable/, deco: null }]
+  ].map(async ([etat, veut]) => {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat), lire = async id => await p.isVisible(id) ? (await p.innerText(id)).replace(/\u00a0/g, ' ') : null;
+    const plan = await lire('#planwarn'), deco = await lire('#deco-n');
+    if (veut.plan) assert.match(plan ?? '', veut.plan, ou); else assert.equal(plan, null, ou);
+    if (veut.deco) assert.match(deco ?? '', veut.deco, ou); else assert.equal(deco, null, ou);
+    if (veut.mort) { assert.match(await lire('#oxdead') ?? '', veut.mort, ou); await p.click('#play'); await p.waitForSelector('#stopdlg:not([hidden])', { timeout: 30000 }); }
+    await saine(p, erreurs, ou); await ctx.close();
+  }));
+});
+
 test('fiche du compartiment : chaque case affichée est expliquée, et la deuxième annoncée tant qu\'elle est absente', async () => {
   const { ctx, p, erreurs } = await ouvrir({}, { etat: { dep: 60, bot: 7, lo: 85, hi: 85 } });
   await p.locator('#bars [data-i="0"]').last().dispatchEvent('click');

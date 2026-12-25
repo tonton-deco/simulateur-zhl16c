@@ -16,7 +16,9 @@ const spf = x => String(Math.round(x * 100) / 100).replace('.', ',');
 
 const openTips = new Set();
 const dangerKind = (g, d) => { const po = ppO2(g, pAmb(d)); return po > PO2_HI ? 'hyper' : po < 0.16 ? 'hypo' : ''; };
-const planDanger = S => { const k = new Set(S.map(s => dangerKind(s.gas, s.d))); return k.has('hyper') ? 'hyper' : k.has('hypo') ? 'hypo' : ''; };
+// Danger à l'instant s. L'hyperoxie se juge sur s.pic : au départ en bailout, le gaz le plus riche est respiré à la profondeur du fond.
+const dangerDe = s => s.pic > PO2_HI ? 'hyper' : dangerKind(s.gas, s.d);
+const planDanger = S => { const k = new Set(S.map(dangerDe)); return k.has('hyper') ? 'hyper' : k.has('hypo') ? 'hypo' : ''; };
 const playAck = new Set();
 let ackResume = false;
 // Après « Continuer pour comprendre » face à une hyperoxie : cercueil jusqu'à la fin de la lecture, même si la PpO₂ redescend.
@@ -29,7 +31,7 @@ function fxMarks(r) {
   if (r.fx) return r.fx;
   const up = []; let hyper = -1, was = false;
   r.S.forEach((s, i) => {
-    if (hyper < 0 && dangerKind(s.gas, s.d) === 'hyper') hyper = i;
+    if (hyper < 0 && dangerDe(s) === 'hyper') hyper = i;
     const on = isNarc(s);
     if (was && !on && i > r.endBottom && hyper < 0) up.push(i);
     was = on;
@@ -38,7 +40,7 @@ function fxMarks(r) {
 }
 function fxNow(i) {
   const m = fxMarks(sim);
-  return { danger: !!dangerKind(sim.S[i].gas, sim.S[i].d), coffin: hyperGo && playMode && i >= m.hyper, relief: m.up.some(u => i >= u && i < u + RELIEF / 1000 * sim.S.length) };
+  return { danger: !!dangerDe(sim.S[i]), coffin: hyperGo && playMode && i >= m.hyper, relief: m.up.some(u => i >= u && i < u + RELIEF / 1000 * sim.S.length) };
 }
 const barTxt = (p, V) => p >= 0 ? Math.round(p) + ' bar' : 'Vide';
 const manque = (p, V) => `vide : il manque ${Math.round(-p * V)} L`;

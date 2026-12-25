@@ -74,6 +74,43 @@ test('temps sans palier : même règle que le plan, gaz de déco compris', () =>
   const ecart = t([EAN50]) - t([]); assert.ok(ecart > 2 && ecart < 4, ecart + ' min');
 });
 
+// Audit Gemini, décembre 2026, rapport 1 : réglages que l'appli permet vraiment.
+const boucle = sp => ({ ...oc(21), name: 'CCR ' + sp, ccr: true, sp });
+test('setpoint de déco : appliqué même sans palier, et compté même s\'il est plus bas qu\'au fond', () => {
+  const plongee = (d, t, haut, deco, des) => M.simulate(d, t, .85, .85, boucle(haut), deco ? [{ ...boucle(deco), sw: des }] : [], { vdesc: 20 });
+  // 55 m, 5 min, 1,5 bar au fond, 1,0 bar dès 30 m : sans palier à 1,5 bar constant, mais pas avec le setpoint baissé.
+  assert.equal(paliers(plongee(55, 5, 1.5)), '');
+  assert.notEqual(paliers(plongee(55, 5, 1.5, 1, 30)), '');
+  for (const [haut, deco] of [[1.5, 1], [1, 1.5]]) for (const des of [6, 15, 30]) for (const d of [35, 45, 55]) for (const t of [5, 8, 12]) {
+    const r = plongee(d, t, haut, deco, des), ou = `${d} m, ${t} min, ${haut} puis ${deco} bar dès ${des} m`, fin = r.S.at(-1);
+    assert.ok(Math.max(...fin.surf) <= 85.2, `${ou} : GF ${Math.max(...fin.surf)} en surface`);
+    assert.ok(r.S.every((s, i) => i <= r.endBottom || !i || s.sg.sp === (r.S[i - 1].d <= des + 1e-9 ? deco : haut)), ou + ' : setpoint respiré');
+  }
+});
+
+test('hyperoxie au départ en bailout : comptée au pic, à toutes les vitesses', () => {
+  for (const [o2, limite] of [[32, 41], [36, 35]]) for (const d of [limite - 1, limite, limite + 1]) for (const v of [3, 10, 30]) {
+    const r = M.simulate(d, 10, .85, .85, boucle(1.3), [], { vdesc: 20, ascBottom: oc(o2), va: { bandes: [[0, v]] } }), pic = o2 / 100 * M.pAmb(d), ou = `${o2} % à ${d} m, ${v} m/min`;
+    assert.ok(Math.abs(r.ox.po2Max - Math.max(pic, 1.3)) < 1e-9, ou); assert.equal(r.ox.cnsOver, pic > 1.615, ou);
+    assert.ok(!r.S[r.endBottom].cnsOver, ou + ' : rien avant le départ');
+  }
+});
+
+test('aucun pas de durée nulle quand le setpoint bas va jusqu\'au fond', () => {
+  for (const sw of [10, 15, 30]) { const { S } = M.simulate(15, 10, .85, .85, boucle(1.3), [], { vdesc: 20, desc: { gas: boucle(.7), sw } }); assert.ok(S.every((s, i) => !i || s.t > S[i - 1].t), 'jusqu\'à ' + sw + ' m'); }
+});
+
+test('TTS +5 pendant les paliers : la rampe du plan continue, elle ne repart pas au GF Low', () => {
+  for (const [lo, hi] of [[.2, .85], [.3, .7], [.85, .85]]) for (const [d, t, deco] of [[45, 20, []], [60, 20, []], [45, 25, [EAN50]]]) {
+    const r = M.simulate(d, t, lo, hi, oc(21), deco, { vdesc: 20 }), G = M.makeGas(oc(21), deco), f = r.plan.first;
+    for (const s of r.S.slice(r.endBottom + 1).filter((s, i) => s.d > 0 && s.d <= f && !(i % 5))) {
+      // Sans rester plus longtemps, on retrouve la TTS du plan, à deux minutes près (paliers comptés en minutes entières).
+      const x = M.finRemontee({ n: s.Tn, h: s.Th }, s.d, lo, hi, G, f);
+      assert.ok(Math.abs(x - s.tts) <= 2, `${d} m, ${t} min, GF ${lo}/${hi}, à ${s.d} m : ${x} pour ${s.tts}`);
+    }
+  }
+});
+
 test('oxygène et densité : valeurs publiées', () => {
   assert.deepEqual([.6, 1, 1.3, 1.4, 1.6].map(M.cnsLimit), [720, 300, 180, 150, 45]);
   assert.equal(M.cnsLimit(.5), Infinity);

@@ -7,9 +7,9 @@ const stopDlg = (() => {
 let stopRet = null;
 function dangerStop() {
   if (!timer) return;
-  const s = sim.S[idx()], k = dangerKind(s.gas, s.d); if (!k || playAck.has(k)) return;
+  const s = sim.S[idx()], k = dangerDe(s); if (!k || playAck.has(k)) return;
   playAck.add(k); stopKind = k; stop();
-  const po = ppO2(s.gas, pAmb(s.d)), where = s.d < 0.5 ? 'en surface' : `à ${f(s.d, 0)} m`;
+  const po = k === 'hyper' ? s.pic : s.po2, where = s.d < 0.5 ? 'en surface' : `à ${f(s.d, 0)} m`;
   document.getElementById('stopdlg-p').textContent = k === 'hyper'
     ? `${where[0].toUpperCase() + where.slice(1)} : PpO₂ de ${f(po, 2)} bar, au-delà de 1,6 bar. À cette profondeur, ce gaz peut tuer : convulsion, puis noyade.`
     : `${where[0].toUpperCase() + where.slice(1)} : PpO₂ de ${f(po, 2)} bar, sous 0,16 bar. Ce gaz peut faire perdre connaissance sans prévenir, puis noyer.`;
