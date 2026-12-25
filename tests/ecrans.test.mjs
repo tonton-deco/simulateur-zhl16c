@@ -544,7 +544,7 @@ test('gaz de déco perdu : le plan et le NDL comptent dessus, et l\'appli dit ce
       let L = 0; for (let i = r.endBottom + 1; i < r.S.length; i++) L += (r.S[i].t - r.S[i - 1].t) * (M.pAmb(r.S[i].d) + M.pAmb(r.S[i - 1].d)) / 2;
       L = P.circ === 'ccr' ? (L + P.rbt * M.pAmb(P.dep)) * P.sacb * P.rbf * P.rbn : L * P.sacd;
       assert.ok(Math.abs(+t.match(/il faut (\d+) L/)[1] - L) <= 1.01, `${ou} : ${L} L`);
-      const [, faut, reste] = t.match(/il faut (\d+) L.*? (\d+) :/); assert.equal(/il manque/.test(t), +faut > +reste, ou + t); if (manque !== null) assert.equal(/il manque/.test(t), manque, ou + t);
+      const [, faut, reste] = t.match(/il faut (\d+) L.*? (\d+) :/); assert.equal(/il manque/.test(t), +faut > +reste, ou + t); if (/il manque/.test(t)) assert.equal(+t.match(/il manque (\d+) L/)[1], faut - reste, ou); if (manque !== null) assert.equal(/il manque/.test(t), manque, ou + t);
       assert.equal(/hypoxie/.test(t), P.o2 < .15, ou);
     }
     if (etat.dep === 22) {
