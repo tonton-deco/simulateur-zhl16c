@@ -5,20 +5,27 @@ const VIT = [
   ['buhlmann', 'Bühlmann, tables de 1986', () => `${lien('https://www.gtuem.org/images/caisson/2020_1.pdf', 'Müller, revue <i>caisson</i>, 2020, p. 21 et 28')} ; ${lien('https://www.dhmjournal.com/images/IndividArticles/37Sept/Fock_dhm.37.3.125-132.pdf', 'Fock, <i>Diving and Hyperbaric Medicine</i>, 2007')}`],
   ['shearwater', 'Shearwater Petrel/Perdix 3', () => `${lien('https://shearwater.com/pages/petrel-3-support', 'manuel du Petrel 3, p. 11')} ; ${lien('https://shearwater.com/pages/perdix-3-support', 'manuel du Perdix 3, p. 23')}`],
   ['suunto', 'Suunto Nautic', () => lien('https://ns.suunto.com/Manuals/Suunto_Nautic/Userguides//Suunto_Nautic_UserGuide_FR.pdf', 'manuel du Suunto Nautic, p. 25, 39 et 54')],
+  ['descentx10', 'Garmin Descent X10', () => lien('https://www8.garmin.com/manuals/webhelp/GUID-37C32736-0573-4321-80D9-890456695047/FR-FR/Descent_X10_OM_FR-FR.pdf', 'manuel du Descent X10, p. 11 et 18')],
+  ['descentmk3', 'Garmin Descent Mk3', () => lien('https://www8.garmin.com/manuals/webhelp/GUID-9183E86B-2399-4CFC-AB50-EAFC6D6ED326/FR-FR/Descent_Mk3_Series_OM_FR-FR.pdf', 'manuel du Descent Mk3, p. 27, 38 et 42')],
   ['neuf', 'Aqua Lung i300C, US Navy', () => `${lien('https://www.boutiqueplongequilibre.com/img/cms/i300C.pdf', 'manuel de l\'i300C, p. 13')} ; ${lien('https://www.divetable.info/workshop/USN_Rev7_Tables.pdf', 'tables US Navy, révision 7 (30 pieds/min)')}`],
   ['cmas', 'CMAS : 10, puis 6 m/min', () => lien('https://www.cmas.org/fact-sheets/la-bonne-vitesse-de-remont%C3%A9e.html', 'CMAS, fiche « La bonne vitesse de remontée », 2025')],
-  ['quad2', 'Mares Quad 2, Puck 4', () => `${lien('https://manuals.plus/mares/quad-2-dive-computer-manual', 'manuel du Quad 2, p. 18')} ; ${lien('https://ipad.auvieuxcampeur.fr/media/catalog/product/documents/1336058-1.pdf', 'manuel du Puck 4, p. 11 (p. 13 dans une autre édition)')}`],
+  ['quad2', 'Mares Quad 2/Puck 4/Genius', () => `${lien('https://manuals.plus/mares/quad-2-dive-computer-manual', 'manuel du Quad 2, p. 18')} ; ${lien('https://ipad.auvieuxcampeur.fr/media/catalog/product/documents/1336058-1.pdf', 'manuel du Puck 4, p. 11 (p. 13 dans une autre édition)')} ; ${lien('https://www.scubadoctor.com.au/downloads/computer-manuals/Mares-Genius-Instruction-Manual-ENG.V1.pdf', 'manuel du Genius, p. 11 (en anglais ; p. 16 en français)')}`],
   ['scubapro', 'Scubapro Galileo Luna', () => `${lien('https://www.scubapro.tw/Content/manuals/scp_productmanual_aladinsquare_16_en.pdf', 'manuel de l\'Aladin Square, p. 37')} ; ${lien('https://www.scubadoctor.com.au/downloads/computer-manuals/Scubapro_galileo_luna_eng.pdf', 'manuel du Galileo Luna, p. 41')}`],
   ['perso', 'Personnalisé', null]
 ];
 /* Menu regroupé par type de vitesse ; « Personnalisé » reste seul, à la fin. */
-const VIT_GROUPES = [['10 m/min partout', ['buhlmann', 'shearwater', 'suunto']], ['Autres vitesses fixes', ['neuf', 'cmas']], ['Vitesse selon la profondeur', ['quad2', 'scubapro']]];
+const VIT_GROUPES = [['10 m/min partout', ['buhlmann', 'shearwater', 'suunto', 'descentx10']], ['Autres vitesses fixes', ['neuf', 'descentmk3', 'cmas']], ['Vitesse selon la profondeur', ['quad2', 'scubapro']]];
 const vitOption = k => `<option value="${k}">${VIT.find(v => v[0] === k)[1]}</option>`;
 $('asc').innerHTML = VIT_GROUPES.map(([t, l]) => `<optgroup label="${t}">${l.map(vitOption).join('')}</optgroup>`).join('') + vitOption('perso');
 /* Mêmes vitesses que Bühlmann, donc même plan : ce sont les alertes de l'ordinateur qui diffèrent. */
 const ALERTES = {
   shearwater: 'jaune au-delà de 9 m/min, rouge clignotant au-delà de 18',
   suunto: 'jaune au-delà de 8 m/min, rouge au-delà de 10, alarme si cela dure 5 secondes'
+};
+/* Le manuel ne donne pas la vitesse du calcul : l'appli prend la plus rapide que l'ordinateur accepte sans alerte. */
+const LIMITES = {
+  descentx10: 'la limite avant la zone noire de l\'indicateur, « trop élevé » (plus de 10,1 m/min). La zone grise commence à 7,9 m/min, et le message « Ralentir remontée » vient au-delà de 18,2 m/min pendant plus de 10 secondes',
+  descentmk3: 'la limite avant le message « Vous remontez trop vite » (plus de 9,1 m/min pendant plus de 5 secondes). L\'indicateur passe au jaune à 7,9 m/min et au rouge au-delà de 10,1'
 };
 /* Vitesses que la plongée P traverse vraiment, du fond à la surface : [de, à, vitesse]. Deux tranches voisines de même vitesse n'en font qu'une. */
 function tranches(P) {
@@ -61,7 +68,7 @@ function ascEcart() {
       ${SANS_IMITER.has(st.asc) ? '<p>Ce résultat n\'est pas celui de l\'ordinateur cité : l\'appli ne reprend que ses vitesses.</p>' : ''}`.replace(/ ([:?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:min|m)\b)/g, '$1\u00a0')
   };
 }
-const SANS_IMITER = new Set(['neuf', 'shearwater', 'suunto', 'quad2', 'scubapro']); // préréglages tirés de manuels d'ordinateurs
+const SANS_IMITER = new Set(['neuf', 'shearwater', 'suunto', 'descentx10', 'descentmk3', 'quad2', 'scubapro']); // préréglages tirés de manuels d'ordinateurs
 /* Question qui n'apparaît que dans certains cas : e = { q, t }, ou null pour la cacher. Ses éléments s'appellent <id>line, <id>-q, tip-<id> et tip-<id>-t. */
 function renderAsk(id, e) {
   const tip = 'tip-' + id, open = openTips.has(tip); $(id + 'line').hidden = !e; $(tip).hidden = !e || !open; if (!e) return;
@@ -83,6 +90,7 @@ function ascSync() {
     : t.length === 1 ? `Dans le calcul : ${t[0][2]} m/min du fond à la surface.`
     : `Dans le calcul : ${t.map(([a, b, v]) => `${v} m/min de ${a} ${b ? `à ${b} m` : 'm à la surface'}`).join(' ; ')}.`;
   if (ALERTES[k]) $('ascinfo').innerHTML += ` Le plan est donc le même qu'avec Bühlmann. Seules les alertes de l'ordinateur diffèrent : ${ALERTES[k]}.`;
+  if (LIMITES[k]) $('ascinfo').innerHTML += ` Le manuel ne dit pas quelle vitesse l'ordinateur utilise dans son calcul. L'appli prend donc ${LIMITES[k]}.`.replace(/ ([:?!%»;])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=m\b)/g, '$1\u00a0');
   if (SANS_IMITER.has(k)) $('ascinfo').innerHTML += '<br><b>Seules les vitesses viennent du manuel.</b> Le calcul des paliers reste celui de l\'appli, avec vos facteurs de gradient : elle n\'imite pas cet ordinateur.';
   $('ascsrc').innerHTML = src ? '📖 Source : ' + src() : st.vtest ? 'Essai : ce ne sont pas vos vitesses. Le bouton « Revenir à mes vitesses », plus bas, les remet.'.replace(' :', '\u00a0:').replace('« ', '«\u00a0').replace(' »', '\u00a0»') : 'Vitesses choisies par vous. Au départ, celles du Mares Quad 2.';
 }

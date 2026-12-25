@@ -16,7 +16,7 @@ $('rampgo').onclick = e => { e.preventDefault(); if ($('tip-ramp').hidden) docum
 $('tapcue').onclick = () => { st.sel = sim.S[idx()].lead; render(); save(); $('selquit').focus({ preventScroll: true }); };
 $('selquit').onclick = () => { st.sel = -1; render(); save(); $('tapcue').focus({ preventScroll: true }); };
 $('detail').onclick = e => { const a = e.target.closest('a[data-x]'); if (!a) return; e.preventDefault(); jumpTo(a.dataset.x, a); };
-document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); if (a.dataset.open === 'methrow' && $('tip-meth').hidden) document.querySelector('[data-tip=tip-meth]').click(); jumpTo(a.dataset.open, a); });
+document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); if (a.dataset.open === 'methrow' && $('tip-meth').hidden) document.querySelector('[data-tip=tip-meth]').click(); jumpTo(a.dataset.open, a); if (a.dataset.open.startsWith('src-')) signaler([$(a.dataset.open)]); });
 $('decoset').oninput = e => { const t = e.target, v = parseFloat(String(t.value).replace(',', '.')); if (!t.dataset.n || !(v > 0)) return;
   const k = t.dataset.f === 'v' ? 'dv' : 'dp'; st[k] = Object.assign({}, st[k], { [t.dataset.n]: v }); gasPlan(); render(); save(); };
 /* Le bouton touché reste sous le doigt, même si la page change de hauteur autour de lui. */

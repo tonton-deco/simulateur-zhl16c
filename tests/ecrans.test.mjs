@@ -139,7 +139,7 @@ test('vitesse de remontée : le menu change le calcul, cite sa source, et les qu
   const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, dep: 60, bot: 20, vdesc: 20 } });
   assert.equal(await p.inputValue('#asc'), 'buhlmann'); assert.equal(await p.locator('#asc-o').innerText(), '10 m/min'); assert.equal(await p.isVisible('#ascset'), false);
   const vus = new Set();
-  for (const k of ['buhlmann', 'cmas', 'neuf', 'shearwater', 'suunto', 'quad2', 'scubapro']) {
+  for (const k of ['buhlmann', 'cmas', 'neuf', 'shearwater', 'suunto', 'descentx10', 'descentmk3', 'quad2', 'scubapro']) {
     await p.selectOption('#asc', k); await calme(p);
     assert.equal(await p.isVisible('#ascset'), false, k); assert.ok(await p.locator('#ascsrc a[href^=http]').count() >= 1, k); vus.add(await p.locator('#stops').innerText());
     await saine(p, erreurs, k);
@@ -183,6 +183,11 @@ test('GF Low bas : la question apparaît quand il faut, avec les chiffres du mot
       assert.equal(t.includes('reste à'), attendu === 'pareil', ou); assert.equal(t.includes('ne change rien'), attendu === 'aucun', ou);
       assert.equal(t.includes('sous ce repère'), e.he > 0 && e.lo < 30, ou);
       assert.ok(await p.locator('#tip-gfl a[href$="comprendre-la-decompression.pdf#page=64"]').isVisible());
+      for (const id of ['src-pyle', 'src-baker-gf', 'src-nedu']) { // le lien mène à la liste des sources, et c'est elle qui mène au document
+        await p.click(`#tip-gfl a[data-open="${id}"]`); await calme(p);
+        assert.ok(await p.locator('#' + id).evaluate(x => { const r = x.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), id + ' visible');
+        assert.match(await p.locator(`#${id} a`).getAttribute('href'), /^https:/); await p.evaluate(() => { document.getElementById('x-src').open = false; });
+      }
       await p.click('#gfp button[data-l="85"]'); await calme(p); assert.equal(await p.isVisible('#tip-gfl') || await p.isVisible('#gflline'), false, ou);
     }
     await saine(p, erreurs, ou); await ctx.close();
@@ -217,7 +222,7 @@ test('80 réglages au hasard : rien d\'absurde à l\'écran, et le plan affiché
     await p.locator('#gas button').nth(Math.floor(alea() * 7)).evaluate(presser);
     if (await p.isVisible('#deco')) await p.locator('#deco button').nth(Math.floor(alea() * 3)).evaluate(presser);
     await regler(p, 'dep', 10 + Math.floor(alea() * 91)); await regler(p, 'bot', choix([5, 5, 10, 15, 20, 30])); await regler(p, 'vdesc', choix([5, 10, 20, 30]));
-    const asc = choix(['buhlmann', 'cmas', 'neuf', 'shearwater', 'suunto', 'quad2', 'scubapro', 'perso']); await p.selectOption('#asc', asc);
+    const asc = choix(['buhlmann', 'cmas', 'neuf', 'shearwater', 'suunto', 'descentx10', 'descentmk3', 'quad2', 'scubapro', 'perso']); await p.selectOption('#asc', asc);
     if (asc === 'perso') for (const i of [0, 1, 2, 3]) await regler(p, 'va' + i, choix([3, 6, 9, 15, 30]));
     if (alea() < .5) await p.locator('#gfp button').nth(Math.floor(alea() * 6)).evaluate(presser);
     else { await regler(p, 'gfl', choix([10, 20, 40, 60, 100])); await regler(p, 'gfh', choix([30, 70, 85, 100])); }

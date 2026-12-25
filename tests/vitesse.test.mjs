@@ -9,7 +9,7 @@ const EAN50 = { ...oc(50), sw: 21 }, O2 = { ...oc(100), sw: 6 };
 /* Vitesses retapées ici depuis les manuels, sans reprendre la table du moteur : vitesse à la profondeur d ; apres = premier palier passé. */
 const ALADIN = [[6, 7], [12, 8], [18, 9], [23, 10], [27, 11], [31, 13], [35, 15], [39, 17], [44, 18], [50, 19], [Infinity, 20]];
 const ATTENDU = {
-  buhlmann: () => 10, shearwater: () => 10, suunto: () => 10, neuf: () => 9, cmas: (d, apres) => apres ? 6 : 10,
+  buhlmann: () => 10, shearwater: () => 10, suunto: () => 10, descentx10: () => 10, descentmk3: () => 9, neuf: () => 9, cmas: (d, apres) => apres ? 6 : 10,
   quad2: d => d < 10 ? 5 : d < 30 ? 10 : d < 50 ? 15 : 20,
   scubapro: d => ALADIN.find(([p]) => d < p)[1],
   perso: d => d < 10 ? 3 : d < 30 ? 9 : d < 50 ? 12 : 18

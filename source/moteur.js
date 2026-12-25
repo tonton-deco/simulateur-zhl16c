@@ -23,13 +23,17 @@ const pAmb = d => PS + d * BAR_M;
    buhlmann : tables de 1986, 10 m/min partout (Müller, caisson 2020/1, p. 21 et 28 ; Fock, DHM 2007;37(3):126).
    cmas : fiche 25-024/CMAS/TC (2025). neuf : Aqualung i300C (p. 13) et i770R (p. 29) ; US Navy rév. 7 (30 pieds/min).
    shearwater : Petrel 3 (p. 11) et Perdix 3 (p. 23), 10 m/min dans leur calcul, comme Bühlmann. suunto : Nautic (p. 25, 39 et 54), idem.
-   quad2 : Mares Quad 2, p. 18, et Puck 4, p. 11. scubapro : Aladin Square (p. 37) et Galileo Luna (p. 41). */
+   quad2 : Mares Quad 2, p. 18, Puck 4, p. 11, et Genius, p. 16.
+   descentx10 (p. 11 et 18) et descentmk3 (p. 27, 38 et 42) : Garmin. Le manuel ne dit pas la vitesse du calcul : ce sont les limites avant l'alerte.
+   scubapro : Aladin Square (p. 37) et Galileo Luna (p. 41). */
 const VITESSES = {
   buhlmann: { bandes: [[0, 10]] },
   cmas: { bandes: [[0, 10]], entre: 6 },
   neuf: { bandes: [[0, 9]] },
   shearwater: { bandes: [[0, 10]] },
   suunto: { bandes: [[0, 10]] },
+  descentx10: { bandes: [[0, 10]] },
+  descentmk3: { bandes: [[0, 9]] },
   quad2: { bandes: [[50, 20], [30, 15], [10, 10], [0, 5]] },
   scubapro: { bandes: [[50, 20], [44, 19], [39, 18], [35, 17], [31, 15], [27, 13], [23, 11], [18, 10], [12, 9], [6, 8], [0, 7]] }
 };
