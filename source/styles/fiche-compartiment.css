@@ -10,7 +10,7 @@
 #detail .stopbox .sb-main{border:2px solid var(--yel);background:rgba(255,210,63,.1)}
 .sb-k,.sb-n{color:var(--mut);font-size:13px;line-height:1.35}.sb-v,.sb-v2{font-family:var(--hd);font-weight:700;font-variant-numeric:tabular-nums}
 #tip-inst ul{margin:0 0 .5em;padding-left:22px}#tip-inst li+li{margin-top:3px}
-#detail .sb-why{margin:0;padding-left:22px}.sb-why li+li{margin-top:7px}
+#detail .sb-why{margin:0;padding-left:22px}#detail .sb-why+p{margin-top:12px}.sb-why li+li{margin-top:7px}
 .sb-v{font-size:32px;line-height:1.15;color:var(--yel)}.sb-v2{font-size:22px;line-height:1.67}
 #detail .stopbox{grid-template-rows:minmax(145px,auto) minmax(73px,auto)}
 #detail .sb-vide{margin:0;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:13px;line-height:1.35;color:var(--mut);max-width:none}

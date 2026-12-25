@@ -52,6 +52,8 @@ function stopWhy(s, sn, same, bottom, min) {
   return ['À gauche, sans rien prévoir de la suite. À droite, le plan, qui compte en minutes entières.', `Pourquoi ${p.d} m ?`,
     [s.ceilM > 0 ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : il ${sn ? `permet déjà le palier de ${sn} m` : 'n\'impose plus de palier'}.` : now, `<b>Le plan compte en minutes entières</b>, avec au moins 1 min par palier. ${p.k === 'now' ? `Il reste donc ${min(p.m)} à ${p.d} m.` : `Il prévoit donc ${min(p.m)} à ${p.d} m.`}`]];
 }
+/* Affiché sous les étapes dès qu'un palier est en jeu. */
+const PAS3M = '<p><b>Pourquoi tous les 3\u00a0m\u00a0?</b> C\'est une convention, pas une loi du corps. En 1908, l\'équipe de Haldane guidait le plongeur depuis la surface, par un signal tous les 10\u00a0pieds (environ 3\u00a0m). Ce pas est resté, car une profondeur fixe est plus facile à tenir.</p><p class="refs">📖 Support\u00a0: <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=page.25" target="_blank" rel="noopener">§\u00a02.3, p.\u00a025</a></p>';
 /* « Et sur un ordinateur de plongée ? » : les cases affichées sont appelées par leur titre. Tant qu'il n'y en a qu'une,
    on prévient qu'une deuxième peut apparaître, dans quels cas, et si cela arrivera dans la suite de cette plongée. */
 function pcTip(s, same, sn, p, cap) {
@@ -88,7 +90,7 @@ function stopBox(s) {
   return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : une seconde case vient d'apparaître, car les deux paliers sont maintenant différents.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
     ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}<i></i></span></div>
-    <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol></div></div>
+    <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol>${sn || p ? PAS3M : ''}</div></div>
     <div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-inst" aria-expanded="${open}" aria-controls="tip-inst" title="Et sur un ordinateur de plongée ?" aria-label="Tonton explique ce qu'affiche un ordinateur de plongée"></button><span class="ttx">Et sur un ordinateur de plongée ?<i></i></span></div>
     <div class="ttpop" id="tip-inst"${open ? '' : ' hidden'}><div class="tt-say">
       ${pcTip(s, same, sn, p, cap)}
