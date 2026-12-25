@@ -39,14 +39,14 @@ $('bgasB').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('bdeco').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; st.B.deco = st.B.deco.includes(n) ? st.B.deco.filter(x => x !== n) : st.B.deco.concat(n); recompute(); save(); };
 $('bgfp').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.B.lo = +b.dataset.l; st.B.hi = +b.dataset.h; recompute(); save(); };
 ['bgfl', 'bgfh'].forEach(id => { $(id).oninput = e => { const k = id === 'bgfl' ? 'lo' : 'hi'; st.B[k] = +e.target.value; if (st.B.lo > st.B.hi) { if (k === 'lo') st.B.hi = st.B.lo; else st.B.lo = st.B.hi; } $('bgfl-o').textContent = st.B.lo + ' %'; $('bgfh-o').textContent = st.B.hi + ' %'; later(recompute); save(); }; });
-document.addEventListener('click', e => { const b = e.target.closest('.calcq'); if (!b) return; const id = b.dataset.calc, open = !openTips.has(id); if (open) openTips.add(id); else openTips.delete(id); $(id).hidden = !open; b.setAttribute('aria-expanded', open); if (id === 'calc-fiche') { const y = b.getBoundingClientRect().top; chifre = ''; render(); garder('#detail .calcq', y); } });
+document.addEventListener('click', e => { const b = e.target.closest('.calcq'); if (!b) return; const id = b.dataset.calc, open = !openTips.has(id); if (open) openTips.add(id); else openTips.delete(id); $(id).hidden = !open; b.setAttribute('aria-expanded', open); });
 /* La fiche vient d'être redessinée : l'élément touché reprend sa place à l'écran, et le clavier y reste. */
 function garder(q, y) { const n = document.querySelector(q); n.focus({ preventScroll: true }); scrollBy({ top: n.getBoundingClientRect().top - y, behavior: 'instant' }); }
-/* Un chiffre du tableau de la fiche ouvre son calcul sous sa rangée ; le toucher à nouveau le ferme. La page ne bouge que s'il manque de la place en bas, et juste de quoi lire le calcul. */
+/* Un chiffre du tableau de la fiche ouvre son calcul sous sa rangée ; le toucher à nouveau le ferme. La page ne bouge que s'il manque de la place en bas, et juste de quoi lire le calcul, sans que le chiffre passe sous la ligne « Plouf ! ». */
 $('detail').addEventListener('click', e => {
   const b = e.target.closest('.chif'); if (!b) return;
-  const id = b.dataset.chif, y = b.getBoundingClientRect().top; chifre = chifre === id ? '' : id; openTips.delete('calc-fiche'); render(); garder(`#detail .chif[data-chif="${id}"]`, y);
-  const c = document.querySelector('#detail .cf.un'); if (c) scrollBy({ top: Math.max(0, c.getBoundingClientRect().bottom + 8 - innerHeight), behavior: 'instant' });
+  const id = b.dataset.chif, y = b.getBoundingClientRect().top; chifre = chifre === id ? '' : id; render(); garder(`#detail .chif[data-chif="${id}"]`, y);
+  const c = document.querySelector('#detail .cf.un'); if (c) scrollBy({ top: Math.max(0, Math.min(c.getBoundingClientRect().bottom + 8 - innerHeight, y - $('lect').offsetHeight - 40)), behavior: 'instant' });
 });
 /* Une question s'ouvre par la tête de Tonton (.ttq) ou par son texte (.ttx), juste à côté. */
 document.addEventListener('click', e => { const x = e.target.closest('.ttq, .ttx'), b = x && (x.matches('.ttq') ? x : x.parentElement.querySelector('.ttq')); if (!b) return; const t = $(b.dataset.tip), open = t.hidden; t.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) openTips.add(b.dataset.tip); else openTips.delete(b.dataset.tip); if (open) { propVoir(); viteCalc(); } });

@@ -123,8 +123,6 @@ for (const [nom, options] of Object.entries(ECRANS)) {
     await p.click('#circ [data-c=ccr]'); await saine(p, erreurs, 'CCR');
     await p.locator('#bail').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await calme(p);
     const haut = async () => { await calme(p); await p.waitForTimeout(200); return p.evaluate(() => [document.querySelector('#bail').getBoundingClientRect().top, ...['#circ', '#gas', '#bail'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY)]); };
-    // Calculs de la fiche ouverts : leur longueur dépend des gaz, mais le bouton touché reste sous le doigt. Fermés, rien ne bouge du tout.
-    if (await p.isVisible('#calc-fiche')) { const y = (await haut())[0]; for (const b of [1, 0]) { await p.click(`#bail [data-b="${b}"]`); assert.ok(Math.abs((await haut())[0] - y) < 2, 'calculs ouverts : le bouton du bailout bouge'); } await p.locator('[data-calc=calc-fiche]').evaluate(e => e.click()); await calme(p); await p.locator('#bail').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); }
     const boucle = await haut(); await p.click('#bail [data-b="1"]'); const secours = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - secours[i]) < 2), `le choix du bailout fait bouger la page : ${boucle} puis ${secours}`);
     assert.ok(await p.isVisible('#bo.bail #bgas') && await p.isVisible('#bo.bail #deco') && await p.isDisabled('#spd'), 'réglages du bailout regroupés'); await saine(p, erreurs, 'bailout');
     await p.click('#bail [data-b="0"]'); const retour = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - retour[i]) < 2), `le retour sur la boucle fait bouger la page : ${boucle} puis ${retour}`); assert.ok(await p.isHidden('#bgas') && await p.isEnabled('#spd')); await p.click('#bail [data-b="1"]'); await p.click('#circ [data-c=oc]');
@@ -255,7 +253,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
   const base = { ...MES_REGLAGES, deco: [], o2: .21, he: 0, circ: 'oc', vit: 1, sel: 4 };
   await Promise.all([{ dep: 61, bot: 22, lo: 85, hi: 85 }, { dep: 40, bot: 20, lo: 30, hi: 85 }, { dep: 70, bot: 20, o2: .18, he: .45, deco: ['EAN50'] }, { dep: 60, bot: 20, circ: 'ccr', bail: 1, o2: .18, he: .45 }].map(async etat => {
     const { ctx, p, erreurs } = await ouvrir(options, { etat: { ...base, ...etat } });
-    await p.click(etat.dep !== 40 ? '[data-calc=calc-fiche]' : '#detail .chif[data-cl=t] >> nth=0'); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.click(`#detail .chif[data-cl=${{ 61: 'm', 40: 't', 70: 'lim', 60: 'pi' }[etat.dep]}] >> nth=0`); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     // La lecture est avancée pas à pas, sans attendre l'horloge.
     const bouge = await p.evaluate(() => {
       let pas; window.setInterval = f => { pas = f; return -1; };
@@ -263,7 +261,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
       for (let n = 0; +cur.value < 1000 && n < 600; n++) {
         if (!document.getElementById('stopdlg').hidden) document.getElementById('stopdlg-go').click(); else if (!/Pause/.test(play.textContent)) play.click();
         pas(); if (document.querySelector('.autopause')) continue;
-        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, #calc-fiche>*, #calc-fiche li, #detail dl>div, .un li, .stopbox>*, #detail .ttx, #detail .tt-say').forEach((e, i) => {
+        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, #detail dl>div, .un li, .un .hist, .stopbox>*, #detail .ttx, #detail .tt-say').forEach((e, i) => {
           const r = e.getBoundingClientRect(); (vus[i] = vus[i] || new Set()).add([e.className.split?.(' ')[0], r.left, r.top + scrollY, r.width, r.height].map(x => typeof x === 'number' ? Math.round(x) : x === 'sb-vide' ? '' : x).join(' '));
         });
       }
@@ -610,14 +608,14 @@ test('« Voir le calcul » : chaque chiffre affiché se retrouve à la main', as
   assert.deepEqual([...vus].sort(), ['bars', 'litres', 'moyenne', 'pression', 'rock bottom', 'étape', 'tiers', 'demi-tour'].sort());
 });
 
-test('fiche, « Voir les calculs » : chaque ligne se refait à la main et tombe sur le chiffre du tableau', async () => {
+test('fiche, calculs : chaque ligne se refait à la main et tombe sur le chiffre du tableau', async () => {
   const base = { ...MES_REGLAGES, circ: 'oc', bail: 0, o2: .21, he: 0, deco: [], sel: 0 }, formes = new Set();
   await Promise.all([{ dep: 33, bot: 33, lo: 30, hi: 80 }, { dep: 18, bot: 20, lo: 85, hi: 85, sel: 4 }, { dep: 60, bot: 20, o2: .18, he: .45, deco: ['EAN50', 'O2'], lo: 30, hi: 70, sel: 2 }, { dep: 50, bot: 20, circ: 'ccr', o2: .18, he: .45, sph: 1.3, spl: .7, spsw: 10, spd: 1.3, sel: 1 }, { dep: 66, bot: 15, circ: 'ccr', sph: .9, spl: .7, spsw: 10, spd: .9, sel: 8 }].map(async etat => {
-    const { ctx, p, erreurs } = await ouvrir({}, { etat: { ...base, ...etat } }); await p.click('[data-calc=calc-fiche]');
+    const { ctx, p, erreurs } = await ouvrir({}, { etat: { ...base, ...etat } });
     const lus = await p.evaluate(async () => { const c = document.getElementById('cur'), l = [];
       for (let v = 0; v <= 1000; v = v < 60 ? v + 6 : v + 47) { c.value = Math.min(1000, v); c.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok))));
         const table = {}; document.querySelectorAll('#detail .chif').forEach(b => { table[b.dataset.cl] ??= b.textContent; });
-        l.push({ v, table, lignes: [...document.querySelectorAll('#calc-fiche li')].map(li => { const d = li.cloneNode(true); d.querySelector('.cf-f').remove(); d.querySelectorAll('sup').forEach(e => { e.textContent = '**(' + e.textContent + ')'; }); d.querySelectorAll('br').forEach(e => e.replaceWith('\n')); return [li.id.slice(3), d.textContent, d.querySelector('.yel').textContent, li.querySelector('.cf-f').textContent]; }) }); }
+        l.push({ v, table, lignes: Object.keys(table).flatMap(k => { if (!document.querySelector(`#detail .vu .chif[data-cl=${k}]`)) document.querySelector(`#detail .chif[data-cl=${k}]`).click(); return [...document.querySelectorAll('#detail .un li')]; }).map(li => { const d = li.cloneNode(true); d.querySelector('.cf-f').remove(); d.querySelectorAll('sup').forEach(e => { e.textContent = '**(' + e.textContent + ')'; }); d.querySelectorAll('br').forEach(e => e.replaceWith('\n')); return [li.id.slice(3), d.textContent, d.querySelector('.yel').textContent, li.querySelector('.cf-f').textContent]; }) }); }
       return l; });
     const nb = x => +x.replace(/\s|bar|m$|%/g, '').replace(',', '.').replace('−', '-').replace('+', '');
     for (const { v, table, lignes } of lus) {
@@ -639,7 +637,7 @@ test('fiche, « Voir les calculs » : chaque ligne se refait à la main et tombe
 test('fiche : toucher un chiffre ouvre son calcul juste dessous, sans déplacer la page', async () => {
   for (const [ecran, etat] of [[ECRANS.telephone, {}], [ECRANS.ordinateur, {}], [ECRANS.telephone, { o2: .18, he: .45 }]]) {
     const { ctx, p, erreurs } = await ouvrir(ecran, { etat: { ...MES_REGLAGES, ...etat, sel: 3 } }), ids = await p.locator('#detail .chif').evaluateAll(l => l.map(e => e.dataset.chif));
-    const etatPage = id => p.evaluate(id => { const b = document.querySelector(`#detail .chif[data-chif="${id}"]`), c = b.closest('dl>div').getBoundingClientRect(), u = [...document.querySelectorAll('#detail .un')], r = u[0]?.getBoundingClientRect(); return { y: b.getBoundingClientRect().top, n: u.length, k: u[0]?.querySelector('li').id, k0: 'cl-' + b.dataset.cl, sous: r && Math.round(r.top - c.bottom), bas: r && r.bottom <= innerHeight, vus: document.querySelectorAll('#detail .vu').length, retour: !![...document.querySelectorAll('button')].find(x => /Revenir où/.test(x.textContent) && x.offsetParent) }; }, id);
+    const etatPage = id => p.evaluate(id => { const b = document.querySelector(`#detail .chif[data-chif="${id}"]`), c = b.closest('dl>div').getBoundingClientRect(), u = [...document.querySelectorAll('#detail .un')], r = u[0]?.getBoundingClientRect(); return { y: b.getBoundingClientRect().top, n: u.length, k: u[0]?.querySelector('li:last-child').id, k0: 'cl-' + b.dataset.cl, sous: r && Math.round(r.top - c.bottom), bas: r && r.bottom <= innerHeight, vus: document.querySelectorAll('#detail .vu').length, retour: !![...document.querySelectorAll('button')].find(x => /Revenir où/.test(x.textContent) && x.offsetParent) }; }, id);
     assert.equal(new Set(ids).size, ids.length);
     for (const id of [...ids, ids[0]]) { // du premier au dernier, puis retour au premier : l'ancien calcul se ferme au-dessus ou au-dessous
       await p.evaluate(id => { const b = document.querySelector(`#detail .chif[data-chif="${id}"]`); scrollBy({ top: b.getBoundingClientRect().top - 250, behavior: 'instant' }); }, id);
@@ -649,24 +647,24 @@ test('fiche : toucher un chiffre ouvre son calcul juste dessous, sans déplacer 
     // En bas de l'écran : juste assez de défilement pour lire le calcul, et le chiffre reste visible.
     await p.evaluate(id => { const b = document.querySelector(`#detail .chif[data-chif="${id}"]`); scrollBy({ top: b.getBoundingClientRect().bottom - innerHeight + 12, behavior: 'instant' }); }, ids[3]);
     await p.click(`#detail .chif[data-chif="${ids[3]}"]`); await calme(p); const e = await etatPage(ids[3]); assert.ok(e.bas && e.y > 250, JSON.stringify(e));
-    // La liste complète remplace le calcul ouvert, et l'inverse ; le bouton reste sous le doigt.
-    const l = p.locator('[data-calc=calc-fiche]'); await l.scrollIntoViewIfNeeded(); const y = (await l.boundingBox()).y; await l.click(); await calme(p);
-    assert.ok(Math.abs((await l.boundingBox()).y - y) < 1.5); assert.deepEqual([await p.locator('#detail .un').count(), await p.locator('#calc-fiche li').count()], [0, 13]);
-    await p.click(`#detail .chif[data-chif="${ids[1]}"]`); await calme(p); assert.deepEqual([await p.locator('#detail .un').count(), await p.isVisible('#calc-fiche')], [1, false]);
-    await p.click(`#detail .chif[data-chif="${ids[1]}"]`); await calme(p); assert.equal(await p.locator('#detail .un').count(), 0);
+    assert.equal(await p.locator('#detail .calcq').count(), 0);
+    await p.click(`#detail .chif[data-chif="${ids[3]}"]`); await calme(p); assert.equal(await p.locator('#detail .un').count(), 0);
     await saine(p, erreurs, 'calcul sous le chiffre'); await ctx.close();
   }
 });
 
 test('fiche : chaque formule nomme son auteur, et le lien mène à sa source', async () => {
   const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, sel: 3 } });
-  assert.equal(await p.locator('[data-calc=calc-fiche]').innerText(), 'Voir les calculs'); await p.click('[data-calc=calc-fiche]'); await calme(p);
-  assert.deepEqual(await p.locator('#calc-fiche li').evaluateAll(l => l.filter(e => !e.querySelector('.cf-q')).map(e => e.id)), ['cl-grad', 'cl-plaf', 'cl-sur']); // simples différences et conversion
-  const ids = await p.evaluate(() => [...new Set([...document.querySelectorAll('.cf-q a')].map(a => a.dataset.open))]); assert.ok(ids.length >= 7, ids.join());
-  for (const id of ids) {
-    await p.click(`.cf-q a[data-open="${id}"] >> nth=0`); await calme(p);
-    assert.ok(await p.locator('#' + id).evaluate(x => { const r = x.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), id + ' visible'); await p.evaluate(() => { document.getElementById('x-src').open = false; });
+  const cles = await p.locator('#detail .chif').evaluateAll(l => l.map(e => e.dataset.cl)), sans = [], ids = new Set(); assert.ok(cles.includes('pa') && !cles.includes('gf'));
+  for (const k of cles) {
+    await p.click(`#detail .chif[data-cl=${k}]`); await calme(p); sans.push(...await p.locator('#detail .un li').evaluateAll(l => l.filter(e => !e.querySelector('.cf-q')).map(e => e.id)));
+    assert.deepEqual([await p.locator('#detail .un #cl-gf').count(), await p.locator('#detail .un .hist').count()], [+(k === 'lim'), +(k === 'm')], k);
+    for (const id of await p.locator('.cf-q a').evaluateAll(l => l.map(a => a.dataset.open))) if (!ids.has(id)) {
+      ids.add(id); await p.click(`.cf-q a[data-open="${id}"] >> nth=0`); await calme(p);
+      assert.ok(await p.locator('#' + id).evaluate(x => { const r = x.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), id + ' visible'); await p.evaluate(() => { document.getElementById('x-src').open = false; });
+    }
   }
+  assert.deepEqual(sans.sort(), ['cl-grad', 'cl-plaf', 'cl-sur']); assert.ok(ids.size >= 7, [...ids].join()); // simples différences et conversion : pas d'auteur
   await saine(p, erreurs, 'auteurs'); await ctx.close();
 });
 

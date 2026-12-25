@@ -118,7 +118,7 @@ function detail(s, pa) {
 /* Rien ne doit bouger pendant « Plouf ! » : chaque partie de la fiche garde la hauteur de sa version la plus haute de la plongée.
    Tous les chiffres y sont remplacés par des 0, les plus larges de la police (un 1 l'est d'un tiers de moins) : sans cela, un mot peut passer à la ligne en cours de lecture.
    Mesuré au lancement, puis seulement si le plan, le compartiment, la largeur ou les bulles ouvertes changent. */
-const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl' };
+const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl', hist: '.un .hist' };
 ['pa', 'pi', 't', 'grad', 'ab', 'm', 'gf', 'lim', 'tol', 'plaf', 'sur', 'g99', 'surf'].forEach(k => { PARTIES['cl-' + k] = '#cl-' + k; });
 let place = '';
 function liberer() { place = ''; Object.keys(PARTIES).forEach(k => $('detail').style.removeProperty('--f-' + k)); }
@@ -143,7 +143,7 @@ function deuxGaz(gn, gh, c, sens) {
 }
 /* Nombre avec son signe, « + » compris. */
 const signe = (x, n) => (x >= 0 ? '+' : '−') + f(Math.abs(x), n);
-/* « Voir les calculs » de la fiche : une ligne par chiffre du tableau, dans l'ordre où ils s'enchaînent. Le calcul avec les valeurs du moment, la formule, puis son auteur.
+/* Calcul d'un chiffre du tableau de la fiche. La limite au GF rappelle d'abord d'où vient le GF ; la valeur M garde son histoire. Le calcul avec les valeurs du moment, la formule, puis son auteur.
    Pas d'auteur pour une simple différence ou une conversion. GF99 : le « Percent M-value Gradient » de Baker (1998) ; SurfGF : le même, à la pression de surface.
    Les valeurs de départ ont une décimale de plus que les résultats : refait à la main, un calcul retombe juste, au dernier chiffre près. */
 const src = (id, t) => `<a class="xr" href="#src-${id}" data-open="src-${id}">${t}</a>`;
@@ -159,10 +159,10 @@ const AUTEURS = {
   g99: `D'après ${src('baker-m', 'Baker, 1998')}`,
   surf: `D'après ${src('baker-m', 'Baker, 1998')}`
 };
-/* Chiffre touché dans le tableau : son calcul est ouvert juste sous sa rangée. Jamais en même temps que la liste complète, pour ne rien montrer deux fois. */
+/* Chiffre touché dans le tableau : son calcul est ouvert juste sous sa rangée. */
 let chifre = '';
 const court = (x, n) => { const s = f(x, n); return (n ? s.replace(/,?0+$/, '') : s).replace('-', '−'); };
-function calculs(s, v, seul) {
+function calculs(s, v, chiffre) {
   const S = sim.S, i = S.indexOf(s), c = ZH[st.sel], g = s.gas, q = x => f(x, 4).replace('-', '−'), PA = 'P<sub>amb</sub>', deci = x => court(x, 4).replace(/^(\d+)$/, '$1,00').replace(/,(\d)$/, ',$10'), gf = deci(s.gf), w = `(${q(v.pa)} − 0,0627)`;
   const ligne = (k, nom, calc, formule, auteur = AUTEURS[k]) => `<li id="cl-${k}" style="min-height:var(--f-cl-${k},0)"><b>${nom}</b> ${k === 'ab' && v.tx ? ':<br>' : '= '}${[].concat(calc).join('<br>')}<span class="cf-f">${formule}${auteur ? `<span class="cf-q">${auteur}</span>` : ''}</span></li>`;
   const res = (x, u = 'bar') => `<b class="yel">${x.replace('-', '−')}${u && ' ' + u}</b>`;
@@ -207,10 +207,8 @@ function calculs(s, v, seul) {
     ligne('g99', xr('x-gf', 'GF99'), `(${q(v.p)} − ${q(v.pa)}) ÷ (${q(v.M)} − ${q(v.pa)}) = ${pc(s.g99[st.sel] / 100)}, soit ${res(Math.round(s.g99[st.sel]) + '', '%')}`, `(${T} − ${PA}) ÷ (M − ${PA})`),
     ligne('surf', xr('x-gf', 'SurfGF'), `(${q(v.p)} − 1,013) ÷ (${q(v.ea)} + 1,013 ÷ ${q(v.eb)} − 1,013) = ${pc(s.surf[st.sel] / 100)}, soit ${res(Math.round(s.surf[st.sel]) + '', '%')}`, `Comme le GF99, avec la pression de surface (1,013 bar) à la place de ${PA}`)
   ].map(l => l.replace(/ (?=(?:[;:%]|(?:bar|m|min|s)(?![\wà-ÿ]))(?!=))/g, '\u00a0'));
-  if (seul) return `<ol>${lignes.find(l => l.startsWith(`<li id="cl-${seul}"`))}</ol>`;
-  return `<ol>${lignes.join('')}</ol>
-    <p class="mut">Résultats arrondis à l'affichage : l'appli garde toutes les décimales. Une ligne sans nom d'auteur est une simple différence ou une conversion.</p>
-    <p class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / v.eb, 3)} bar par bar d'eau, soit ${f(0.1 / v.eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(v.ea + PS / v.eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</p>`;
+  const histoire = `<p class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / v.eb, 3)} bar par bar d'eau, soit ${f(0.1 / v.eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(v.ea + PS / v.eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</p>`;
+  return `<ol>${lignes.filter(l => (chiffre === 'lim' ? ['gf', 'lim'] : [chiffre]).some(k => l.startsWith(`<li id="cl-${k}"`))).join('')}</ol>${chiffre === 'm' ? histoire : ''}`;
 }
 function fiche(s, pa) {
   const i = st.sel, c = ZH[i], pn = s.Tn[i], ph = s.Th[i], p = pn + ph, M = s.Ms[i], lim = pa + s.gf * (M - pa);
@@ -230,6 +228,7 @@ function fiche(s, pa) {
     [xr('x-sat', 'Sursaturation') + ' (tension − P amb)', signe(p - pa, 3) + ' bar', 'sur'], [xr('x-gf', 'GF99'), Math.round(s.g99[i]) + ' %', 'g99'], [xr('x-gf', 'SurfGF'), Math.round(s.surf[i]) + ' %', 'surf']);
   if (tx) rows.push([xc('a / b pondérés'), f(ea, 4) + ' / ' + f(eb, 4), 'ab'], ['T½ He', f(c.hh, 2) + ' min', 'ab']);
   else rows.push(['a / b (N₂)', f(c.a, 4) + ' / ' + f(c.b, 4), 'ab']);
+  rows.push(['Pression ambiante', f(pa, 3) + ' bar', 'pa']);
   const vals = { pa, p, pn, ph, M, lim, ip, pi, tolb, ce, ea, eb, tx, grad };
   // Le calcul ouvert suit son cadre dans la page ; la grille le place sous la rangée et ramène les cadres suivants à côté du premier (grid-auto-flow: dense).
   const cadre = ([titre, valeur, k], n) => { const id = k + (rows.findIndex(r => r[2] === k) < n ? '2' : ''); return `<div class="${id === chifre ? 'vu' : ''}"><dt>${titre}</dt><dd>${N(id, k, valeur.replace(/-(?=\d)/g, '−'))}</dd></div>${id === chifre ? `<div class="cf un"><dd>${calculs(s, vals, k)}</dd></div>` : ''}`; };
@@ -248,7 +247,6 @@ function fiche(s, pa) {
     ? ` ${xr('x-gf', 'GF99')} négatif : ce tissu ne contraint pas la remontée ici.`
     : ` ${xr('x-gf', 'GF99')} ${Math.round(s.g99[i])} % : il utilise ${Math.round(s.g99[i])} % de la marge entre la pression ambiante et sa valeur M.`;
   return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(cadre).join('')}</dl>
-    <button type="button" class="act calcq" data-calc="calc-fiche" aria-expanded="${openTips.has('calc-fiche')}" aria-controls="calc-fiche">Voir les calculs</button>
-    <div class="calc cf" id="calc-fiche"${openTips.has('calc-fiche') ? '' : ' hidden'}>${openTips.has('calc-fiche') ? calculs(s, vals) : ''}</div>`;
+    <p class="mut arr">Touchez un chiffre pour voir son calcul. Résultats arrondis à l'affichage : l'appli garde toutes les décimales.</p>`;
 }
 

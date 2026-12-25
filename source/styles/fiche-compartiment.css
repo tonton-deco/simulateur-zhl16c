@@ -11,9 +11,9 @@
 #detail .chif{font:600 16px Barlow,sans-serif;color:inherit;background:none;min-height:0;padding:0;border-radius:0;text-align:left}
 #detail .chif::before{content:"";position:absolute;inset:-1px;border-radius:8px}#detail .chif:focus-visible{outline:0}#detail .chif:focus-visible::before{outline:3px solid var(--yel);outline-offset:1px}
 @media(hover:hover){#detail dl>div:not(.un):hover{border-color:var(--aqua)}}
-#detail .calcq{margin:12px 0 8px}#detail .cf{padding:0;margin:0}
-.cf ol{list-style:none;margin:0;padding:0}.cf li{margin:0;padding:8px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#detail .un{grid-column:1/-1;border:1px solid var(--yel);border-radius:8px;background:rgba(255,210,63,.07)}#detail .un dd{margin:0}.un li{border:0}
+#detail .arr{margin:10px 0 0;font-size:13px}
+.cf ol{list-style:none;margin:0;padding:0}.cf li{margin:0;padding:8px 10px;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#detail .un{grid-column:1/-1;border:1px solid var(--yel);border-radius:8px;background:rgba(255,210,63,.07)}#detail .un dd{margin:0}#detail .un .hist{margin:4px 10px 10px;font-size:13px;line-height:1.45;min-height:var(--f-hist,0)}
 #detail .cf b{font:inherit;font-weight:700}.cf .yel{color:var(--yel)}.cf-f{display:block;font-size:13px;color:var(--mut)}.cf-q{display:block;font-style:italic}.cf sup,.cf sub{line-height:0}
 #detail a.xr{color:var(--aqua);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 #detail .stopbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
