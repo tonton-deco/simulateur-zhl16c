@@ -22,7 +22,7 @@
         <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.3" target="_blank" rel="noopener">§ 7.3, p. 79-80</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.1.4" target="_blank" rel="noopener">§ 1.4, p. 8</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/XLG2ElAkzHA?t=128" target="_blank" rel="noopener">Physique de la plongée, à 2:08</a></p>
       </div></div>
       <div class="ctl">
-        <div><label for="sph"><span id="sph-l">PpO₂ au fond et à la remontée (setpoint haut)</span> <output id="sph-o">1,3 bar</output></label><input type="range" id="sph" min="1.0" max="1.5" step="0.05" value="1.3"></div>
+        <div><label for="sph"><span id="sph-l"><span>PpO₂ au fond et à la remontée (setpoint haut)</span><span>PpO₂ au fond (setpoint haut)</span></span> <output id="sph-o">1,3 bar</output></label><input type="range" id="sph" min="1.0" max="1.5" step="0.05" value="1.3"></div>
         <div><label for="spl"><span>PpO₂ à la descente (setpoint bas)</span> <output id="spl-o">0,7 bar</output></label><input type="range" id="spl" min="0.4" max="1.0" step="0.05" value="0.7"></div>
         <div><label for="spsw"><span>À la descente, passer à la PpO₂ du fond à</span> <output id="spsw-o">10 m</output></label><input type="range" id="spsw" min="0" max="30" step="1" value="10"></div>
         <div id="spd-w"><label for="spd"><span>PpO₂ aux paliers (setpoint de déco)</span> <output id="spd-o">1,3 bar</output></label><input type="range" id="spd" min="1.0" max="1.6" step="0.05" value="1.3"></div>
@@ -43,17 +43,21 @@
     <div id="ccrset" class="sep" hidden>
       <label style="margin-top:6px">Remontée</label>
       <div class="chips" id="bail" role="group" aria-label="Remontée"><button type="button" data-b="0">Sur la boucle</button><button type="button" data-b="1">En bailout (circuit ouvert)</button></div>
-      <div id="bgas-w" hidden>
-        <label>Gaz de bailout fond</label>
-        <div class="chips" id="bgas"></div>
-        <p class="sm" id="bgasinfo" style="margin:2px 0 4px"></p>
-      </div>
+      <p class="sm" id="bailnote"></p>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.3" target="_blank" rel="noopener">§ 7.3, p. 79</a></p>
+    </div>
+    <div id="bo">
+    <div id="bgas-w" hidden>
+      <h3>Vos gaz de secours</h3>
+      <label>Gaz de bailout fond</label>
+      <div class="chips" id="bgas"></div>
+      <p class="sm" id="bgasinfo" style="margin:2px 0 4px"></p>
     </div>
     <div id="deco-w">
     <label class="sep" id="deco-l">Gaz de déco (passage à PpO₂ ≤ 1,6 bar)</label>
     <div class="chips" id="deco"></div>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.5.1" target="_blank" rel="noopener">§ 5.1-5.2, p. 56-58</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/fJGPYGG0CKI" target="_blank" rel="noopener">La fenêtre oxygène</a> ; <a href="https://youtu.be/jH2O4gNbzk4" target="_blank" rel="noopener">Physiologie avancée</a></p>
+    </div>
     </div>
     <div class="ttrow sep"><label style="margin:0">Facteurs de gradient</label><div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-gfp" aria-expanded="false" aria-controls="tip-gfp" title="À quoi servent GF Low et GF High ?" aria-label="Tonton explique : à quoi servent GF Low et GF High"></button><span class="ttx">Comment ça marche ?<i></i></span></div></div>
     <div class="ttpop" id="tip-gfp" hidden><div class="tt-say"><p>Deux chiffres, notés GF Low/GF High (par exemple 85/85). <b>GF Low</b> fixe la part de la marge jusqu'à la valeur M que l'on s'autorise au premier palier : plus il est bas, plus le premier palier est profond. <b>GF High</b> fixe la part autorisée à la sortie de l'eau : plus il est bas, plus les derniers paliers sont longs.</p><p>Entre les deux, le GF autorisé croît en ligne droite pendant la remontée : <a class="xr" href="#rampline" id="rampgo">voir la rampe, palier par palier</a>.</p><p><a class="xr" href="#x-who" data-open="x-who">GF réglé, GF mesuré, tissu directeur : qui est qui ?</a></p><p><a class="vid" href="https://youtu.be/81UMlaVoIws" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>Voir en vidéo (3 min)</a></p></div></div>

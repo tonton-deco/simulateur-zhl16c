@@ -19,13 +19,18 @@ function syncInputs() {
   $('fo2-o').textContent = Math.round(st.o2 * 100) + ' %'; $('fhe-o').textContent = Math.round(st.he * 100) + ' %';
   const ccr = st.circ === 'ccr', pa = pAmb(st.dep), dn = gName(Math.round(st.o2 * 100), Math.round(st.he * 100));
   const w = [], dead = [];
-  $('ccrset').hidden = $('spset').hidden = !ccr; $('sph-l').textContent = st.bail ? 'PpO₂ au fond (setpoint haut)' : 'PpO₂ au fond et à la remontée (setpoint haut)'; $('gas-l').textContent = ccr ? 'Diluant' : 'Gaz de fond';
+  $('ccrset').hidden = $('spset').hidden = !ccr; $('sph-l').classList.toggle('court', !!st.bail); $('gas-l').textContent = ccr ? 'Diluant' : 'Gaz de fond';
   $('deco-w').hidden = ccr && !st.bail; $('bgas-w').hidden = !(ccr && st.bail);
-  $('spd-w').hidden = $('spdd-w').hidden = !!st.bail;
-  $('deco-l').textContent = ccr ? 'Gaz de déco du bailout (passage à PpO₂ ≤ 1,6 bar)' : 'Gaz de déco (passage à PpO₂ ≤ 1,6 bar)';
+  $('bo').classList.toggle('bail', ccr && !!st.bail);
+  $('bailnote').innerHTML = st.bail
+    ? 'Le recycleur ne sert plus : vous remontez en circuit ouvert, sur des blocs de secours. Choisissez leurs gaz juste en dessous, puis la taille des blocs plus bas, dans <a class="xr" href="#cons-t" data-open="cons-t">le cadre « Bailout »</a>.'
+    : 'Le recycleur fonctionne : vous remontez en respirant dessus.';
+  // En bailout, ces deux réglages ne servent plus : ils restent à leur place, éteints, pour que rien ne bouge au-dessus du bouton.
+  ['spd', 'spdd'].forEach(k => { $(k).disabled = !!st.bail; $(k + '-w').classList.toggle('eteint', !!st.bail); });
+  $('deco-l').textContent = ccr ? 'Gaz de déco du bailout (passage à PpO₂ ≤ 1,6 bar)' : 'Gaz de déco (passage à PpO₂ ≤ 1,6 bar)';
   if (st.spl > st.sph) st.spl = st.sph;
   const bar = v => spf(v) + '\u00a0bar';
-  [['spl', st.spl, bar], ['sph', st.sph, bar], ['spd', st.spd, bar], ['spsw', st.spsw, v => v + ' m'], ['spdd', st.spdd, v => v + ' m']].forEach(([k, v, fm]) => { $(k).value = v; $(k + '-o').textContent = fm(v); });
+  [['spl', st.spl, bar], ['sph', st.sph, bar], ['spd', st.spd, bar], ['spsw', st.spsw, v => v + ' m'], ['spdd', st.spdd, v => v + ' m']].forEach(([k, v, fm]) => { $(k).value = v; $(k + '-o').textContent = $(k).disabled ? 'sans effet' : fm(v); });
   if (ccr) {
     const g = { ccr: true, sp: st.sph, o2: st.o2, he: st.he }, pp = ppO2(g, pa), dpp = st.o2 * pa, fi = 1 - st.o2;
     const pHe = fi > 0 ? Math.max(0, Math.min(pa - st.sph, fi * pa)) * st.he / fi : 0, end = Math.max(0, (pa - pHe - PS) / 0.1);

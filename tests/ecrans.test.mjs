@@ -119,7 +119,11 @@ for (const [nom, options] of Object.entries(ECRANS)) {
 
     // Recycleur et bailout
     await p.click('#circ [data-c=ccr]'); await saine(p, erreurs, 'CCR');
-    await p.click('#bail [data-b="1"]'); await saine(p, erreurs, 'bailout'); await p.click('#circ [data-c=oc]');
+    await p.locator('#bail').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await calme(p);
+    const haut = async () => { await calme(p); await p.waitForTimeout(200); return p.evaluate(() => [document.querySelector('#bail').getBoundingClientRect().top, ...['#circ', '#gas', '#bail'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY)]); };
+    const boucle = await haut(); await p.click('#bail [data-b="1"]'); const secours = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - secours[i]) < 2), `le choix du bailout fait bouger la page : ${boucle} puis ${secours}`);
+    assert.ok(await p.isVisible('#bo.bail #bgas') && await p.isVisible('#bo.bail #deco') && await p.isDisabled('#spd'), 'réglages du bailout regroupés'); await saine(p, erreurs, 'bailout');
+    await p.click('#bail [data-b="0"]'); const retour = await haut(); assert.ok(boucle.every((y, i) => Math.abs(y - retour[i]) < 2), `le retour sur la boucle fait bouger la page : ${boucle} puis ${retour}`); assert.ok(await p.isHidden('#bgas') && await p.isEnabled('#spd')); await p.click('#bail [data-b="1"]'); await p.click('#circ [data-c=oc]');
 
     // Exercices
     await p.click('#exbtn');

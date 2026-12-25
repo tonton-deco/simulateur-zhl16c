@@ -19,8 +19,12 @@ $('detail').onclick = e => { const a = e.target.closest('a[data-x]'); if (!a) re
 document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); if (a.dataset.open === 'methrow' && $('tip-meth').hidden) document.querySelector('[data-tip=tip-meth]').click(); jumpTo(a.dataset.open, a); });
 $('decoset').oninput = e => { const t = e.target, v = parseFloat(String(t.value).replace(',', '.')); if (!t.dataset.n || !(v > 0)) return;
   const k = t.dataset.f === 'v' ? 'dv' : 'dp'; st[k] = Object.assign({}, st[k], { [t.dataset.n]: v }); gasPlan(); render(); save(); };
-$('circ').onclick = e => { const b = e.target.closest('button'); if (!b || e.target.closest('.sig')) return; const y = b.getBoundingClientRect().top; st.circ = b.dataset.c; syncInputs(); recompute(); save(); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); }; // le bouton reste sous le doigt, même si la page change de hauteur au-dessus
-$('bail').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.bail = +b.dataset.b; syncInputs(); recompute(); save(); };
+/* Le bouton touché reste sous le doigt, même si la page change de hauteur autour de lui. */
+const surPlace = (b, changer) => { const y = b.getBoundingClientRect().top; changer(); syncInputs(); recompute(); save(); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); };
+/* Un contour clair, deux secondes, autour de ce qui vient d'apparaître. */
+const signaler = els => els.forEach(e => { e.classList.remove('neuf'); void e.offsetWidth; e.classList.add('neuf'); e.addEventListener('animationend', () => e.classList.remove('neuf'), { once: true }); });
+$('circ').onclick = e => { const b = e.target.closest('button'); if (!b || e.target.closest('.sig')) return; surPlace(b, () => { st.circ = b.dataset.c; }); };
+$('bail').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (+b.dataset.b === st.bail) return; surPlace(b, () => { st.bail = +b.dataset.b; }); if (st.bail) signaler([$('bo'), $('cons-t').closest('.box')]); };
 $('bgas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.bo2 = b.dataset.o / 100; st.bhe = b.dataset.h / 100; syncInputs(); recompute(); save(); };
 ['spl', 'spsw', 'sph', 'spd', 'spdd'].forEach(k => { $(k).oninput = e => { st[k] = +e.target.value; if (k === 'sph' && st.spl > st.sph) st.spl = st.sph; if (k === 'spl' && st.spl > st.sph) st.sph = st.spl; syncInputs(); later(recompute); save(); }; });
 $('gfp').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.lo = +b.dataset.l; st.hi = +b.dataset.h; syncInputs(); recompute(); save(); };
