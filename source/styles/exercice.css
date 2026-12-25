@@ -1,6 +1,9 @@
 /* Graphiques */
  .mini{border-collapse:collapse;font-size:12.5px;margin:.4em 0;display:block;overflow-x:auto}.mini th,.mini td{border:1px solid var(--line);padding:2px 6px;text-align:center;white-space:nowrap}.mini th{text-align:left;font-weight:600}
 .bandt{grid-column:1/-1;margin:0;padding:7px 12px;background:#163e70;color:#cfe6ff;font:600 14px var(--hd);letter-spacing:.05em;text-transform:uppercase}
+/* Bande de titre avec bouton vidéo : même hauteur que les bandes voisines */
+.read2>.vidhead.bandt{margin:0;padding:1px 12px;min-height:31px;box-sizing:border-box;gap:2px 12px;background:#163e70}
+@media(max-width:599px){.read2>.vidhead.bandt{padding:6px 12px;gap:4px 12px}}
 .exbtn{margin:4px 0 8px;background:var(--yel);color:var(--deep)}
 #ex .exq{display:grid;gap:4px;margin:10px 0;padding:8px 10px;border-radius:10px;background:var(--deep)}
 #ex .exq label{font-weight:600}

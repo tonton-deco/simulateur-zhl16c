@@ -31,7 +31,7 @@ const PARC = [
     q: () => 'On refait la plongée de l\'étape 2 au nitrox 32. Qu\'est-ce qui change ?', rep: ['Moins de paliers, sans contrepartie', 'Moins de paliers, mais plus d\'oxygène à surveiller', 'Autant de paliers'], ok: 1,
     exp: (a, b) => `Le nitrox 32 contient moins d'azote que l'air : les paliers passent de ${stopSum(a)} à ${stopSum(b)} min. En échange, la PpO₂ au fond monte de ${f(endOf(a).po2, 2)} à ${f(endOf(b).po2, 2)} bar, et ce gaz ne doit pas dépasser ${Math.floor((1.4 / .32 - PS) / BAR_M)} m (PpO₂ de 1,4 bar).`,
     tab: (a, b) => [['Paliers', stopSum(a) + ' min', stopSum(b) + ' min'], ['PpO₂ au fond', f(endOf(a).po2, 2) + ' bar', f(endOf(b).po2, 2) + ' bar'], ['CNS en fin de plongée', f(a.ox.cns) + ' %', f(b.ox.cns) + ' %']],
-    voir: ['Voir la comparaison complète', 'cmp', 0], sup: ['5.3', '§ 5.3, p. 60'], vid: ['hgZUKiln4UE?t=99', 'Toxicité de l\'oxygène en plongée, à 1:39'] },
+    voir: ['Voir la comparaison complète', 'cmp', 0], sup: ['5.3', '§ 5.3, p. 60'], vid: ['6Mk-30_ntsA?t=82', 'Toxicité de l\'oxygène en plongée, à 1:22'] },
   { t: 'Quand quitter le fond ?', idee: 'le gaz peut imposer de remonter avant l\'heure prévue.', P: DIVE40, gaz: true,
     note: 'Bloc de 15 L à 200 bar, RMV de 15 L/min. En cas de panne : 1 min au fond pour réagir, stress × 1,7.',
     q: () => 'C\'est la plongée de l\'étape 3, à l\'air, avec un bloc de 15 L. À quelle pression quitter le fond pour pouvoir remonter à deux sur ce bloc ?', rep: ['Environ 90 bar', 'Environ 130 bar', 'Environ 150 bar'], ok: 2,
