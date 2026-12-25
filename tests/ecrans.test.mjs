@@ -255,7 +255,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
   const base = { ...MES_REGLAGES, deco: [], o2: .21, he: 0, circ: 'oc', vit: 1, sel: 4 };
   await Promise.all([{ dep: 61, bot: 22, lo: 85, hi: 85 }, { dep: 40, bot: 20, lo: 30, hi: 85 }, { dep: 70, bot: 20, o2: .18, he: .45, deco: ['EAN50'] }, { dep: 60, bot: 20, circ: 'ccr', bail: 1, o2: .18, he: .45 }].map(async etat => {
     const { ctx, p, erreurs } = await ouvrir(options, { etat: { ...base, ...etat } });
-    if (etat.dep !== 40) await p.click('[data-calc=calc-fiche]');
+    await p.click(etat.dep !== 40 ? '[data-calc=calc-fiche]' : '#detail .chif[data-cl=t] >> nth=0'); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     // La lecture est avancée pas à pas, sans attendre l'horloge.
     const bouge = await p.evaluate(() => {
       let pas; window.setInterval = f => { pas = f; return -1; };
@@ -263,7 +263,7 @@ for (const [nom, options] of Object.entries(ECRANS)) test(`${nom} : pendant « P
       for (let n = 0; +cur.value < 1000 && n < 600; n++) {
         if (!document.getElementById('stopdlg').hidden) document.getElementById('stopdlg-go').click(); else if (!/Pause/.test(play.textContent)) play.click();
         pas(); if (document.querySelector('.autopause')) continue;
-        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, #calc-fiche>*, #calc-fiche li, .stopbox>*, #detail .ttx, #detail .tt-say').forEach((e, i) => {
+        document.querySelectorAll('.read>div, .read2>div, .read .gab, .read2 .gab, .read .q, .player, #bars, #prof, #detail, #detail>*, #calc-fiche>*, #calc-fiche li, #detail dl>div, .un li, .stopbox>*, #detail .ttx, #detail .tt-say').forEach((e, i) => {
           const r = e.getBoundingClientRect(); (vus[i] = vus[i] || new Set()).add([e.className.split?.(' ')[0], r.left, r.top + scrollY, r.width, r.height].map(x => typeof x === 'number' ? Math.round(x) : x === 'sb-vide' ? '' : x).join(' '));
         });
       }
@@ -636,14 +636,26 @@ test('fiche, « Voir les calculs » : chaque ligne se refait à la main et tombe
   for (const f of ['t Au départ', 't T₀', 'gf GF Low', 'gf GF High −', 'gf GF High :', 'pi Setpoint', 'pi Le diluant', 'pi (Pamb', 'pi (part']) assert.ok([...formes].some(x => x.replace(/\u00a0/g, ' ').startsWith(f)), `${f} jamais rencontré : ${[...formes].filter(x => x.startsWith(f.slice(0, 2)))}`);
 });
 
-test('fiche : toucher un chiffre ouvre son calcul, le surligne et le montre', async () => {
-  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, sel: 3 } });
-  assert.equal(await p.isVisible('#calc-fiche'), false);
-  for (const k of ['t', 'm', 'surf']) {
-    await p.click(`#detail .chif[data-cl=${k}] >> nth=0`); await calme(p);
-    assert.deepEqual(await p.locator('#calc-fiche li.vu').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [e.id, r.top >= document.getElementById('lect').offsetHeight, r.bottom <= innerHeight]; })), [['cl-' + k, true, true]]);
+test('fiche : toucher un chiffre ouvre son calcul juste dessous, sans déplacer la page', async () => {
+  for (const [ecran, etat] of [[ECRANS.telephone, {}], [ECRANS.ordinateur, {}], [ECRANS.telephone, { o2: .18, he: .45 }]]) {
+    const { ctx, p, erreurs } = await ouvrir(ecran, { etat: { ...MES_REGLAGES, ...etat, sel: 3 } }), ids = await p.locator('#detail .chif').evaluateAll(l => l.map(e => e.dataset.chif));
+    const etatPage = id => p.evaluate(id => { const b = document.querySelector(`#detail .chif[data-chif="${id}"]`), c = b.closest('dl>div').getBoundingClientRect(), u = [...document.querySelectorAll('#detail .un')], r = u[0]?.getBoundingClientRect(); return { y: b.getBoundingClientRect().top, n: u.length, k: u[0]?.querySelector('li').id, k0: 'cl-' + b.dataset.cl, sous: r && Math.round(r.top - c.bottom), bas: r && r.bottom <= innerHeight, vus: document.querySelectorAll('#detail .vu').length, retour: !![...document.querySelectorAll('button')].find(x => /Revenir où/.test(x.textContent) && x.offsetParent) }; }, id);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const id of [...ids, ids[0]]) { // du premier au dernier, puis retour au premier : l'ancien calcul se ferme au-dessus ou au-dessous
+      await p.evaluate(id => { const b = document.querySelector(`#detail .chif[data-chif="${id}"]`); scrollBy({ top: b.getBoundingClientRect().top - 250, behavior: 'instant' }); }, id);
+      const y = (await etatPage(id)).y; await p.click(`#detail .chif[data-chif="${id}"]`); await calme(p); const e = await etatPage(id);
+      assert.ok(Math.abs(e.y - y) < 1.5, `${id} : le chiffre passe de ${y} à ${e.y}`); assert.deepEqual([e.n, e.k, e.sous, e.bas, e.vus, e.retour], [1, e.k0, 8, true, 1, false], id);
+    }
+    // En bas de l'écran : juste assez de défilement pour lire le calcul, et le chiffre reste visible.
+    await p.evaluate(id => { const b = document.querySelector(`#detail .chif[data-chif="${id}"]`); scrollBy({ top: b.getBoundingClientRect().bottom - innerHeight + 12, behavior: 'instant' }); }, ids[3]);
+    await p.click(`#detail .chif[data-chif="${ids[3]}"]`); await calme(p); const e = await etatPage(ids[3]); assert.ok(e.bas && e.y > 250, JSON.stringify(e));
+    // La liste complète remplace le calcul ouvert, et l'inverse ; le bouton reste sous le doigt.
+    const l = p.locator('[data-calc=calc-fiche]'); await l.scrollIntoViewIfNeeded(); const y = (await l.boundingBox()).y; await l.click(); await calme(p);
+    assert.ok(Math.abs((await l.boundingBox()).y - y) < 1.5); assert.deepEqual([await p.locator('#detail .un').count(), await p.locator('#calc-fiche li').count()], [0, 13]);
+    await p.click(`#detail .chif[data-chif="${ids[1]}"]`); await calme(p); assert.deepEqual([await p.locator('#detail .un').count(), await p.isVisible('#calc-fiche')], [1, false]);
+    await p.click(`#detail .chif[data-chif="${ids[1]}"]`); await calme(p); assert.equal(await p.locator('#detail .un').count(), 0);
+    await saine(p, erreurs, 'calcul sous le chiffre'); await ctx.close();
   }
-  await p.click('[data-calc=calc-fiche]'); await calme(p); assert.equal(await p.isVisible('#calc-fiche'), false); await saine(p, erreurs, 'refermé'); await ctx.close();
 });
 
 test('fiche : chaque formule nomme son auteur, et le lien mène à sa source', async () => {

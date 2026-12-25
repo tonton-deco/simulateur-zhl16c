@@ -1,19 +1,19 @@
 #detail{font-size:14px;color:var(--ink);background:var(--deep);border-radius:10px;padding:10px 12px;margin-top:8px}
 #detail b{font-family:var(--hd);font-size:17px}
 #detail .why{margin:6px 0 4px;font-size:14px;line-height:1.45;max-width:none}
-#detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+#detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0;grid-auto-flow:row dense}
 @media(min-width:560px){#detail dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* Une donnée par cadre : le cadre entier ouvre son calcul et reste marqué tant qu'il est ouvert. Les liens du titre passent devant. */
-#detail dl>div{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:6px 26px 6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035)}
-#detail dl>div::after{content:"";position:absolute;right:11px;bottom:14px;width:7px;height:7px;border:solid var(--aqua);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-#detail dl>div.vu{border-color:var(--yel);background:rgba(255,210,63,.14)}#detail dl>div.vu::after{border-color:var(--yel)}
+/* Une donnée par cadre : le cadre entier ouvre son calcul sous sa rangée et reste marqué tant qu'il est ouvert. Les liens du titre passent devant. */
+#detail dl>div:not(.un){position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:6px 26px 6px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035)}
+#detail dl>div:not(.un)::after{content:"";position:absolute;right:11px;bottom:14px;width:7px;height:7px;border:solid var(--aqua);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#detail dl>div.vu{border-color:var(--yel);background:rgba(255,210,63,.14)}#detail dl>div.vu::after{border-color:var(--yel);transform:translateY(4px) rotate(225deg)}
 #detail dl a,#detail dl .sig{position:relative;z-index:1}
 #detail .chif{font:600 16px Barlow,sans-serif;color:inherit;background:none;min-height:0;padding:0;border-radius:0;text-align:left}
 #detail .chif::before{content:"";position:absolute;inset:-1px;border-radius:8px}#detail .chif:focus-visible{outline:0}#detail .chif:focus-visible::before{outline:3px solid var(--yel);outline-offset:1px}
-@media(hover:hover){#detail dl>div:hover{border-color:var(--aqua)}}
+@media(hover:hover){#detail dl>div:not(.un):hover{border-color:var(--aqua)}}
 #detail .calcq{margin:12px 0 8px}#detail .cf{padding:0;margin:0}
 .cf ol{list-style:none;margin:0;padding:0}.cf li{margin:0;padding:8px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.cf li.vu{background:rgba(255,210,63,.14);box-shadow:inset 3px 0 0 var(--yel)}
+#detail .un{grid-column:1/-1;border:1px solid var(--yel);border-radius:8px;background:rgba(255,210,63,.07)}#detail .un dd{margin:0}.un li{border:0}
 #detail .cf b{font:inherit;font-weight:700}.cf .yel{color:var(--yel)}.cf-f{display:block;font-size:13px;color:var(--mut)}.cf-q{display:block;font-style:italic}.cf sup,.cf sub{line-height:0}
 #detail a.xr{color:var(--aqua);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 #detail .stopbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}

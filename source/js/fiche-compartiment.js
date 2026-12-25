@@ -123,7 +123,7 @@ const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up',
 let place = '';
 function liberer() { place = ''; Object.keys(PARTIES).forEach(k => $('detail').style.removeProperty('--f-' + k)); }
 function reserver() {
-  const el = $('detail'), cle = [st.sel, el.clientWidth, ...openTips].join('|'); if (cle === place) return;
+  const el = $('detail'), cle = [st.sel, el.clientWidth, chifre, ...openTips].join('|'); if (cle === place) return;
   liberer();
   const vus = new Map(), max = {}, pas = Math.max(1, Math.floor(sim.S.length / 250));
   sim.S.forEach((s, i) => { if (i % pas && i < sim.S.length - 1) return; const h = fiche(s, pAmb(s.d)); const large = h.replace(/>[^<]+/g, t => t.replace(/\d/g, '0')); vus.set(large.replace(/\d/g, '0'), large); });
@@ -159,11 +159,12 @@ const AUTEURS = {
   g99: `D'après ${src('baker-m', 'Baker, 1998')}`,
   surf: `D'après ${src('baker-m', 'Baker, 1998')}`
 };
-let calcLigne = '';
+/* Chiffre touché dans le tableau : son calcul est ouvert juste sous sa rangée. Jamais en même temps que la liste complète, pour ne rien montrer deux fois. */
+let chifre = '';
 const court = (x, n) => { const s = f(x, n); return (n ? s.replace(/,?0+$/, '') : s).replace('-', '−'); };
-function calculs(s, v) {
+function calculs(s, v, seul) {
   const S = sim.S, i = S.indexOf(s), c = ZH[st.sel], g = s.gas, q = x => f(x, 4).replace('-', '−'), PA = 'P<sub>amb</sub>', deci = x => court(x, 4).replace(/^(\d+)$/, '$1,00').replace(/,(\d)$/, ',$10'), gf = deci(s.gf), w = `(${q(v.pa)} − 0,0627)`;
-  const ligne = (k, nom, calc, formule, auteur = AUTEURS[k]) => `<li id="cl-${k}" class="${calcLigne === k ? 'vu' : ''}" style="min-height:var(--f-cl-${k},0)"><b>${nom}</b> ${k === 'ab' && v.tx ? ':<br>' : '= '}${[].concat(calc).join('<br>')}<span class="cf-f">${formule}${auteur ? `<span class="cf-q">${auteur}</span>` : ''}</span></li>`;
+  const ligne = (k, nom, calc, formule, auteur = AUTEURS[k]) => `<li id="cl-${k}" style="min-height:var(--f-cl-${k},0)"><b>${nom}</b> ${k === 'ab' && v.tx ? ':<br>' : '= '}${[].concat(calc).join('<br>')}<span class="cf-f">${formule}${auteur ? `<span class="cf-q">${auteur}</span>` : ''}</span></li>`;
   const res = (x, u = 'bar') => `<b class="yel">${x.replace('-', '−')}${u && ' ' + u}</b>`;
   // Gaz inerte inspiré
   const fn = 1 - g.o2 - g.he, fi = 1 - g.o2, part = v.tx ? ` ; dont N₂ ${q(v.ip.n)} et He ${q(v.ip.h)}` : '', sec = v.pa - PH2O;
@@ -190,7 +191,7 @@ function calculs(s, v) {
   const gf1 = rampe ? `${deci(hi)} − (${deci(hi)} − ${deci(lo)}) × ${court(s.d, 2)} ÷ ${sim.plan.first} = ${res(gf, '')}, soit ${court(s.gf * 100, 1)} %` : `${res(gf, '')}, soit ${court(s.gf * 100, 1)} %`;
   const gf2 = rampe ? 'GF High − (GF High − GF Low) × profondeur ÷ profondeur du premier palier' : i > sim.endBottom && !sim.plan.first ? 'GF High : la remontée se fait sans palier' : 'GF Low, jusqu\'au premier palier';
   const pc = x => f(x, 4).replace('-', '−'), T = v.tx ? 'tension totale' : 'tension', brut = (v.tolb - PS) * 10;
-  return `<ol>${[
+  const lignes = [
     ligne('pa', PA, `${court(s.d, 3)} ÷ 10 + 1,013 = ${res(f(v.pa, 3))}`, 'Pression ambiante : profondeur ÷ 10 + pression de l\'air en surface'),
     ligne('pi', v.tx ? 'P inerte inspirée' : 'PpN₂ inspirée', insp1, insp2),
     ligne('t', v.tx ? 'Tension N₂ + He' : 'Tension N₂', t1, t2, t3),
@@ -204,8 +205,10 @@ function calculs(s, v) {
     ligne('plaf', `Plafond de ${c.id} seul`, `(${q(v.tolb)} − 1,013) × 10 = ${v.ce > 0 ? res(ceilTxt(v.ce), '') : `${f(brut, 1).replace('-', '−')} m, donc ${res('aucun', '')}`}`, `(P amb tolérée − pression en surface) × 10${v.ce > 0 ? '' : '. Résultat négatif : la surface est permise'}`),
     ligne('sur', xr('x-sat', 'Sursaturation'), `${q(v.p)} − ${q(v.pa)} = ${res(signe(v.p - v.pa, 3))}`, `${T} − ${PA}`),
     ligne('g99', xr('x-gf', 'GF99'), `(${q(v.p)} − ${q(v.pa)}) ÷ (${q(v.M)} − ${q(v.pa)}) = ${pc(s.g99[st.sel] / 100)}, soit ${res(Math.round(s.g99[st.sel]) + '', '%')}`, `(${T} − ${PA}) ÷ (M − ${PA})`),
-    ligne('surf', xr('x-gf', 'SurfGF'), `(${q(v.p)} − 1,013) ÷ (${q(v.ea)} + 1,013 ÷ ${q(v.eb)} − 1,013) = ${pc(s.surf[st.sel] / 100)}, soit ${res(Math.round(s.surf[st.sel]) + '', '%')}`, `La même formule qu'au-dessus, avec la pression de surface (1,013 bar) à la place de ${PA}`)
-  ].join('').replace(/ (?=(?:[;:%]|(?:bar|m|min|s)(?![\wà-ÿ]))(?!=))/g, '\u00a0')}</ol>
+    ligne('surf', xr('x-gf', 'SurfGF'), `(${q(v.p)} − 1,013) ÷ (${q(v.ea)} + 1,013 ÷ ${q(v.eb)} − 1,013) = ${pc(s.surf[st.sel] / 100)}, soit ${res(Math.round(s.surf[st.sel]) + '', '%')}`, `Comme le GF99, avec la pression de surface (1,013 bar) à la place de ${PA}`)
+  ].map(l => l.replace(/ (?=(?:[;:%]|(?:bar|m|min|s)(?![\wà-ÿ]))(?!=))/g, '\u00a0'));
+  if (seul) return `<ol>${lignes.find(l => l.startsWith(`<li id="cl-${seul}"`))}</ol>`;
+  return `<ol>${lignes.join('')}</ol>
     <p class="mut">Résultats arrondis à l'affichage : l'appli garde toutes les décimales. Une ligne sans nom d'auteur est une simple différence ou une conversion.</p>
     <p class="hist"><span class="hist-t">Pour l'histoire</span> Workman (US Navy, 1965) écrivait M = M<sub>0</sub> + ΔM × profondeur, avec la profondeur relative sous la surface et non la pression absolue. C'est la même droite : pente ΔM = 1 / b = ${f(1 / v.eb, 3)} bar par bar d'eau, soit ${f(0.1 / v.eb, 4)} bar par mètre, et M<sub>0</sub> = a + P<sub>surf</sub> / b = ${f(v.ea + PS / v.eb, 3)} bar. Les coefficients et tables de Workman ne servent plus dans les ordinateurs actuels ; la notation a/b de Bühlmann s'est imposée, car elle s'écrit en pression absolue et s'applique directement en altitude.</p>`;
 }
@@ -218,7 +221,7 @@ function fiche(s, pa) {
   const gn = ip.n - pn, gh = ip.h - ph, vite = Math.LN2 * (gn / c.ht + gh / c.hh), pareil = tx ? Math.abs(gn) < 0.005 && Math.abs(gh) < 0.005 : Math.abs(grad) < 0.005;
   const sens = pareil || (tx && Math.abs(vite) < 0.0005) ? 0 : (tx ? vite : grad) > 0 ? 1 : -1;
   const trend = pareil ? 'à l\'équilibre' : ['désature', 'stable', 'se charge'][sens + 1];
-  const N = (k, v) => `<button type="button" class="chif" data-cl="${k}" title="Voir le calcul">${v}</button>`;
+  const N = (id, k, v) => `<button type="button" class="chif" data-cl="${k}" data-chif="${id}" aria-expanded="${id === chifre}" title="${id === chifre ? 'Fermer' : 'Voir'} le calcul">${v}</button>`;
   const rows = tx
     ? [['Tension N₂ + He', f(p, 3) + ' bar', 't'], ['dont N₂ / He', f(pn, 3) + ' / ' + f(ph, 3), 't'], ['P inerte inspirée', f(pi, 3) + ' bar', 'pi']]
     : [['Tension N₂', f(p, 3) + ' bar', 't'], ['PpN₂ inspirée', f(pi, 3) + ' bar', 'pi']];
@@ -227,6 +230,9 @@ function fiche(s, pa) {
     [xr('x-sat', 'Sursaturation') + ' (tension − P amb)', signe(p - pa, 3) + ' bar', 'sur'], [xr('x-gf', 'GF99'), Math.round(s.g99[i]) + ' %', 'g99'], [xr('x-gf', 'SurfGF'), Math.round(s.surf[i]) + ' %', 'surf']);
   if (tx) rows.push([xc('a / b pondérés'), f(ea, 4) + ' / ' + f(eb, 4), 'ab'], ['T½ He', f(c.hh, 2) + ' min', 'ab']);
   else rows.push(['a / b (N₂)', f(c.a, 4) + ' / ' + f(c.b, 4), 'ab']);
+  const vals = { pa, p, pn, ph, M, lim, ip, pi, tolb, ce, ea, eb, tx, grad };
+  // Le calcul ouvert suit son cadre dans la page ; la grille le place sous la rangée et ramène les cadres suivants à côté du premier (grid-auto-flow: dense).
+  const cadre = ([titre, valeur, k], n) => { const id = k + (rows.findIndex(r => r[2] === k) < n ? '2' : ''); return `<div class="${id === chifre ? 'vu' : ''}"><dt>${titre}</dt><dd>${N(id, k, valeur.replace(/-(?=\d)/g, '−'))}</dd></div>${id === chifre ? `<div class="cf un"><dd>${calculs(s, vals, k)}</dd></div>` : ''}`; };
   const gas = tx ? 'de gaz inerte' : 'd\'azote';
   let why = pareil
     ? `Le tissu ${c.id} est à l'équilibre : sa tension égale la pression ${gas} inspirée (${f(pi, 2)} bar). Il est saturé à cette profondeur et n'échange plus rien.`
@@ -241,8 +247,8 @@ function fiche(s, pa) {
   why += Math.round(s.g99[i]) < 0
     ? ` ${xr('x-gf', 'GF99')} négatif : ce tissu ne contraint pas la remontée ici.`
     : ` ${xr('x-gf', 'GF99')} ${Math.round(s.g99[i])} % : il utilise ${Math.round(s.g99[i])} % de la marge entre la pression ambiante et sa valeur M.`;
-  return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(r => `<div class="${openTips.has('calc-fiche') && r[2] === calcLigne ? 'vu' : ''}"><dt>${r[0]}</dt><dd>${N(r[2], r[1].replace(/-(?=\d)/g, '−'))}</dd></div>`).join('')}</dl>
+  return `<div class="ftete"><b>${c.id} · T½ ${f(c.ht, 1)} min</b> <span class="mut">${trend}${i === s.lead ? ' · tissu directeur' : ''} · ${xr('x-who', 'qui est directeur ?')}</span></div>${stopBox(s)}<p class="why expl">${why}</p><dl>${rows.map(cadre).join('')}</dl>
     <button type="button" class="act calcq" data-calc="calc-fiche" aria-expanded="${openTips.has('calc-fiche')}" aria-controls="calc-fiche">Voir les calculs</button>
-    <div class="calc cf" id="calc-fiche"${openTips.has('calc-fiche') ? '' : ' hidden'}>${openTips.has('calc-fiche') ? calculs(s, { pa, p, pn, ph, M, lim, ip, pi, tolb, ce, ea, eb, tx, grad }) : ''}</div>`;
+    <div class="calc cf" id="calc-fiche"${openTips.has('calc-fiche') ? '' : ' hidden'}>${openTips.has('calc-fiche') ? calculs(s, vals) : ''}</div>`;
 }
 
