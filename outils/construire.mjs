@@ -11,7 +11,7 @@ const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(RACINE, 'source');
 
 /* Fichiers publiés tels quels, en plus de index.html, engine.js et sw.js. */
-const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'partage.jpg', 'videos/index.html',
+const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'partage.jpg', 'videos/index.html', 'sitemap.xml',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-tonton-32.png', 'favicon-tonton.ico',
   ...readdirSync(join(RACINE, 'fonts')).map(f => 'fonts/' + f)];
 
@@ -70,7 +70,7 @@ export function construireApercu(dossier = join(RACINE, 'apercu')) {
   page = remplacer(page, '<link rel="stylesheet" href="fonts/fonts.css">\n<link rel="manifest" href="manifest.webmanifest">\n',
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     + '<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Fira+Sans:wght@200&display=swap" rel="stylesheet">\n');
-  page = page.replace(/^<(link rel="(icon|apple-touch-icon)"|meta (property="og:|name="twitter:)).*\n/gm, '');
+  page = page.replace(/^<(link rel="(icon|apple-touch-icon|canonical)"|meta (property="og:|name="twitter:)).*\n/gm, '');
   page = remplacer(page, page.match(/^<p id="visites".*<\/p>(?=<\/footer>$)/m)?.[0], '');
   page = remplacer(page, '<script>\n' + readFileSync(join(SOURCE, 'js/compteur-de-visites.js'), 'utf8') + '</script>\n', '');
   page = remplacer(page, page.match(/^<script>if\('serviceWorker' in navigator\).*<\/script>\n/m)?.[0], '');

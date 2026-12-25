@@ -80,7 +80,7 @@ function tip50({ t50, rbBar, V, after }) {
       : `vous êtes trop profond pour ce bloc. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`}</p>
     <p><b>En dehors de ce cadre</b>, elle peut suffire si tout se passe bien, mais plus pour remonter ${team} après une panne. Le rock bottom prend ce cas en compte.</p>
     <p><b>Comment le tableau est calculé</b> : à chaque profondeur, on compare la pression où la règle fait quitter le fond (50 bar + la remontée normale) au rock bottom, arrondi comme partout aux 10 bar supérieurs. Pour changer le cas de panne, ouvrez « ${scenAsk()} », plus bas.</p>
-    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.2" target="_blank" rel="noopener">§ 6.2, p. 70</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/uccEMmGAiP8" target="_blank" rel="noopener">Rock Bottom</a></p>`;
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.2" target="_blank" rel="noopener">§ 6.2, p. 70</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/uccEMmGAiP8" target="_blank" rel="noopener">Rock bottom en plongée</a></p>`;
 }
 /* Détail d'un besoin sous stress : débit, résolution au fond, remontée sur ce gaz. */
 function calcHtml({ rmv, name, asc, res, L, V, rb, next }) {

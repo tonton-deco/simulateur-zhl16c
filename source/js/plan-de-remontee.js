@@ -13,7 +13,7 @@ function rampTip() {
   }
   o += `<p><b>Quand quitte-t-on un palier ?</b> Quand les 16 compartiments respectent déjà le GF de la profondeur suivante, 3 m plus haut. Le dernier palier se quitte donc au GF High.</p>
     <p><b>Et si le tissu directeur change en route ?</b> Le même GF s'applique aux 16 compartiments. Un nouveau directeur à 6 m reçoit le GF de la rampe à 6 m, il ne repart pas au GF Low. Avant le premier palier, le GF reste au GF Low.</p>
-    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#page=56" target="_blank" rel="noopener">§ 4.2, étape 4, p. 48</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/81UMlaVoIws?t=43" target="_blank" rel="noopener">Facteurs de gradient, à 0:43</a></p>`;
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#page=56" target="_blank" rel="noopener">§ 4.2, étape 4, p. 48</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/81UMlaVoIws?t=43" target="_blank" rel="noopener">Gradient factors (GF) en plongée, à 0:43</a></p>`;
   $('tip-ramp-t').innerHTML = o.replace(/ ([:?%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) m\b/g, '$1\u00a0m');
 }
 
@@ -36,7 +36,7 @@ function gfLowBas() {
       <ul><li><b>Le palier de Pyle</b> s'ajoute au calcul. Richard Pyle étudie les poissons. En remontant, il s'arrêtait 2 à 3 min pour vider leur vessie natatoire, et se sentait moins fatigué ces jours-là. Il en a tiré une règle : un arrêt à mi-distance entre le fond et le premier palier (<a class="xr" href="#src-pyle" data-open="src-pyle">Pyle</a>).</li>
       <li><b>Le palier profond d'un GF Low bas</b> vient du calcul. Erik Baker a prévu ce réglage pour cela : plus il est bas, plus le premier palier est profond (<a class="xr" href="#src-baker-gf" data-open="src-baker-gf">Baker</a>).</li></ul>
       <p><b>Ce qu'un essai a montré depuis.</b> En 2011, à l'air, à 52 m et à durée de paliers égale, la US Navy a compté plus d'accidents avec des paliers profonds (<a class="xr" href="#src-nedu" data-open="src-nedu">NEDU, 2011</a>). Cet essai n'a testé ni la règle de Pyle, ni un réglage de GF.</p>
-      <p class="refs">📖 Support : <a href="${D}page=64" target="_blank" rel="noopener">encart Pyle, p. 55 bis</a> et <a href="${D}nameddest=section.4.3" target="_blank" rel="noopener">§ 4.3, p. 50</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/_qD_-5n6vLo?t=265" target="_blank" rel="noopener">Décompression moderne, à 4:25</a></p>`.replace(/ ([:?!%»])/g, '\u00a0$1').replace(/(\d) (?=(?:min|m)\b)/g, '$1\u00a0')
+      <p class="refs">📖 Support : <a href="${D}page=64" target="_blank" rel="noopener">encart Pyle, p. 55 bis</a> et <a href="${D}nameddest=section.4.3" target="_blank" rel="noopener">§ 4.3, p. 50</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/_qD_-5n6vLo?t=265" target="_blank" rel="noopener">Paliers profonds en plongée, à 4:25</a></p>`.replace(/ ([:?!%»])/g, '\u00a0$1').replace(/(\d) (?=(?:min|m)\b)/g, '$1\u00a0')
   };
 }
 
