@@ -17,17 +17,22 @@ const ceilTxt = c => c >= 0.05 ? f(c, 1) + ' m' : c > 0 ? '&lt; 0,1 m' : 'aucun'
 const aPeine = c => { const m = Math.floor(c / 3 + 1e-9) * 3; return m > 0 && c > m + 1e-9 && +c.toFixed(1) <= m ? m : 0; };
 /* Plafond en toutes lettres : « un peu plus de 6 m » dans ce cas. */
 const say = c => c > 0 && c < .05 ? 'moins de 0,1 m' : aPeine(c) ? `un peu plus de ${aPeine(c)} m` : ceilTxt(c);
+/* Repères des deux cases de palier : A (palier du moment, jaune) et B (palier du plan, bleu). Partout où un texte parle de « case A », « en B » ou « A ou B », la lettre reprend la couleur de sa case.
+   On écrit « case A », jamais « A » seul : la comparaison a aussi un réglage A et un réglage B. */
+const rep = x => `<b class="rep rep-${x.toLowerCase()}">${x}</b>`;
+const reperes = t => t.replace(/(case|Case|en|ou|,) ([AB])(?![\wà-ÿ])/g, (_, m, x) => `${m}\u00a0${rep(x)}`);
 /* Explication de l'encadré pour un débutant : [phrase courte, question du bouton, étapes]. Les chiffres viennent du moteur à l'instant affiché. */
 function stopWhy(s, sn, same, bottom, min) {
   const p = s.stop, a = p && p.arr, here = num(s.d) + ' m', C = say(s.ceilM), to = d => d > 0 ? `à ${d} m` : 'en surface';
+  const cA = same ? '' : ' (case A)', cB = same ? '' : ' (case B)';
   const first = p && (p.k === 'est' || (p.k === 'next' && s.d > sim.plan.first + 1e-6));
   const gaz = s.Th.some(v => v > 0.001) ? 'du gaz inerte' : 'de l\'azote';
   const now = s.ceilM > 0
-    ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : vous ne pouvez pas remonter au-dessus.${sn ? ` Les paliers se font tous les 3 m, donc on arrondit vers le fond : palier à ${sn} m.` : ''}`
-    : `<b>Maintenant</b>, à ${here}, vous n'avez aucun plafond : rien n'impose de palier.`;
+    ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : vous ne pouvez pas remonter au-dessus.${sn ? ` Les paliers se font tous les 3 m, donc on arrondit vers le fond : palier à ${sn} m${cA}.` : ''}`
+    : `<b>Maintenant</b>, à ${here}, vous n'avez aucun plafond : rien n'impose de palier${cA}.`;
   const wait = () => a.c > p.d - 3 + 1e-9
-    ? `<b>En arrivant à ${p.d} m</b>, le plafond est à ${say(a.c)} : vous ne pouvez pas encore monter ${to(p.d - 3)}. Vous attendez ${min(p.m)}.`
-    : `<b>À ${p.d} m</b>, vous attendez ${min(p.m)}, le temps de pouvoir monter ${to(p.d - 3)}.`;
+    ? `<b>En arrivant à ${p.d} m</b>, le plafond est à ${say(a.c)} : vous ne pouvez pas encore monter ${to(p.d - 3)}. Vous attendez ${min(p.m)}${cB}.`
+    : `<b>À ${p.d} m</b>, vous attendez ${min(p.m)}${cB}, le temps de pouvoir monter ${to(p.d - 3)}.`;
   if (same) {
     if (!sn) {
       const ask = 'Pourquoi aucun palier ?';
@@ -46,28 +51,29 @@ function stopWhy(s, sn, same, bottom, min) {
     return [p.k === 'est' ? 'Même palier si vous remontez maintenant.' : 'C\'est aussi le palier prévu dans le plan.', ask, [now, '<b>Pendant la remontée</b>, le plafond bouge, mais pas assez pour changer de palier.', wait()]];
   }
   const both = first ? (p.k === 'est' ? 'le palier que vous feriez vraiment' : 'le palier que vous ferez vraiment') : 'ce que prévoit le plan';
-  if (!p) return ['À gauche, sans rien prévoir de la suite. À droite, le plan : le plafond aura disparu avant la surface.', `Pourquoi pas ${sn} m ?`,
-    [now, '<b>Pendant la remontée</b>, le plafond remonte avec vous.', '<b>En arrivant en surface</b>, la limite est respectée : aucun palier n\'est nécessaire.']];
+  const nb = d => d ? d + ' m' : 'aucun palier', ask = `Pourquoi ${nb(sn)} en A et ${nb(p ? p.d : 0)} en B ?`, line = b => ['Case A : sans rien prévoir de la suite.', `Case B : ${b}.`];
+  if (!p) return [line('le plan, où le plafond aura disparu avant la surface'), ask,
+    [now, '<b>Pendant la remontée</b>, le plafond remonte avec vous.', '<b>En arrivant en surface</b>, la limite est respectée : aucun palier n\'est nécessaire (case B).']];
   if (sn > p.d) {
-    const ask = `Pourquoi pas ${sn} m ?`, line = `À gauche, sans rien prévoir de la suite. À droite, ${both}${!first && st.lo < st.hi ? ' : le GF augmente en remontant' : ', car le plafond remonte avec vous'}.`;
-    if (!first || sn >= s.d - 1e-6) return [line, ask, [now, st.lo < st.hi && !first
+    const mot = line(both + (!first && st.lo < st.hi ? ', car le GF augmente en remontant' : ', car le plafond remonte avec vous'));
+    if (!first || sn >= s.d - 1e-6) return [mot, ask, [now, st.lo < st.hi && !first
       ? `<b>Plus près de la surface</b>, le GF augmente : la limite devient un peu moins stricte à l'approche du palier suivant. Vous pouvez donc continuer jusqu'à ${p.d} m.`
       : `<b>En continuant à remonter</b>, vos tissus rapides éliminent ${gaz} et le plafond remonte avec vous.`, wait()]];
     const c = evalState(sim.G.asc({ n: s.Tn, h: s.Th }, s.d, sn), sn, s.gf).ceilM;
-    return [line, ask, [now, `<b>Pendant la remontée</b>, vos tissus rapides éliminent ${gaz} : le plafond remonte avec vous.`,
+    return [mot, ask, [now, `<b>Pendant la remontée</b>, vos tissus rapides éliminent ${gaz} : le plafond remonte avec vous.`,
       `<b>En arrivant à ${sn} m</b>, ${c > 0 ? `il est à ${say(c)}` : 'il a disparu'} : pas besoin de s'arrêter, vous continuez${c > p.d + 1e-9 ? '. Et ainsi de suite,' : ''} jusqu'à ${p.d} m.`, wait()]];
   }
-  if (first) return [`À gauche, sans rien prévoir de la suite. À droite, ${both}, car vos tissus se chargent encore au début de la remontée.`, `Pourquoi ${p.d} m ?`,
+  if (first) return [line(`${both}, car vos tissus se chargent encore au début de la remontée`), ask,
     [now, `<b>Au début de la remontée</b>, vous êtes encore profond : certains tissus continuent à se charger et ${s.ceilM > 0 ? 'le plafond descend' : 'un plafond apparaît'}.`, wait()]];
-  return ['À gauche, sans rien prévoir de la suite. À droite, le plan, qui compte en minutes entières.', `Pourquoi ${p.d} m ?`,
-    [s.ceilM > 0 ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : il ${sn ? `permet déjà le palier de ${sn} m` : 'n\'impose plus de palier'}.` : now, `<b>Le plan compte en minutes entières</b>, avec au moins 1 min par palier. ${p.k === 'now' ? `Il reste donc ${min(p.m)} à ${p.d} m.` : `Il prévoit donc ${min(p.m)} à ${p.d} m.`}`]];
+  return [line('le plan, qui compte en minutes entières'), ask,
+    [s.ceilM > 0 ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : il ${sn ? `permet déjà le palier de ${sn} m` : 'n\'impose plus de palier'}${cA}.` : now, `<b>Le plan compte en minutes entières</b>, avec au moins 1 min par palier. ${p.k === 'now' ? `Il reste donc ${min(p.m)} à ${p.d} m${cB}.` : `Il prévoit donc ${min(p.m)} à ${p.d} m${cB}.`}`]];
 }
 /* Affiché sous les étapes dès qu'un palier est en jeu. */
 const PAS3M = '<p><b>Pourquoi tous les 3\u00a0m\u00a0?</b> C\'est une convention, pas une loi du corps. En 1908, l\'équipe de Haldane guidait le plongeur depuis la surface, par un signal tous les 10\u00a0pieds (environ 3\u00a0m). Ce pas est resté, car une profondeur fixe est plus facile à tenir.</p><p class="refs">📖 Support\u00a0: <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=page.25" target="_blank" rel="noopener">§\u00a02.3, p.\u00a025</a></p>';
 /* « Et sur un ordinateur de plongée ? » : les cases affichées sont appelées par leur titre. Tant qu'il n'y en a qu'une,
    on prévient qu'une deuxième peut apparaître, dans quels cas, et si cela arrivera dans la suite de cette plongée. */
 function pcTip(s, same, sn, p, cap) {
-  const now = `<p><b>« ${cap(NOWK)} »</b> : le plafond du moment, arrondi vers le fond, car les paliers se font tous les 3 m (un plafond à 7 m donne un palier à 9 m). Rien n'est prévu de la suite.</p>`;
+  const now = `<p><b>Case A, « ${cap(NOWK)} »</b> : le plafond du moment, arrondi vers le fond, car les paliers se font tous les 3 m (un plafond à 7 m donne un palier à 9 m). Rien n'est prévu de la suite.</p>`;
   const guess = 'supposer que vous remontez tout de suite, à une vitesse donnée, avec les gaz réglés. C\'est ainsi qu\'il estime le TTS.';
   if (same) {
     const i = sim.S.indexOf(s), later = sim.S.some((x, j) => j > i && twoBoxes(x)), before = sim.S.some((x, j) => j < i && twoBoxes(x));
@@ -82,8 +88,8 @@ function pcTip(s, same, sn, p, cap) {
     ? `le premier palier que vous feriez en remontant tout de suite. Un ordinateur peut faire ce même calcul : il lui suffit de ${guess}`
     : `l'appli connaît toute votre plongée d'avance. Un ordinateur, lui, ne connaît que ce qui est déjà fait. Il peut quand même prévoir la suite : il lui suffit de ${guess}`;
   return `${now}
-      <p><b>« ${cap(p ? PLANK[p.k] : PLANK.next)} »</b> : ${other}</p>
-      <p><b>Selon le modèle</b>, l'ordinateur peut donc afficher l'une ou l'autre de ces deux valeurs. Sa notice précise en principe ce qu'il affiche.</p>`;
+      <p><b>Case B, « ${cap(p ? PLANK[p.k] : PLANK.next)} »</b> : ${other}</p>
+      <p><b>Selon le modèle</b>, l'ordinateur peut donc afficher la valeur de la case A ou celle de la case B. Sa notice précise en principe ce qu'il affiche.</p>`;
 }
 /* Encadré du détail : palier à l'instant affiché, et palier prévu dans une seconde case seulement s'il est différent.
    La phrase du dessous est toujours remplie, à hauteur réservée, pour que la page ne saute pas pendant la lecture. */
@@ -94,16 +100,16 @@ function stopBox(s) {
   const dur = !p ? '' : p.k === 'now' ? `reste ${min(p.m)}` : `pendant ${min(p.m)}`;
   const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : 'temps sans palier (NDL) épuisé à cette profondeur';
   const sub = !same ? ceil : sn ? `${dur} · ${ceil}` : bottom && s.d > 0 ? ndl : ceil;
-  const [why, ask, steps] = stopWhy(s, sn, same, bottom, min);
-  const plan = same ? `<p class="sb-vide">Place d'une seconde case, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${say(a.c)}${a.c > 0 && (a.lead !== s.lead || !(s.ceilM > 0)) ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
+  const [why, ask, steps] = stopWhy(s, sn, same, bottom, min), pc = `Et sur un ordinateur de plongée${same ? '' : ', A ou B'} ?`;
+  const plan = same ? `<p class="sb-vide">Place de la case B, affichée quand le palier du plan de plongée est différent.</p>` : `<div><span class="sb-t">${rep('B')}<span class="sb-k">${cap(p ? PLANK[p.k] : PLANK.next)}</span></span><span class="sb-v2">${p ? p.d + ' m' : 'aucun'}</span><span class="sb-n">${dur}${a ? ` · plafond à l'arrivée : ${say(a.c)}${a.c > 0 && (a.lead !== s.lead || !(s.ceilM > 0)) ? ` (${id(a.lead)})` : ''}` : ''}</span></div>`;
   const open = openTips.has('tip-inst');
-  return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : ${pauses > 1 ? 'la seconde case vient de réapparaître, car les deux paliers sont de nouveau différents' : 'une seconde case vient d\'apparaître, car les deux paliers sont maintenant différents'}.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-k">${cap(NOWK)}</span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
-    ${plan}<p class="sb-up">${why.replace(/ ([:?%])/g, '\u00a0$1')}</p></div>
-    <div class="ttline"><button type="button" class="tt-av ttq" data-tip="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}<i></i></span></div>
-    <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${x.replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol>${sn || p ? PAS3M : ''}</div></div>
-    <div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-inst" aria-expanded="${open}" aria-controls="tip-inst" title="Et sur un ordinateur de plongée ?" aria-label="Tonton explique ce qu'affiche un ordinateur de plongée"></button><span class="ttx">Et sur un ordinateur de plongée ?<i></i></span></div>
+  return `${!timer && pausedAt === st.cur ? `<div class="autopause" role="status"><span><b>Pause automatique</b> : ${reperes(pauses > 1 ? 'la seconde case, B, vient de réapparaître, car les deux paliers sont de nouveau différents' : 'une seconde case, B, vient d\'apparaître, car les deux paliers sont maintenant différents')}.</span><button type="button" class="go" id="resume">▶ Reprendre</button></div>` : ''}<div class="stopbox"><div class="sb-main"><span class="sb-t">${rep('A')}<span class="sb-k">${cap(NOWK)}</span></span><span class="sb-v">${sn ? sn + ' m' : 'aucun'}</span><span class="sb-n">${sub}</span></div>
+    ${reperes(plan)}<p class="sb-up">${[].concat(why).map(x => `<span>${reperes(x.replace(/ ([:?%])/g, '\u00a0$1'))}</span>`).join(' ')}</p></div>
+    <div class="ttline"><button type="button" class="tt-av ttq" data-tip="stopwhy" aria-expanded="${openTips.has('stopwhy')}" aria-controls="stopwhy" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${reperes(ask)}<i></i></span></div>
+    <div class="ttpop" id="stopwhy"${openTips.has('stopwhy') ? '' : ' hidden'}><div class="tt-say"><ol class="sb-why">${steps.map(x => `<li>${reperes(x).replace(/(\d) (?=(?:min|m|bar)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ ([:?%])/g, '\u00a0$1')}</li>`).join('')}</ol>${sn || p ? PAS3M : ''}</div></div>
+    <div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-inst" aria-expanded="${open}" aria-controls="tip-inst" title="${pc}" aria-label="Tonton explique ce qu'affiche un ordinateur de plongée"></button><span class="ttx">${reperes(pc)}<i></i></span></div>
     <div class="ttpop" id="tip-inst"${open ? '' : ' hidden'}><div class="tt-say">
-      ${pcTip(s, same, sn, p, cap)}
+      ${reperes(pcTip(s, same, sn, p, cap))}
       <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.1" target="_blank" rel="noopener">§ 6.1, p. 68</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/m8Ll7ZfNsds?t=25" target="_blank" rel="noopener">TTS, Δ+5 et gaz, à 0:25</a></p></div></div>`;
 }
 function detail(s, pa) {
@@ -120,7 +126,7 @@ function detail(s, pa) {
 /* Rien ne doit bouger pendant « Plouf ! » : chaque partie de la fiche garde la hauteur de sa version la plus haute de la plongée.
    Tous les chiffres y sont remplacés par des 0, les plus larges de la police (un 1 l'est d'un tiers de moins) : sans cela, un mot peut passer à la ligne en cours de lecture.
    Mesuré au lancement, puis seulement si le plan, le compartiment, la largeur ou les bulles ouvertes changent. */
-const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl', hist: '.un .hist' };
+const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', question2: '#stopwhy+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl', hist: '.un .hist' };
 ['pa', 'pi', 't', 'grad', 'ab', 'm', 'gf', 'lim', 'tol', 'plaf', 'sur', 'g99', 'surf'].forEach(k => { PARTIES['cl-' + k] = '#cl-' + k; });
 let place = '';
 function liberer() { place = ''; Object.keys(PARTIES).forEach(k => $('detail').style.removeProperty('--f-' + k)); }

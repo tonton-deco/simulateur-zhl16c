@@ -320,7 +320,10 @@ test('fiche du compartiment : chaque case affichée est expliquée, et la deuxi�
     const cites = [...texte.matchAll(/«\u00a0([^»]+)\u00a0»/g)].map(m => m[1]);
     assert.deepEqual(cites.filter(c => !cases.includes(c)), [], `instant ${i}`);
     assert.equal(cites.length, cases.length, `instant ${i} : chaque case affichée est expliquée`);
-    assert.doesNotMatch(texte, cases.length === 1 ? /À gauche|À droite|deux valeurs/ : /deuxième case/, `instant ${i}`);
+    assert.doesNotMatch(texte, cases.length === 1 ? /[Cc]ase\sB|en\s[AB]\b/ : /deuxième case/, `instant ${i}`);
+    // Chaque case a son repère, et la phrase, le titre et les deux bulles nomment les deux cases quand elles sont là.
+    const marques = await p.evaluate(() => ['.stopbox .sb-t', '.sb-up', '.stopbox+.ttline .ttx', '#stopwhy', '#stopwhy+.ttline .ttx', '#tip-inst'].map(q => [...new Set([...document.querySelectorAll(q + ' .rep')].map(e => e.textContent))].sort().join('')));
+    if (cases.length === 2) assert.deepEqual(marques, Array(6).fill('AB'), `instant ${i} : repères`); else assert.ok(marques[0] === 'A' && marques.slice(1, 5).every(x => !x), `instant ${i} : ${marques}`);
     annonces.push([cases.length, /apparaîtra plus tard/.test(texte), /peut apparaître, mais plus/.test(texte)]);
   }
   const der = annonces.findLastIndex(a => a[0] === 2);
@@ -684,7 +687,7 @@ test('pause automatique : « apparaître » la première fois, « réapparaître
     }
     return l;
   }, n);
-  const l = await jouer(4), premier = /une seconde case vient d'apparaître/, suite = /la seconde case vient de réapparaître/;
+  const l = await jouer(4), premier = /une seconde case,\sB, vient d'apparaître/, suite = /la seconde case,\sB, vient de réapparaître/;
   assert.equal(l.length, 4); assert.match(l[0][0], premier); l.slice(1).forEach(x => assert.match(x[0], suite));
   assert.deepEqual(l[1].slice(1), ['9 m', 'plafond\u00a0: un peu plus de 6 m (C3), arrondi vers le fond', '> 6 m']);
   await regler(p, 'cur', 0); await calme(p); assert.match((await jouer(1))[0][0], premier, 'plongée relancée depuis le début');

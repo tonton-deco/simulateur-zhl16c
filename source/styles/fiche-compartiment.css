@@ -18,14 +18,21 @@
 #detail a.xr{color:var(--aqua);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 #detail .stopbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 #detail .stopbox>div{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+#detail .stopbox>div+div{border:2px solid var(--repb)}
 #detail .stopbox .sb-main{border:2px solid var(--yel);background:rgba(255,210,63,.1)}
 .sb-k,.sb-n{color:var(--mut);font-size:13px;line-height:1.35}.sb-v,.sb-v2{font-family:var(--hd);font-weight:700;font-variant-numeric:tabular-nums}
 #tip-inst ul{margin:0 0 .5em;padding-left:22px}#tip-inst li+li{margin-top:3px}
 #detail .sb-why{margin:0;padding-left:22px}#detail .sb-why+p{margin-top:12px}.sb-why li+li{margin-top:7px}
+/* Repères A et B : la même pastille sur la case et dans les textes qui en parlent. */
+.sb-t{display:flex;gap:7px;align-items:flex-start}
+#detail b.rep{display:inline-block;flex:none;min-width:1.3em;padding:0 .25em;border-radius:5px;background:var(--yel);color:var(--deep);font:700 .9em/1.3 Barlow,sans-serif;text-align:center}
+#detail b.rep-b{background:var(--repb)}#detail .sb-t b.rep{font-size:14px}
+#detail .tt-say b.rep,#detail .ttx b.rep{margin:0 1px;font-size:.88em;line-height:1.3;font-weight:700}
+#detail .tt-say b.rep,#detail .ttx b.rep{box-shadow:inset 0 0 0 1px var(--btx)}
 .sb-v{font-size:32px;line-height:1.15;color:var(--yel)}.sb-v2{font-size:22px;line-height:1.67}
 #detail .stopbox{grid-template-rows:minmax(145px,auto) minmax(73px,auto)}
 #detail .sb-vide{margin:0;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:13px;line-height:1.35;color:var(--mut);max-width:none}
-#detail .ftete{min-height:var(--f-tete,0)}#detail .stopbox>:not(.sb-up){min-height:var(--f-cases,0)}#detail .sb-up{min-height:var(--f-mot,0)}#detail .stopbox+.ttline{min-height:var(--f-question,0)}#detail #stopwhy{min-height:var(--f-etapes,0)}#detail #tip-inst{min-height:var(--f-ordi,0)}#detail .expl{min-height:var(--f-expl,0)}#detail dl{min-height:var(--f-valeurs,0);align-content:start}
+#detail .ftete{min-height:var(--f-tete,0)}#detail .stopbox>:not(.sb-up){min-height:var(--f-cases,0)}#detail .sb-up{min-height:var(--f-mot,0)}#detail .stopbox+.ttline{min-height:var(--f-question,0)}#detail #stopwhy+.ttline{min-height:var(--f-question2,0)}#detail #stopwhy{min-height:var(--f-etapes,0)}#detail #tip-inst{min-height:var(--f-ordi,0)}#detail .expl{min-height:var(--f-expl,0)}#detail dl{min-height:var(--f-valeurs,0);align-content:start}
 @media(max-width:399px){#detail .stopbox{grid-template-rows:minmax(161px,auto) minmax(73px,auto)}}
 @media(min-width:560px){#detail .stopbox{grid-template-rows:minmax(110px,auto) minmax(37px,auto)}}
 /* La question change pendant « Plouf ! » : sa bulle garde toute la largeur et la hauteur réservée. */
@@ -33,3 +40,4 @@
 #detail .tt-say b{font:inherit;font-weight:700}
 #detail .sb-up{grid-column:1/-1;margin:0;font-size:13px;line-height:1.4;color:var(--mut);max-width:none}
 #detail dt{color:var(--mut);font-size:13px}#detail dd{margin:2px 0 0;font-variant-numeric:tabular-nums}
+#detail .sb-up span{display:block}

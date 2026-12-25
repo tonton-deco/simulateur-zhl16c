@@ -23,7 +23,7 @@ function twoStop() {
   const b = document.querySelector('#detail .stopbox'), q = b && b.getBoundingClientRect();
   if (!q || !q.height || q.bottom < 40 + $('lect').offsetHeight || q.top > innerHeight - 40) return;
   pausedAt = st.cur; pauses++; stop(); render(); keepBoxes(q.top);
-  const m = document.querySelector('.autopause').getBoundingClientRect(); const libre = 8 + $('lect').offsetHeight; if (m.top < libre) scrollBy({ top: m.top - libre, behavior: 'instant' });
+  const a = document.querySelector('.autopause'), m = a.getBoundingClientRect(); a.classList.add('halo'); const libre = 8 + $('lect').offsetHeight; if (m.top < libre) scrollBy({ top: m.top - libre, behavior: 'instant' });
 }
 /* Le message de pause s'insère au-dessus des cases : on compense le défilement pour qu'elles restent au même endroit à l'écran. */
 function keepBoxes(top) {
