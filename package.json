@@ -5,8 +5,8 @@
   "scripts": {
     "construire": "node outils/construire.mjs",
     "apercu": "node outils/construire.mjs --apercu",
-    "test": "node outils/construire.mjs && node --test tests/moteur.test.mjs tests/references.test.mjs tests/fichiers.test.mjs tests/propositions.test.mjs tests/ecrans.test.mjs",
-    "test:calcul": "node --test tests/moteur.test.mjs tests/references.test.mjs",
+    "test": "node outils/construire.mjs && node --test tests/moteur.test.mjs tests/vitesse.test.mjs tests/references.test.mjs tests/fichiers.test.mjs tests/propositions.test.mjs tests/ecrans.test.mjs",
+    "test:calcul": "node --test tests/moteur.test.mjs tests/vitesse.test.mjs tests/references.test.mjs",
     "figer-temoins": "node tests/temoins.mjs"
   },
   "devDependencies": {

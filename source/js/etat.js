@@ -46,7 +46,7 @@ const cnsTxt = (c, over) => over ? 'hors table' : f(c, c < 10 ? 1 : 0) + ' %';
 const HYPER = 'Hyperoxie : risque de convulsions, souvent sans signe avant-coureur, puis de noyade.';
 const HYPO = 'Hypoxie : perte de connaissance souvent sans signe d\'alerte perçu, puis noyade.';
 const beyond = p => (p < 1.8 ? 'au-delà' : p < 2.2 ? 'nettement au-delà' : 'très loin au-delà') + ' de 1,6 bar';
-let st = { dep: 30, bot: 15, o2: 0.21, he: 0, deco: [], lo: 85, hi: 85, cur: 0, sel: -1, mode: 'c', meth: 'rb', sacb: 20, sacd: 15, vb: 15, pb: 200, vd: 7, pd: 200, rbt: 1, rbf: 2, rbn: 2, vit: 1, circ: 'oc', spl: 0.7, spsw: 10, sph: 1.3, spd: 1.3, spdd: 6, bail: 0, bo2: 0.21, bhe: 0, vdesc: 20, zoom: 0, sync: 't', cmp: 0, B: { circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 } };
+let st = { dep: 30, bot: 15, o2: 0.21, he: 0, deco: [], lo: 85, hi: 85, cur: 0, sel: -1, mode: 'c', meth: 'rb', sacb: 20, sacd: 15, vb: 15, pb: 200, vd: 7, pd: 200, rbt: 1, rbf: 2, rbn: 2, vit: 1, circ: 'oc', spl: 0.7, spsw: 10, sph: 1.3, spd: 1.3, spdd: 6, bail: 0, bo2: 0.21, bhe: 0, vdesc: 20, asc: 'buhlmann', va: [20, 15, 10, 5], zoom: 0, sync: 't', cmp: 0, B: { circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 } };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 st.cur = 0; st.sync = 't'; // chaque ouverture repart du début de la plongée
 st.B = Object.assign({ circ: 'oc', o2: 0.21, he: 0, deco: [], lo: 30, hi: 70 }, st.B || {});
