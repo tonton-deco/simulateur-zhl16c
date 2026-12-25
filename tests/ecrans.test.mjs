@@ -198,7 +198,9 @@ test('GF Low bas : la question apparaît quand il faut, avec les chiffres du mot
 test('remontée trop rapide : alerte au bon seuil, essai à 18 m/min puis retour aux vitesses d\'avant', async () => {
   const base = { ...MES_REGLAGES, o2: .21, he: 0, deco: [], circ: 'oc', dep: 30, bot: 10, lo: 85, hi: 85, asc: 'perso', vb: 24, pb: 230 };
   for (const [etat, attendu] of [[{ va: [20, 15, 14, 14] }, /plutôt rapide : 14/], [{ va: [20, 15, 15, 15] }, /trop rapide : 15.*CMAS/s], [{ va: [18, 18, 18, 18], dep: 60, bot: 25, lo: 30 }, /trop rapide : 18.*CMAS juge/s], [{ va: [20, 15, 16, 16] }, /trop rapide : 16.*FFESSM/s], [{ va: [20, 15, 10, 16], dep: 30 }, /trop rapide : 16/], [{ va: [20, 15, 12, 12] }, null],
-    [{ va: [30, 15, 10, 5], dep: 60 }, /en profondeur : 30/], [{ asc: 'quad2', dep: 60 }, null], [{ asc: 'scubapro', dep: 60 }, null], [{ asc: 'scubapro' }, null], [{ asc: 'buhlmann' }, null]]) {
+    [{ va: [30, 15, 10, 5], dep: 60 }, /en profondeur : 30/],
+    // Les deux alertes ensemble ; un court ralenti n'efface pas une remontée rapide ; un bref excès ne suffit pas.
+    [{ va: [30, 30, 13, 9], dep: 45 }, /en profondeur : 30[^]*plutôt rapide : 13/], [{ va: [20, 15, 30, 15], dep: 19 }, /trop rapide : 27,3 m\/min en moyenne sur 10 m[^]*FFESSM/], [{ va: [20, 15, 10, 5], dep: 19 }, null], [{ asc: 'quad2', dep: 60 }, null], [{ asc: 'scubapro', dep: 60 }, null], [{ asc: 'scubapro' }, null], [{ asc: 'buhlmann' }, null]]) {
     const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat);
     assert.equal(await p.isVisible('#tropbox'), !!attendu, ou); if (attendu) assert.match((await p.innerText('#trop')).replace(/\u00a0/g, ' '), attendu, ou);
     assert.ok(await p.locator('.addvid:visible').count() <= 1, ou); await saine(p, erreurs, ou); await ctx.close();
@@ -669,11 +671,13 @@ test('gaz de déco perdu : le plan et le NDL comptent dessus, et l\'appli dit ce
       const ligne = d => t.split('\n').find(l => l.startsWith(d));
       const gaz = P.circ === 'ccr' ? { name: 'CCR', ccr: 1, sp: P.sph, o2: P.o2, he: P.he } : { name: 'fond', o2: P.o2, he: P.he }, opt = P.circ === 'ccr' ? { ascBottom: { name: 'bail', o2: P.bo2, he: P.bhe }, desc: { gas: { ...gaz, sp: P.spl }, sw: P.spsw } } : {}, total = s => /aucun palier/.test(s) ? 0 : +s.match(/: (\d+) min de paliers?/)[1];
       const r = M.simulate(P.dep, P.bot, .85, .85, gaz, [], { vdesc: 20, ...opt }); // la même plongée, simulée sans gaz de déco
-      assert.equal(total(ligne('Sans')), r.plan.stops.reduce((s, x) => s + x.m, 0), ou + t);
-      let L = 0; for (let i = r.endBottom + 1; i < r.S.length; i++) L += (r.S[i].t - r.S[i - 1].t) * (M.pAmb(r.S[i].d) + M.pAmb(r.S[i - 1].d)) / 2;
+      // Recycleur : la résolution au fond se respire sur le bailout, et ses paliers en plus sont comptés.
+      const e = r.S[r.endBottom], b = opt.ascBottom, plan = b ? M.planAscent(M.seg({ n: e.Tn, h: e.Th }, P.dep, P.dep, P.rbt, b), P.dep, .85, .85, M.makeGas(b, []), b) : r.plan;
+      assert.equal(total(ligne('Sans')), plan.stops.reduce((s, x) => s + x.m, 0), ou + t);
+      let L = 0; for (const s of plan.stops) L += s.m * M.pAmb(s.d); for (const [x, y, d] of M.trajets(M.VITESSES.buhlmann, P.dep, 0)) L += d * (M.pAmb(x) + M.pAmb(y)) / 2;
       L = P.circ === 'ccr' ? (L + P.rbt * M.pAmb(P.dep)) * P.sacb * P.rbf * P.rbn : L * P.sacd;
       assert.ok(Math.abs(+t.match(/il faut (\d+) L/)[1] - L) <= 1.01, `${ou} : ${L} L`);
-      const [, faut, reste] = t.match(/il faut (\d+) L.*? (\d+) :/); assert.equal(/il manque/.test(t), +faut > +reste, ou + t); if (/il manque/.test(t)) assert.equal(+t.match(/il manque (\d+) L/)[1], faut - reste, ou); if (manque !== null) assert.equal(/il manque/.test(t), manque, ou + t);
+      const [, faut, reste] = t.match(/il faut (\d+) L.*? (\d+) L :/) || [0, 0, 0]; if (+faut) { assert.equal(/il manque/.test(t), +faut > +reste, ou + t); if (/il manque/.test(t)) assert.equal(+t.match(/il manque (\d+) L/)[1], faut - reste, ou); } else assert.match(t, /déjà vide avant la fin du fond/); if (manque !== null) assert.equal(/il manque/.test(t), manque, ou + t);
       assert.equal(/hypoxie/.test(t), P.o2 < .15, ou);
     }
     if (etat.dep === 22) {
@@ -754,5 +758,38 @@ test('bulles de Tonton : même tête, même pointe et mêmes marges pour une que
     const ecarts = await p.evaluate(() => [...document.querySelectorAll('.ttq[aria-expanded=true]')].filter(e => e.getClientRects().length).map(e => { const t = document.getElementById(e.dataset.tip); return [e.dataset.tip, Math.round((t.id === 'rbset' ? document.getElementById('scen-i') : t.querySelector('.tt-say')).getBoundingClientRect().top - e.nextElementSibling.getBoundingClientRect().bottom)]; }));
     for (const [id, y] of ecarts) assert.ok(y <= 0 && y >= -4, `${id} : écart de ${y} px`);
     await saine(p, erreurs, 'bulles'); await ctx.close();
+  }
+});
+
+test('vitesses personnelles qui montent puis redescendent : résumé et explication fidèles', async () => {
+  const base = { ...MES_REGLAGES, o2: .21, he: 0, deco: [], circ: 'oc', dep: 40, bot: 5, lo: 85, hi: 85, vdesc: 20, asc: 'perso' };
+  for (const [va, resume, phrase] of [[[10, 10, 20, 10], '10, 20, puis 10 m/min', /directe à 10, 20, puis 10 m\/min/], [[20, 15, 10, 5], '15 à 5 m/min', /directe, de 15 m\/min au fond à 5 m\/min/], [[9, 9, 9, 9], '9 m/min', /directe à 9 m\/min/]]) {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, va } }), lu = async q => (await p.innerText(q)).replace(/\u00a0/g, ' ');
+    assert.equal(await lu('#asc-o'), resume); assert.match(await lu('#stops'), phrase); await saine(p, erreurs, resume); await ctx.close();
+  }
+  // 9 m/min partout supprime un palier : c'est la lenteur, pas un ralenti près de la surface.
+  let vu = 0;
+  for (let bot = 5; bot < 60 && !vu; bot++) for (const dep of [20, 30, 36]) {
+    const g = { name: 'Air', o2: .21, he: 0 }, n = va => M.simulate(dep, bot, .85, .85, g, [], { vdesc: 20, va }).plan.stops.length; if (!(n(M.VITESSES.buhlmann) && !n(M.VITESSES.neuf))) continue;
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, dep, bot, asc: 'neuf' } }); await p.click('.ttq[data-tip=tip-ecart]'); await calme(p);
+    const t = await p.innerText('#tip-ecart'); assert.match(t, /Remonter plus lentement joue ici le rôle du palier/); assert.doesNotMatch(t, /près de la surface/); vu++; await saine(p, erreurs, 'ecart'); await ctx.close(); break;
+  }
+  assert.ok(vu, 'cas trouvé');
+  // Déjà à 18 m/min partout : l'essai n'a rien à montrer.
+  const { ctx, p } = await ouvrir(ECRANS.telephone, { etat: { ...base, va: [18, 18, 18, 18] } }); assert.equal(await p.isVisible('#vtest'), false); await ctx.close();
+});
+
+test('bailout : textes et chiffres se tiennent', async () => {
+  const base = { ...MES_REGLAGES, circ: 'ccr', bail: 1, o2: .21, he: 0, bo2: .21, bhe: 0, spl: .7, spsw: 10, sph: 1.3, deco: [], dep: 40, bot: 20, lo: 85, hi: 85, vdesc: 20, asc: 'buhlmann', sacb: 20, sacd: 15, rbt: 3, rbf: 2, rbn: 2, vb: 24, pb: 200, dv: {}, dp: {}, vd: 7, pd: 200 };
+  for (const deco of [[], ['EAN50', 'EAN80', 'O2']]) {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.ordinateur, { etat: { ...base, deco } }), lu = async q => (await p.innerText(q)).replace(/\u00a0/g, ' ');
+    assert.equal(/gaz de déco/.test(await lu('#ccrcons')), deco.length > 0); assert.equal(await p.locator('#cyls .rb').count(), 0, 'pas de repère sans légende');
+    for (const m of (await lu('#cyls')).matchAll(/soit (\d+) bar[^]*?Reste (\d+) bar/g)) assert.equal(+m[1] + +m[2], 200, m[0]);
+    await regler(p, 'cur', 1000); await calme(p); assert.doesNotMatch(await p.getAttribute('#gasq', 'title'), /rock bottom/); assert.doesNotMatch(await lu('#r-gas-n'), /-\d/);
+    const fin = +(await lu('#r-gas')).match(/\d+/)[0], bloc = (await lu('#r-gas-k')).match(/· (.*?)( bailout)?$/)[1]; // la case finit sur le même reste que le bilan
+    assert.ok((await lu('#cyls')).split('\n').some(l => l.includes(`Reste ${fin} bar`)), `${bloc} : ${fin} bar`);
+    if (deco.length) { await p.click('.ttq[data-tip=tip-perte]'); await calme(p); assert.match(await lu('#tip-perte'), /EAN50, EAN80 et O2/); }
+    await p.locator('.calcq').first().click(); assert.match(await lu('#cyls'), /fond de 23 min \(20 prévues \+ 3 de résolution\)/);
+    await saine(p, erreurs, 'bailout'); await ctx.close();
   }
 });

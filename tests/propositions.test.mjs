@@ -26,7 +26,17 @@ function releve(P) {
     const x = (S[i].t - S[i - 1].t) * (M.pAmb(S[i - 1].d) + M.pAmb(S[i].d)) / 2, g = S[i].sg;
     if (i <= r.endBottom) atEnd += x * P.sacb; else if (g === b) pm += x; else d[g.name] = (d[g.name] || 0) + x * P.sacd * (ccr ? k : 1.5);
   }
-  const rbL = (P.rbt * M.pAmb(P.dep) + pm) * P.sacb * k, c = { V: P.vb, P0: P.pb, atEnd, total: atEnd + pm * P.sacd, rbL, rbBar: Math.ceil(rbL / P.vb / 10) * 10, d };
+  const pmPlan = pm; // la remontée prévue, sans panne
+  // Remontée de secours : les paliers d'un fond prolongé des minutes de résolution, respirées sur le gaz de fond ou le bailout.
+  const e = S[r.endBottom], T = M.seg({ n: e.Tn, h: e.Th }, P.dep, P.dep, P.rbt, b), G = M.makeGas(b, deco, vit(P)), sec = new Map(), plan = M.planAscent(T, P.dep, P.lo / 100, P.hi / 100, G, b);
+  const pas = (a, z, entre, g) => { for (const [x, y, t] of M.trajets(G.va, a, z, entre)) { const c = [x, ...deco.map(q => q.sw).filter(q => q < x && q > y).sort((m, n) => n - m), y]; for (let i = 1; i < c.length; i++) { const q = g || G.at(c[i - 1]); sec.set(q, (sec.get(q) || 0) + t * (c[i - 1] - c[i]) / (x - y) * (M.pAmb(c[i - 1]) + M.pAmb(c[i])) / 2); } } };
+  if (P.rbt > 0) {
+    const direct = !plan.first && M.ceilBar(M.makeGas(b, [], G.va).asc(T, P.dep, 0), P.hi / 100) <= M.PS + 1e-9;
+    pas(P.dep, plan.first, false, direct ? b : null);
+    for (const s of plan.stops) { sec.set(G.at(s.d), (sec.get(G.at(s.d)) || 0) + s.m * M.pAmb(s.d)); pas(s.d, s.d - 3, true, G.at(s.d)); }
+    pm = sec.get(b) || 0; if (ccr) for (const g of deco) { delete d[g.name]; if (sec.get(g)) d[g.name] = sec.get(g) * P.sacd * k; }
+  }
+  const rbL = (P.rbt * M.pAmb(P.dep) + pm) * P.sacb * k, c = { V: P.vb, P0: P.pb, atEnd, total: atEnd + pmPlan * P.sacd, rbL, rbBar: Math.ceil(rbL / P.vb / 10) * 10, d };
   c.petits = [...((ccr ? rbL <= P.vb * P.pb + 1e-9 : regleTenue(P.meth, c)) ? [] : ['fond']), ...Object.keys(d).filter(n => d[n] > ((P.dv || {})[n] || 7) * ((P.dp || {})[n] || 200) + 1e-9)];
   return c;
 }
@@ -94,4 +104,23 @@ test('PpO₂ : une profondeur proposée respecte toujours 1,4 bar au fond', () =
   let n = 0;
   for (const P of [...plongees, ...deco, ...ccr, { ...base, dep: 61, bot: 7, deco: ['EAN50'] }, { ...base, dep: 40, bot: 25, o2: .36, lo: 80, hi: 80 }]) for (const x of propositions(P, P.circ === 'ccr' ? [...conso(P).petits] : ['fond']).seuls) if (x.d.dep) { n++; assert.ok((P.circ === 'ccr' ? P.bo2 : P.o2) * M.pAmb(x.d.dep) <= 1.4 + 1e-9, `${JSON.stringify(P)} : ${x.texte}`); }
   assert.ok(n > 20, n + ' profondeurs');
+});
+
+test('résolution au fond : le rock bottom et le bailout comptent les paliers qu\'elle ajoute, pas la consommation prévue', () => {
+  // Même gaz du début à la fin : la remontée de secours est celle du plan lu pour le temps de fond + la résolution.
+  for (const [dep, bot, rbt] of [[40, 20, 3], [30, 25, 1], [40, 20, 5]]) {
+    const P = { ...base, dep, bot, rbt }, long = conso({ ...P, bot: bot + rbt, rbt: 0 }), c = conso(P), sans = conso({ ...P, rbt: 0 });
+    assert.ok(Math.abs(c.rbL - long.rbL - rbt * M.pAmb(dep) * 80) < .01, `${dep} m, ${bot} min : ${c.rbL}`);
+    assert.equal(c.total, sans.total); assert.ok(c.rbL > sans.rbL + rbt * M.pAmb(dep) * 80 + 50);
+  }
+  // Exemple de la vidéo et du support : 30 m, 25 min, bloc de 15 L, RMV 15, stress 1,7.
+  const v = conso({ ...base, dep: 30, bot: 25, vb: 15, pb: 200, sacb: 15, sacd: 15, rbf: 1.7 }); assert.ok(v.rbBar >= 90, String(v.rbBar));
+});
+
+test('propositions : une durée intermédiaire est trouvée, et un bloc à gonfler suffit sans rien combiner', () => {
+  // Trop court : pas de palier, donc pas de gaz de déco, et plus de gaz de fond qu'en restant plus longtemps.
+  const P = { ...base, circ: 'ccr', bail: 1, spl: .7, spsw: 10, sph: 1.3, bo2: .21, bhe: 0, rbn: 1, rbt: 0, deco: ['EAN50'], dep: 30, bot: 40 }, besoin = bot => conso({ ...P, bot }).rbL;
+  const creux = Array.from({ length: 35 }, (_, i) => i + 5).reduce((a, b) => besoin(b) < besoin(a) ? b : a); assert.ok(besoin(5) > besoin(creux) + 20, `${besoin(5)} L à 5 min, ${besoin(creux)} L à ${creux} min`);
+  const Q = { ...P, vb: 10, pb: Math.ceil((besoin(creux) + 5) / 10) }, r = propositions(Q, ['fond']); assert.ok(r.seuls.some(x => x.d.bot >= creux), JSON.stringify(r));
+  const R = { ...base, dep: 40, bot: 8, vb: 30, pb: 60 }, x = propositions(R); assert.ok(x.seuls.some(y => y.d.pb === 200)); assert.deepEqual([...x.combi], []); assert.ok(x.seuls.every(y => !y.d.dep || y.d.dep >= 20));
 });

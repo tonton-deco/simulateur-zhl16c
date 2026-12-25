@@ -17,8 +17,6 @@ function decoInputs() {
 let GP = null;
 /* Un bruit de calcul (0,0000000001 bar) n'est ni un manque ni un reste. */
 const net = x => Math.abs(x) < 1e-9 ? 0 : x;
-/* Litres à l'affichage : un besoin s'arrondit au-dessus, un contenu en dessous. Un bloc qui suffit n'affiche donc jamais moins que le besoin, sauf à moins d'un litre près (voir perteTip). */
-const litHaut = x => Math.ceil(x - 1e-9), litBas = x => Math.floor(x + 1e-9);
 /* « Voir le calcul » : chaque chiffre affiché se retrouve à la main à partir des précédents.
    numP : jusqu'à p décimales, sans zéro inutile. calcRow : titre, détail dessous (pleine largeur), litres, bars. */
 const numP = (x, p) => String(+x.toFixed(p)).replace('.', ','), lit = x => f(x, 1) + ' L', brs = x => f(x, 2) + ' bar';
@@ -66,19 +64,20 @@ const scenTxt = () => `<p>La règle des 50 bar suppose que tout se passe bien. P
   <ul><li><b>Résolution au fond</b> : ${st.rbt > 0 ? `${num(st.rbt)} min passée${st.rbt >= 2 ? 's' : ''} au fond à régler le problème avant de remonter.` : '0 = vous remontez aussitôt.'}</li>
   <li><b>Facteur de stress</b> : ${num(st.rbf)} = ${st.rbf > 1 ? `on respire ${st.rbf === 2 ? 'deux' : num(st.rbf)} fois plus vite que d'habitude.` : 'on respire comme d\'habitude.'}</li>
   <li><b>Plongeurs sur le bloc</b> : ${st.rbn > 1 ? '2 = vous et votre binôme.' : '1 = vous seul.'}</li></ul>`;
-function tip50({ t50, rbBar, V, after }) {
+function tip50({ t50, rbBar, V, after, sec }) {
   const who = `${st.rbn > 1 ? st.rbn + ' plongeurs' : '1 plongeur'} sur le bloc, RMV de ${num(st.sacb)} L/min, stress × ${num(st.rbf)}, ${num(st.rbt)} min de résolution au fond`;
   const cell = d => d >= 100 ? '100 m et plus' : d ? d + ' m' : 'jamais', vols = [...new Set([10, 12, 15, 18, V])].sort((a, b) => a - b);
   const stops = sim.plan.stops.length > 0, d0 = depth50(V, false), d1 = depth50(V, true), team = st.rbn > 1 ? `à ${st.rbn} sur le même bloc` : 'seul, sous stress';
   return `<p><b>Ce qu'elle suppose</b> : une remontée normale, seul sur son bloc et au calme. Les 50 bar sont la marge pour l'imprévu.</p>
     <p><b>Le cadre où elle suffit, d'après ce calcul :</b></p>
-    <ul><li>pleine eau, avec un accès direct à la surface ;</li><li>aucun palier obligatoire ;</li><li>une profondeur qui ne dépasse pas celle du tableau, pour votre bloc.</li></ul>
+    <ul><li>pleine eau, avec un accès direct à la surface ;</li><li>aucun palier obligatoire${st.rbt > 0 ? `, même en restant ${num(st.rbt)} min de plus au fond pour régler la panne` : ''} ;</li><li>une profondeur qui ne dépasse pas celle du tableau, pour votre bloc.</li></ul>
     <p>Dans ce cadre, le gaz restant couvre aussi une panne en fin de fond : ${who}.</p>
     <table class="mini s50"><tr><th>Bloc</th><th>Profondeur max., remontée directe</th><th>Profondeur max., avec 3 min à 5 m</th></tr>${vols.map(v => `<tr${v === V ? ' class="me"' : ''}><td>${num(v)} L</td><td>${cell(depth50(v, false))}</td><td>${(d => d < 5 ? 'ne suffit pas' : cell(d))(depth50(v, true))}</td></tr>`).join('')}</table>
     <p><b>Sur votre plongée</b> (${st.dep} m, bloc de ${num(V)} L) : ${!stops && after
       ? `vous passez sur ${after.g.name} à ${num(after.d)} m. Le tableau, fait pour remonter jusqu'en surface sur le bloc de fond, ne s'applique donc pas. Jusqu'à ce changement, la règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar : ${t50 >= rbBar ? 'elle couvre aussi la panne' : 'elle ne couvre pas la panne'}.`
       : stops
       ? `il y a des paliers obligatoires, vous êtes hors de ce cadre. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`
+      : sec.plan.stops.length ? `le plan n'a pas de palier, mais ${num(st.rbt)} min de plus au fond pour régler la panne en ajouteraient (${paliersTxt(sec.plan)}) : vous êtes hors de ce cadre. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`
       : st.dep <= d1 ? `vous êtes dans ce cadre, même avec 3 min à 5 m.`
       : st.dep <= d0 ? `vous êtes dans ce cadre pour une remontée directe, mais pas si vous ajoutez 3 min à 5 m.`
       : `vous êtes trop profond pour ce bloc. La règle fait quitter le fond à ${t50} bar, le rock bottom à ${rbBar} bar.`}</p>
@@ -87,21 +86,21 @@ function tip50({ t50, rbBar, V, after }) {
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.6.2" target="_blank" rel="noopener">§ 6.2, p. 70</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/uccEMmGAiP8" target="_blank" rel="noopener">Rock bottom en plongée</a></p>`;
 }
 /* Détail d'un besoin sous stress : débit, résolution au fond, remontée sur ce gaz. */
-function calcHtml({ rmv, name, asc, res, L, V, rb, next }) {
+function calcHtml({ rmv, name, asc, res, L, V, rb, pal = '', next }) {
   const rate = rmv * st.rbf * st.rbn, rL = res ? st.rbt * pAmb(st.dep) * rate : 0, rows = [], row = (...a) => rows.push(calcRow(...a));
   row('Débit', `${st.rbn} plongeur${st.rbn > 1 ? 's' : ''} × ${num(rmv)} L/min × stress ${num(st.rbf)} = ${num(rate)} L/min`, num(rate) + ' L/min', '');
   if (rL) row('Résolution au fond', `${num(st.rbt)} min à ${st.dep} m.${steps([['Pression à cette profondeur', pTxt(st.dep)], ['Litres', `${num(rate)} L/min × ${f(pAmb(st.dep), 3)} × ${num(st.rbt)} min = ${lit(rL)}`], pwTxt(rL, V)])}`, lit(rL), brs(rL / V));
   if (asc.min) row(`Remontée (${name})`, ascTxt(asc, rate, V), lit(L - rL), brs((L - rL) / V));
   row(rb ? 'Rock bottom' : 'Besoin', rL && asc.min ? `${lit(rL)} + ${lit(L - rL)} = ${lit(L)}<br>${lit(L)} ÷ bloc de ${num(V)} L = ${rb ? totBar(L / V, 10) : brs(L / V)}` : '', lit(L), rb ? totBar(L / V, 10) : brs(L / V), 'tot');
-  return `<table>${rows.join('')}</table>${rb ? `<p>Arrondi aux 10 bar supérieurs : <b class="yel">${rb} bar</b>.</p>` : ''}<p>${next}</p>${PRES}`;
+  return `<table>${rows.join('')}</table>${rb ? `<p>Arrondi aux 10 bar supérieurs : <b class="yel">${rb} bar</b>.</p>` : ''}${pal}<p>${next}</p>${PRES}`;
 }
 /* Ajoute le pas i de la remontée au cumul a (durée, pression × durée) et à ses étapes : même vitesse à la suite = même étape. */
-function addStep(a, S, i) {
-  const dt = S[i].t - S[i - 1].t;
+const addStep = (a, S, i) => addLeg(a, S[i - 1].d, S[i].d, S[i].t - S[i - 1].t);
+function addLeg(a, d0, d1, dt) {
   if (dt < 1e-9) return;
-  a.min += dt; a.pm += dt * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2;
-  const v = (S[i - 1].d - S[i].d) / dt, e = a.legs[a.legs.length - 1];
-  if (e && Math.abs(e.v - v) < 1e-6) { e.b = S[i].d; e.t += dt; } else a.legs.push({ a: S[i - 1].d, b: S[i].d, t: dt, v });
+  a.min += dt; a.pm += dt * (pAmb(d0) + pAmb(d1)) / 2;
+  const v = (d0 - d1) / dt, e = a.legs[a.legs.length - 1];
+  if (e && Math.abs(e.v - v) < 1e-6) { e.b = d1; e.t += dt; } else a.legs.push({ a: d0, b: d1, t: dt, v });
 }
 const ascNew = () => ({ min: 0, pm: 0, legs: [] });
 function gasPlan() {
@@ -119,19 +118,19 @@ function gasPlan() {
     cum.push(new Map(used));
   }
   const atEnd = cum[eb].get(bottom) || 0, total = used.get(bottom) || 0;
-  // Rock bottom : résolution au fond + partie de la remontée sur le gaz de fond, à n plongeurs sous stress
+  // Remontée prévue, sans panne, sur le gaz de fond
   const asc = ascNew(); let after = null;
   for (let i = eb + 1; i < S.length; i++) if (S[i].sg === bottom) addStep(asc, S, i); else after = after || { g: S[i].sg, d: S[i - 1].d };
-  let rbL = st.rbt * pAmb(st.dep) + asc.pm;
+  // Rock bottom : résolution au fond + partie de la remontée de secours sur le gaz de fond, à n plongeurs sous stress
+  const sec = secours(); let rbL = st.rbt * pAmb(st.dep) + sec.asc.get(bottom).pm;
   rbL *= st.sacb * st.rbf * st.rbn;
   const rbBar = arrondi10(rbL / st.vb);
-  const cyl = [], panne = st.meth === 'rb' ? apresPanne(st.rbf * st.rbn) : null, rbPanne = panne && arrondi10((rbL + panne.plus(bottom, rbL)) / st.vb);
-  const panneRB = panne ? panneTxt(panne, rbPanne > rbBar ? `le rock bottom passerait de ${rbBar} à ${rbPanne} bar` : `le rock bottom resterait à ${rbBar} bar`) : '';
+  const cyl = [];
   {
     const pEnd = net(st.pb - atEnd / st.vb), pSurf = net(st.pb - total / st.vb);
     const t50raw = S50 + (total - atEnd) / st.vb, t50 = Math.ceil(t50raw - 1e-9), short50 = st.meth === 's' && t50 < rbBar && t50 <= st.pb;
     const turn = st.meth === 'rb' ? rbBar : st.meth === 's' ? t50raw : st.pb * 2 / 3;
-    if (st.meth === 's') $('tip-s50-t').innerHTML = tip50({ t50, rbBar, V: st.vb, after });
+    if (st.meth === 's') $('tip-s50-t').innerHTML = tip50({ t50, rbBar, V: st.vb, after, sec });
     const ok = regleTenue(st.meth, { V: st.vb, P0: st.pb, atEnd, total, rbBar });
     // La règle est tenue avec un peu moins que la pression affichée, arrondie au bar supérieur : la fin du fond s'arrondit alors comme elle.
     const pFin = st.meth === 's' && ok ? Math.max(pEnd, t50) : pEnd;
@@ -214,9 +213,9 @@ function gasPlan() {
     }
     const tip = `<h4>Avec vos réglages</h4><ul><li>Le plan : ${st.bot} min de fond à ${st.dep} m</li><li>${R.nom} : ${R.seuil}</li></ul><p>${R.cas}</p>${R.fin ? `<p class="tipfin">${R.fin}</p>` : ''}${ok ? '' : '<div class="prop" id="prop"></div>'}${comparer()}`;
     cyl.push({ g: bottom, name: bottom.name + ' (fond)', V: st.vb, P0: st.pb, need: total, pEnd, pSurf, turn, ok, risque: pSurf < 0 || !tenuRB, figs, tip,
-      calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc, res: true, L: rbL, V: st.vb, rb: rbBar, next: after
-        ? `<b>Jusqu'où va ce calcul ?</b> Jusqu'à ${num(after.d)} m, au passage sur ${after.g.name}. Ensuite, chaque plongeur est supposé respirer son propre bloc de déco. La perte d'un bloc de déco n'est donc pas couverte par ce rock bottom.${panneRB}`
-        : `<b>Jusqu'où va ce calcul ?</b> Jusqu'à la surface : toute la remontée prévue se fait sur le bloc de fond.${panneRB}` }) : st.meth === 's' ? calc50(bottom.name, asc, st.vb, rbBar, after) : calcTiers(st.pb, st.vb),
+      calc: st.meth === 'rb' ? calcHtml({ rmv: st.sacb, name: bottom.name, asc: sec.asc.get(bottom), res: true, L: rbL, V: st.vb, rb: rbBar, pal: secoursTxt(sec), next: sec.after
+        ? `<b>Jusqu'où va ce calcul ?</b> Jusqu'à ${num(sec.after.d)} m, au passage sur ${sec.after.g.name}. Ensuite, chaque plongeur est supposé respirer son propre bloc de déco. La perte d'un bloc de déco n'est donc pas couverte par ce rock bottom.`
+        : `<b>Jusqu'où va ce calcul ?</b> Jusqu'à la surface : toute la remontée se fait sur le bloc de fond.` }) : st.meth === 's' ? calc50(bottom.name, asc, st.vb, rbBar, after) : calcTiers(st.pb, st.vb),
       note: (st.meth === 'rb' && rbBar >= st.pb ? `Plan infaisable avec ce bloc : le rock bottom (${rbBar} bar) ${rbBar > st.pb ? 'dépasse le' : 'prend tout le'} bloc plein (${st.pb} bar). La question juste en dessous propose quoi changer. ` : '') + (st.meth === 's' && t50 > st.pb ? `Plan infaisable avec ce bloc : il faudrait quitter le fond à ${t50} bar, et le bloc plein n'en a que ${st.pb}. La question juste en dessous propose quoi changer. ` : '') + (short50 ? `Quitter le fond à ${t50} bar suffit si tout se passe bien, pas pour remonter ${st.rbn > 1 ? `à ${st.rbn} sur ce bloc` : 'sous stress'} après une panne : avec vos réglages, il faudrait quitter le fond à ${rbBar} bar (rock bottom). ` : '') + (pSurf < 0 ? 'Bloc vide avant la surface. ' : '') });
   }
   for (const [g, l] of used) {
@@ -233,7 +232,7 @@ const barPris = (P0, reste) => reste < 0 ? litHaut(P0 - reste) : num(P0 - Math.r
 /* CCR : la boucle consomme l'O2 métabolique (≈ 1 L/min) quelle que soit la profondeur : non simulée.
    Bailout : gaz pour remonter en circuit ouvert depuis la fin du fond (point le plus défavorable d'un profil carré). */
 function bailPlan() {
-  const S = sim.S, eb = sim.endBottom, used = new Map(), cum = [new Map()], ascs = new Map();
+  const S = sim.S, eb = sim.endBottom, used = new Map(), cum = [new Map()];
   if (!st.bail) {
     $('ccrcons').textContent = 'Sur la boucle, la consommation ne dépend pas de la profondeur : le plongeur consomme son O₂ métabolique (environ 1 L/min) et un peu de diluant à chaque descente. Elle n\'est pas simulée. Choisissez « En bailout » dans les réglages pour calculer le gaz de secours.';
     GP = { cum: S.map(() => new Map()), cyl: [], rbBar: 0 };
@@ -242,56 +241,62 @@ function bailPlan() {
     return;
   }
   const k = st.rbf * st.rbn, b0 = sim.bottom;
-  used.set(b0, st.rbt * pAmb(st.dep) * st.sacb * k);
+  // Le bloc se vide au rythme de la remontée affichée, mais jusqu'au besoin complet : résolution au fond et paliers allongés compris.
+  const sec = secours(), res = st.rbt * pAmb(st.dep), debit = g => (g === b0 ? st.sacb : st.sacd) * k, prevu = new Map(), fait = new Map();
+  for (let i = eb + 1; i < S.length; i++) prevu.set(S[i].sg, (prevu.get(S[i].sg) || 0) + (S[i].t - S[i - 1].t) * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2);
+  used.set(b0, res * debit(b0));
   for (let i = 1; i < S.length; i++) {
     if (i > eb) {
-      const g = S[i].sg, sac = g === b0 ? st.sacb : st.sacd;
-      if (!ascs.has(g)) ascs.set(g, ascNew());
-      addStep(ascs.get(g), S, i);
-      used.set(g, (used.get(g) || 0) + sac * k * (S[i].t - S[i - 1].t) * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2);
+      const g = S[i].sg, a = sec.asc.get(g); fait.set(g, (fait.get(g) || 0) + (S[i].t - S[i - 1].t) * (pAmb(S[i - 1].d) + pAmb(S[i].d)) / 2);
+      used.set(g, ((g === b0 ? res : 0) + fait.get(g) * (a ? a.pm / prevu.get(g) : 1)) * debit(g));
     }
     cum.push(new Map(i > eb ? used : []));
   }
-  const cyl = [], panne = apresPanne(k);
+  for (const [g, a] of sec.asc) used.set(g, ((g === b0 ? res : 0) + a.pm) * debit(g));
+  const cyl = [];
   for (const [g, l] of used) {
-    const isB = g === b0, V = isB ? st.vb : dV(g.name), P0 = isB ? st.pb : dP(g.name), reste = net(P0 - l / V), ok = reste >= 0, plus = panne ? panne.plus(g, l) : 0;
+    const isB = g === b0, V = isB ? st.vb : dV(g.name), P0 = isB ? st.pb : dP(g.name), reste = net(P0 - l / V), ok = reste >= 0;
     cyl.push({ g, name: g.name.replace(' bailout', '') + (isB ? ' (bailout fond)' : ' (bailout déco)'), V, P0, need: l, pSurf: reste, ok, risque: !ok,
-      calc: calcHtml({ rmv: isB ? st.sacb : st.sacd, name: g.name.replace(' bailout', ''), asc: ascs.get(g) || ascNew(), res: isB, L: l, V, rb: 0, next: (used.size > 1
+      calc: calcHtml({ rmv: isB ? st.sacb : st.sacd, name: g.name.replace(' bailout', ''), asc: sec.asc.get(g) || ascNew(), res: isB, L: l, V, rb: 0, pal: isB ? secoursTxt(sec) : '', next: used.size > 1
         ? 'Chaque gaz est compté sur sa partie de la remontée. La perte d\'un bloc de bailout n\'est pas couverte.'
-        : 'Ce gaz est compté jusqu\'à la surface.') + (panne ? panneTxt(panne, plus >= 1 ? `il faudrait ${litHaut(plus)} L de plus dans ce bloc` : 'ce bloc ne demanderait pas plus de gaz') : '') }),
-      note: `Besoin ${litHaut(l)} L, soit ${barPris(P0, reste)} bar${isB && st.rbt ? `, dont ${f(st.rbt, 1)} min de résolution au fond` : ''}. ${ok ? `Reste ${Math.round(reste)} bar à l'arrivée.${plus > reste * V + 1e-9 ? ` Mais ces ${num(st.rbt)} min au fond allongent aussi les paliers : en les comptant, il manquerait ${litHaut(plus - reste * V)} L (voir le calcul).` : ''}` : `Bloc trop petit : il manque ${litHaut(-reste * V)} L.`}` });
+        : 'Ce gaz est compté jusqu\'à la surface.' }),
+      note: `Besoin ${litHaut(l)} L, soit ${barPris(P0, reste)} bar${isB && st.rbt ? `, dont ${f(st.rbt, 1)} min de résolution au fond` : ''}. ${ok ? `Reste ${Math.round(reste)} bar à l'arrivée.` : `Bloc trop petit : il manque ${litHaut(-reste * V)} L.`}` });
   }
-  $('ccrcons').textContent = `Gaz de secours pour quitter le fond en circuit ouvert au pire moment, la fin du fond : ${st.rbt > 0 ? `${num(st.rbt)} min de résolution à ${st.dep} m, puis ` : ''}toute la remontée en bailout, paliers compris. Il est prévu pour ${st.rbn > 1 ? st.rbn + ' plongeurs qui respirent chacun' : '1 plongeur qui respire'} ${stressRate(st.sacb, 'RMV fond')} sur le bailout fond${used.size > 1 ? ` et ${stressRate(st.sacd, 'RMV déco')} sur les gaz de déco` : ''}.`;
+  $('ccrcons').textContent = `Gaz de secours pour quitter le fond en circuit ouvert au pire moment, la fin du fond : ${st.rbt > 0 ? `${num(st.rbt)} min de résolution à ${st.dep} m, puis ` : ''}toute la remontée en bailout, paliers compris${st.rbt > 0 ? ' (ceux d\'un fond prolongé d\'autant)' : ''}. Il est prévu pour ${st.rbn > 1 ? st.rbn + ' plongeurs qui respirent chacun' : '1 plongeur qui respire'} ${stressRate(st.sacb, 'RMV fond')} sur le bailout fond${used.size > 1 ? ` et ${stressRate(st.sacd, 'RMV déco')} sur les gaz de déco` : ''}.`;
   GP = { cum, cyl, rbBar: 0 };
   renderGas();
 }
-/* Tissus à la fin du fond, puis après la résolution d'une panne au fond, sur le gaz de fond (ou le bailout). */
-const finFond = () => { const e = sim.S[sim.endBottom]; return { n: e.Tn, h: e.Th }; }, resolution = T => seg(T, st.dep, st.dep, st.rbt, sim.bottom);
-/* Le rock bottom et le bailout comptent le gaz de la résolution au fond, pas les paliers qu'elle ajoute (même formule que le support).
-   Ici, la remontée est refaite avec ces minutes en plus. plus(g, l) : litres à ajouter aux l litres déjà comptés pour g. */
-function apresPanne(k) {
-  if (!(st.rbt > 0)) return null;
-  const T = resolution(finFond()), plan = planAscent(T, st.dep, st.lo / 100, st.hi / 100, sim.G, sim.bottom), bm = barMinutes(plan, T, st.dep, sim.G, sim.bottom, st.hi / 100);
-  return { plan, plus: (g, l) => ((bm.get(g) || 0) + (g === sim.bottom ? st.rbt * pAmb(st.dep) : 0)) * (g === sim.bottom ? st.sacb : st.sacd) * k - l };
+/* Remontée de secours : la panne arrive à la fin du fond, et les minutes de résolution, respirées sur le gaz de fond (ou le bailout), chargent encore les tissus.
+   Les paliers sont donc ceux d'un fond prolongé d'autant. asc : durée, pression × durée et étapes pour chaque gaz ; after : premier gaz de déco. */
+const finFond = () => { const e = sim.S[sim.endBottom]; return { n: e.Tn, h: e.Th }; };
+const resolution = T => st.rbt > 0 ? seg(T, st.dep, st.dep, st.rbt, sim.bottom) : T;
+function secours() {
+  const T = resolution(finFond()), plan = st.rbt > 0 ? planAscent(T, st.dep, st.lo / 100, st.hi / 100, sim.G, sim.bottom) : sim.plan, asc = new Map([[sim.bottom, ascNew()]]); let after = null;
+  for (const [g, a, b, t] of etapes(plan, T, st.dep, sim.G, sim.bottom, st.hi / 100)) {
+    if (!asc.has(g)) asc.set(g, ascNew());
+    addLeg(asc.get(g), a, b, t); if (g !== sim.bottom) after = after || { g, d: a };
+  }
+  return { plan, asc, after };
 }
-const panneTxt = (x, suite) => `</p><p><b>Ce que ce calcul ne compte pas :</b> pendant la résolution au fond (${num(st.rbt)} min), les tissus continuent de se charger, ce qui peut allonger les paliers. En refaisant la remontée avec ce temps en plus : ${paliersTxt(x.plan)} (plan : ${paliersTxt(sim.plan)}), et ${suite}.`;
+/* Phrase de « Voir le calcul » : d'où viennent les paliers comptés. */
+const secoursTxt = x => st.rbt > 0 ? `<p><b>Quels paliers sont comptés ?</b> Pendant la résolution au fond, les tissus continuent de se charger. Les paliers sont donc ceux d'un fond de ${num(st.bot + st.rbt)} min (${st.bot} prévues + ${num(st.rbt)} de résolution) : ${paliersTxt(x.plan)}${paliersTxt(x.plan) === paliersTxt(sim.plan) ? ', comme dans le plan' : `. Le plan, sans panne : ${paliersTxt(sim.plan)}`}.</p>` : '';
 /* Remontée depuis l'état T à la profondeur d si aucun gaz de déco n'est utilisable : tout se fait sur le gaz de fond (ou le bailout de fond). */
 const planSansDeco = (T, d) => planAscent(T, d, st.lo / 100, st.hi / 100, makeGas(sim.bottom, [], sim.G.va), sim.bottom);
 const paliersTxt = p => { const n = p.stops.reduce((s, x) => s + x.m, 0), l = p.stops; return !l.length ? 'aucun palier' : l.length === 1 ? `${n} min de palier à ${l[0].d} m` : `${n} min de paliers, de ${l[0].d} à ${l[l.length - 1].d} m`; };
 /* Litres demandés au bloc de fond si les gaz de déco sont perdus à la fin du fond, et litres dont il dispose à ce moment-là. */
 function perteDeco() {
-  const ccr = st.circ === 'ccr', T = finFond(), c = GP.cyl[0], G = makeGas(sim.bottom, [], sim.G.va);
-  const calc = T => { const p = planSansDeco(T, st.dep), pm = barMinutes(p, T, st.dep, G, sim.bottom, st.hi / 100).get(sim.bottom); return { p, besoin: ccr ? (st.rbt * pAmb(st.dep) + pm) * st.sacb * st.rbf * st.rbn : pm * st.sacd }; };
-  return { ...calc(T), reste: ccr ? c.V * c.P0 : c.pEnd * c.V, panne: ccr && st.rbt > 0 ? calc(resolution(T)) : null };
+  const ccr = st.circ === 'ccr', T = ccr ? resolution(finFond()) : finFond(), c = GP.cyl[0], G = makeGas(sim.bottom, [], sim.G.va);
+  const p = planSansDeco(T, st.dep), pm = barMinutes(etapes(p, T, st.dep, G, sim.bottom, st.hi / 100)).get(sim.bottom);
+  return { p, prevu: ccr ? secours().plan : sim.plan, besoin: ccr ? (st.rbt * pAmb(st.dep) + pm) * st.sacb * st.rbf * st.rbn : pm * st.sacd, reste: ccr ? c.V * c.P0 : c.pEnd * c.V };
 }
 function perteTip() {
   const l = blocsDeco(); if (!l.length || !GP.cyl.length) return '';
-  const ccr = st.circ === 'ccr', un = l.length === 1, noms = liste(l.map(g => g.name)), bloc = ccr ? 'bailout de fond' : 'bloc de fond', x = perteDeco(), b = sim.bottom, ok = x.besoin <= x.reste + 1e-9, dispo = Math.max(0, litBas(x.reste)), faut = ok ? Math.min(litHaut(x.besoin), dispo) : litHaut(x.besoin), ask = un ? 'Et si je perds mon gaz de déco ?' : 'Et si je perds mes gaz de déco ?', open = openTips.has('tip-perte');
+  const ccr = st.circ === 'ccr', un = l.length === 1, noms = liste(l.map(g => g.name)), bloc = ccr ? 'bailout de fond' : 'bloc de fond', x = perteDeco(), b = sim.bottom, ok = x.besoin <= x.reste + 1e-9, dispo = Math.max(0, litBas(x.reste)), faut = litBesoin(x.besoin, x.reste), ask = un ? 'Et si je perds mon gaz de déco ?' : 'Et si je perds mes gaz de déco ?', open = openTips.has('tip-perte');
   const t = `<p>Une fuite, un détendeur en panne, un bloc perdu : c'est un accident possible. Toute la remontée se fait alors sur le ${bloc}, avec un gaz qui désature moins vite.</p>
     <h4>Si cela arrive à la fin de vos ${st.bot} min à ${st.dep} m</h4>
-    <ul><li><b>Prévu, avec ${noms} :</b> ${paliersTxt(sim.plan)}, remontée en ${Math.ceil(sim.ascent - 1e-9)} min.</li><li><b>Sans ${noms} :</b> ${paliersTxt(x.p)}, remontée en ${Math.ceil(x.p.tts - 1e-9)} min.</li><li><b>Gaz du ${bloc} :</b> il faut ${faut} L pour cette remontée. ${x.reste < -1e-9 ? `Il serait déjà vide avant la fin du fond : <b>il manque ${faut + litHaut(-x.reste)} L</b> en tout.` : `${ccr ? 'Il en contient' : 'Il en reste'} ${dispo} L : ${ok ? 'c\'est suffisant.' : `<b>il manque ${faut - dispo} L</b>, ${x.p.stops.length ? 'les paliers ne pourraient pas être faits en entier' : 'le bloc serait vide avant la surface'}.`}`}</li></ul>
+    <ul><li><b>Prévu, avec ${noms} :</b> ${paliersTxt(x.prevu)}, remontée en ${Math.ceil(x.prevu.tts - 1e-9)} min.</li><li><b>Sans ${noms} :</b> ${paliersTxt(x.p)}, remontée en ${Math.ceil(x.p.tts - 1e-9)} min.</li><li><b>Gaz du ${bloc} :</b> il faut ${faut} L pour cette remontée. ${x.reste < -1e-9 ? `Il serait déjà vide avant la fin du fond : <b>il manque ${faut + litHaut(-x.reste)} L</b> en tout.` : `${ccr ? 'Il en contient' : 'Il en reste'} ${dispo} L : ${ok ? 'c\'est suffisant.' : `<b>il manque ${faut - dispo} L</b>, ${x.p.stops.length ? 'les paliers ne pourraient pas être faits en entier' : 'le bloc serait vide avant la surface'}.`}`}</li></ul>
     ${b.o2 * PS < .16 ? '<p><b>Attention :</b> ce gaz est trop pauvre en oxygène pour être respiré près de la surface (hypoxie).</p>' : ''}
-    <p>${ccr ? `Calcul avec votre scénario de panne : ${num(st.rbt)} min au fond, stress × ${num(st.rbf)}, ${st.rbn} plongeur${st.rbn > 1 ? 's' : ''}.${x.panne ? ` Ces minutes au fond chargent aussi les tissus, ce que ce calcul ne compte pas. Avec elles : ${paliersTxt(x.panne.p)}, et ${litHaut(x.panne.besoin)} L.` : ''}` : `Calcul pour vous seul, au calme (RMV déco de ${num(st.sacd)} L/min), sans la panne d'air d'un binôme.`} Le plan et le temps sans palier (NDL) affichés, eux, comptent sur ${noms}.</p>`;
+    <p>${ccr ? `Calcul avec votre scénario de panne : ${num(st.rbt)} min au fond, stress × ${num(st.rbf)}, ${st.rbn} plongeur${st.rbn > 1 ? 's' : ''}.${st.rbt > 0 ? ' Les paliers tiennent compte de ces minutes en plus au fond.' : ''}` : `Calcul pour vous seul, au calme (RMV déco de ${num(st.sacd)} L/min), sans la panne d'air d'un binôme.`} Le plan et le temps sans palier (NDL) affichés, eux, comptent sur ${noms}.</p>`;
   return `<div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-perte" aria-expanded="${open}" aria-controls="tip-perte" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}<i></i></span></div>
     <div class="ttpop" id="tip-perte"${open ? '' : ' hidden'}><div class="tt-say">${insec(t).replace(/ ([:?!])/g, '\u00a0$1')}</div></div>`;
 }
