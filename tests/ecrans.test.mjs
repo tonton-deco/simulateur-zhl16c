@@ -89,14 +89,21 @@ for (const [nom, options] of Object.entries(ECRANS)) {
     await p.locator('.sig:visible').first().click(); assert.ok(await p.isVisible('#sigpop')); await saine(p, erreurs, 'sigle'); await p.keyboard.press('Escape');
     for (const q of await p.locator('.read .q:visible, .read2 .q:visible').all()) { await q.click(); await calme(p); await saine(p, erreurs, 'lien « ? »'); if (await p.isVisible('#backbtn')) await p.click('#backbtn'); }
 
-    // « CCR » souligné dans le bouton, « PpO₂ » à côté : la définition s'ouvre, avec son renvoi au support, sans changer de circuit, à la souris ou au doigt comme au clavier
-    const circuit = (await lireEtat(p)).circ;
-    for (const [sigle, sens] of [['CCR', /recycleur à circuit fermé[^]*§ 7\.3/], ['PpO₂', /loi de Dalton[^]*§ 1\.4/]]) {
-      const el = p.locator(`#circ .sig[data-s="${sigle}"]`);
+    // « CCR » souligné dans le bouton : la définition s'ouvre sans changer de circuit, à la souris ou au doigt comme au clavier. « PpO₂ » : au-dessus de ses réglages, seulement en recycleur.
+    const definition = async (sel, sens) => {
+      const el = p.locator(sel), circuit = (await lireEtat(p)).circ;
       for (const ouvre of [() => el.click(), () => el.press('Enter'), () => el.press('Space')]) {
-        await ouvre(); assert.match(await p.innerText('#sigpop'), sens); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, 'définition de ' + sigle); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#sigpop'));
+        await ouvre(); assert.match(await p.innerText('#sigpop'), sens); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, 'définition ' + sel); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#sigpop'));
       }
-    }
+    };
+    await p.click('#circ [data-c=oc]'); assert.ok(!await p.isVisible('#spset'), 'réglages de PpO₂ cachés en circuit ouvert');
+    await definition('#circ .sig[data-s="CCR"]', /recycleur à circuit fermé[^]*§ 7\.3/);
+    await p.locator('#circ').evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await calme(p); const avant = (await p.locator('#circ').boundingBox()).y; await p.click('#circ [data-c=ccr]'); await calme(p); await p.waitForTimeout(200);
+    const ecart = (await p.locator('#circ').boundingBox()).y - avant; assert.ok(Math.abs(ecart) < 2, `les boutons du circuit ont bougé de ${ecart} px`); assert.ok(await p.isVisible('#sph'));
+    await definition('#spset .sig[data-s="PpO₂"]', /loi de Dalton[^]*§ 1\.4/);
+    await p.click('#spset .ttq'); assert.match(await p.innerText('#tip-sp'), /visée[^]*respirez réellement/); await saine(p, erreurs, 'setpoint ou PpO₂'); await p.click('#spset .ttq');
+    await definition('#r-gas-n .sig[data-s="setpoint"]', /visée[^]*respire réellement[^]*§ 7\.3/);
+    await regler(p, 'sph', 1.2); await calme(p); assert.equal((await lireEtat(p)).sph, 1.2); assert.match(await p.innerText('#sph-o'), /1,2\sbar/); assert.match(await p.innerText('#gasinfo'), /boucle\s1,20/); await regler(p, 'sph', 1.3); await p.click('#circ [data-c=oc]');
     if (options.hasTouch) for (const cote of ['centre', 'gauche']) { // un doigt au milieu du bouton, ou tout près du sigle, choisit bien le recycleur
       const c = await p.locator('#circ [data-c=ccr]').boundingBox(), g = await p.locator('#circ .sig[data-s="CCR"]').boundingBox();
       await p.touchscreen.tap(cote === 'centre' ? c.x + c.width / 2 : g.x - 6, c.y + c.height / 2);

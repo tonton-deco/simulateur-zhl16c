@@ -19,7 +19,7 @@ $('detail').onclick = e => { const a = e.target.closest('a[data-x]'); if (!a) re
 document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); if (a.dataset.open === 'methrow' && $('tip-meth').hidden) document.querySelector('[data-tip=tip-meth]').click(); jumpTo(a.dataset.open, a); });
 $('decoset').oninput = e => { const t = e.target, v = parseFloat(String(t.value).replace(',', '.')); if (!t.dataset.n || !(v > 0)) return;
   const k = t.dataset.f === 'v' ? 'dv' : 'dp'; st[k] = Object.assign({}, st[k], { [t.dataset.n]: v }); gasPlan(); render(); save(); };
-$('circ').onclick = e => { const b = e.target.closest('button'); if (!b || e.target.closest('.sig')) return; st.circ = b.dataset.c; syncInputs(); recompute(); save(); };
+$('circ').onclick = e => { const b = e.target.closest('button'); if (!b || e.target.closest('.sig')) return; const y = b.getBoundingClientRect().top; st.circ = b.dataset.c; syncInputs(); recompute(); save(); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); }; // le bouton reste sous le doigt, même si la page change de hauteur au-dessus
 $('bail').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.bail = +b.dataset.b; syncInputs(); recompute(); save(); };
 $('bgas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.bo2 = b.dataset.o / 100; st.bhe = b.dataset.h / 100; syncInputs(); recompute(); save(); };
 ['spl', 'spsw', 'sph', 'spd', 'spdd'].forEach(k => { $(k).oninput = e => { st[k] = +e.target.value; if (k === 'sph' && st.spl > st.sph) st.spl = st.sph; if (k === 'spl' && st.spl > st.sph) st.sph = st.spl; syncInputs(); later(recompute); save(); }; });

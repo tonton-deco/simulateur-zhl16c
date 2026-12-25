@@ -7,7 +7,29 @@
       <div><label for="vdesc">Vitesse de descente <output id="vdesc-o">20 m/min</output></label><input type="range" id="vdesc" min="5" max="30" step="1" value="20"></div>
     </div>
     <label style="margin-top:6px">Circuit</label>
-    <div class="chips" id="circ" role="group" aria-label="Circuit"><button type="button" data-c="oc">Circuit ouvert</button><span class="avec"><button type="button" data-c="ccr" class="wip" title="Mode recycleur en chantier : encore expérimental, résultats à vérifier">Recycleur <span class="sig" data-s="CCR" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false">CCR</span></button><span class="mut"><span class="sig" data-s="PpO₂" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false">PpO₂</span> constante</span></span></div>
+    <div class="chips" id="circ" role="group" aria-label="Circuit"><button type="button" data-c="oc">Circuit ouvert</button><button type="button" data-c="ccr" class="wip" title="Mode recycleur en chantier : encore expérimental, résultats à vérifier">Recycleur <span class="sig" data-s="CCR" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false">CCR</span></button></div>
+    <div id="spset" class="sep" hidden>
+      <div class="ttrow"><label style="margin:0"><span><span class="sig" data-s="PpO₂" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false">PpO₂</span> constante</span></label><div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-sp" aria-expanded="false" aria-controls="tip-sp" title="Setpoint ou PpO₂ : quelle différence ?" aria-label="Tonton explique la différence entre setpoint et PpO₂"></button><span class="ttx">Setpoint ou PpO₂ : quelle différence ?<i></i></span></div></div>
+      <div class="ttpop" id="tip-sp" hidden><div class="tt-say">
+        <p><b>Le setpoint est la PpO₂ visée</b> : la valeur que vous réglez ici, et que le recycleur cherche à tenir en ajoutant de l'oxygène.</p>
+        <p><b>La PpO₂ est celle que vous respirez réellement.</b> L'appli l'affiche dans la case « PpO₂ de la boucle ».</p>
+        <p>En général, les deux sont égales. Pas dans ces deux cas :</p>
+        <ul>
+          <li><b>Trop près de la surface</b> : la PpO₂ ne peut pas dépasser la pression ambiante. Avec un setpoint de 1,3 bar, à 1 m, vous ne respirez qu'environ 1,1 bar, même à l'oxygène pur.</li>
+          <li><b>Trop profond pour le diluant</b> : la boucle ne peut pas contenir moins d'oxygène que lui. Avec un diluant air à 60 m, vous respirez déjà environ 1,5 bar, même avec un setpoint de 1,3 bar.</li>
+        </ul>
+        <p><b>Pourquoi c'est important ?</b> Votre corps ne connaît que la PpO₂ respirée : c'est elle qui compte pour la toxicité de l'oxygène et pour les paliers. L'appli suppose un recycleur parfait en dehors de ces deux cas. Sur un vrai recycleur, la PpO₂ varie autour du setpoint : c'est elle que l'on surveille.</p>
+        <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.3" target="_blank" rel="noopener">§ 7.3, p. 79-80</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.1.4" target="_blank" rel="noopener">§ 1.4, p. 8</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/XLG2ElAkzHA?t=128" target="_blank" rel="noopener">Physique de la plongée, à 2:08</a></p>
+      </div></div>
+      <div class="ctl">
+        <div><label for="sph"><span id="sph-l">PpO₂ au fond et à la remontée (setpoint haut)</span> <output id="sph-o">1,3 bar</output></label><input type="range" id="sph" min="1.0" max="1.5" step="0.05" value="1.3"></div>
+        <div><label for="spl"><span>PpO₂ à la descente (setpoint bas)</span> <output id="spl-o">0,7 bar</output></label><input type="range" id="spl" min="0.4" max="1.0" step="0.05" value="0.7"></div>
+        <div><label for="spsw"><span>À la descente, passer à la PpO₂ du fond à</span> <output id="spsw-o">10 m</output></label><input type="range" id="spsw" min="0" max="30" step="1" value="10"></div>
+        <div id="spd-w"><label for="spd"><span>PpO₂ aux paliers (setpoint de déco)</span> <output id="spd-o">1,3 bar</output></label><input type="range" id="spd" min="1.0" max="1.6" step="0.05" value="1.3"></div>
+        <div id="spdd-w"><label for="spdd"><span>PpO₂ des paliers à partir de</span> <output id="spdd-o">6 m</output></label><input type="range" id="spdd" min="3" max="30" step="3" value="6"></div>
+      </div>
+      <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.3" target="_blank" rel="noopener">§ 7.3, p. 79</a></p>
+    </div>
     <label class="sep" id="gas-l">Gaz de fond</label>
     <div class="chips" id="gas"></div>
     <div class="ctl">
@@ -19,13 +41,6 @@
     <div id="moddead" class="tt ttdead" hidden role="alert"><span class="skull" aria-hidden="true">☠︎</span><div class="tt-say" id="moddead-t"></div></div>
     <div id="modbox" class="tt ttwarn" hidden role="alert"><span class="tt-av"></span><div class="tt-say" id="mod"></div></div>
     <div id="ccrset" class="sep" hidden>
-      <div class="ctl">
-        <div><label for="spl">Setpoint bas (descente) <output id="spl-o">0,7</output></label><input type="range" id="spl" min="0.4" max="1.0" step="0.05" value="0.7"></div>
-        <div><label for="spsw">Passage au setpoint haut à <output id="spsw-o">10 m</output></label><input type="range" id="spsw" min="0" max="30" step="1" value="10"></div>
-        <div><label for="sph">Setpoint haut (fond et remontée) <output id="sph-o">1,3</output></label><input type="range" id="sph" min="1.0" max="1.5" step="0.05" value="1.3"></div>
-        <div id="spd-w"><label for="spd">Setpoint de déco <output id="spd-o">1,3</output></label><input type="range" id="spd" min="1.0" max="1.6" step="0.05" value="1.3"></div>
-        <div id="spdd-w"><label for="spdd">Setpoint de déco à partir de <output id="spdd-o">6 m</output></label><input type="range" id="spdd" min="3" max="30" step="3" value="6"></div>
-      </div>
       <label style="margin-top:6px">Remontée</label>
       <div class="chips" id="bail" role="group" aria-label="Remontée"><button type="button" data-b="0">Sur la boucle</button><button type="button" data-b="1">En bailout (circuit ouvert)</button></div>
       <div id="bgas-w" hidden>

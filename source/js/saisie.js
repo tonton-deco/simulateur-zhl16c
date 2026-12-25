@@ -19,18 +19,19 @@ function syncInputs() {
   $('fo2-o').textContent = Math.round(st.o2 * 100) + ' %'; $('fhe-o').textContent = Math.round(st.he * 100) + ' %';
   const ccr = st.circ === 'ccr', pa = pAmb(st.dep), dn = gName(Math.round(st.o2 * 100), Math.round(st.he * 100));
   const w = [], dead = [];
-  $('ccrset').hidden = !ccr; $('gas-l').textContent = ccr ? 'Diluant' : 'Gaz de fond';
+  $('ccrset').hidden = $('spset').hidden = !ccr; $('sph-l').textContent = st.bail ? 'PpO₂ au fond (setpoint haut)' : 'PpO₂ au fond et à la remontée (setpoint haut)'; $('gas-l').textContent = ccr ? 'Diluant' : 'Gaz de fond';
   $('deco-w').hidden = ccr && !st.bail; $('bgas-w').hidden = !(ccr && st.bail);
   $('spd-w').hidden = $('spdd-w').hidden = !!st.bail;
   $('deco-l').textContent = ccr ? 'Gaz de déco du bailout (passage à PpO₂ ≤ 1,6 bar)' : 'Gaz de déco (passage à PpO₂ ≤ 1,6 bar)';
   if (st.spl > st.sph) st.spl = st.sph;
-  [['spl', st.spl, spf], ['sph', st.sph, spf], ['spd', st.spd, spf], ['spsw', st.spsw, v => v + ' m'], ['spdd', st.spdd, v => v + ' m']].forEach(([k, v, fm]) => { $(k).value = v; $(k + '-o').textContent = fm(v); });
+  const bar = v => spf(v) + '\u00a0bar';
+  [['spl', st.spl, bar], ['sph', st.sph, bar], ['spd', st.spd, bar], ['spsw', st.spsw, v => v + ' m'], ['spdd', st.spdd, v => v + ' m']].forEach(([k, v, fm]) => { $(k).value = v; $(k + '-o').textContent = fm(v); });
   if (ccr) {
     const g = { ccr: true, sp: st.sph, o2: st.o2, he: st.he }, pp = ppO2(g, pa), dpp = st.o2 * pa, fi = 1 - st.o2;
     const pHe = fi > 0 ? Math.max(0, Math.min(pa - st.sph, fi * pa)) * st.he / fi : 0, end = Math.max(0, (pa - pHe - PS) / 0.1);
     $('gasinfo').textContent = `Diluant ${dn} · PpO₂ du diluant au fond ${f(dpp, 2)} bar · PpO₂ boucle ${f(pp, 2)} bar · END ${f(end, 0)} m`;
     if (dpp > PO2_HI) dead.push(`<strong>DANGER DE MORT</strong> : le diluant donne déjà ${f(dpp, 2)} bar de PpO₂ au fond, ${beyond(dpp)}. La boucle ne peut pas descendre sous cette valeur, et un flush au diluant l'imposerait aussi.`);
-    else if (dpp > st.sph + 1e-9) w.push(`Le diluant seul donne déjà ${f(dpp, 2)} bar de PpO₂ au fond, plus que le setpoint : la boucle ne peut pas descendre à ${spf(st.sph)}, elle reste à la PpO₂ du diluant (prise en compte dans le calcul). Un flush au diluant au fond donnerait ${f(dpp, 2)} bar.`);
+    else if (dpp > st.sph + 1e-9) w.push(`Le diluant seul donne déjà ${f(dpp, 2)} bar de PpO₂ au fond, plus que la PpO₂ visée (setpoint) : la boucle ne peut pas descendre à ${spf(st.sph)}, elle reste à la PpO₂ du diluant (prise en compte dans le calcul). Un flush au diluant au fond donnerait ${f(dpp, 2)} bar.`);
     if (st.o2 * PS < 0.16) dead.push(`<strong>DANGER DE MORT</strong> : le diluant ne donne que ${f(st.o2 * PS, 2)} bar de PpO₂ en surface, sous 0,16 bar. Un flush au diluant près de la surface rendrait la boucle hypoxique.`);
     else if (st.o2 * PS < 0.18) w.push(`Diluant hypoxique en surface (${f(st.o2 * PS, 2)} bar) : un flush au diluant près de la surface rendrait la boucle hypoxique.`);
     if (end > 40) w.push(`END ${f(end, 0)} m : narcose au-delà de la limite usuelle de 30 à 40 m.`);
