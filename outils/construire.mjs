@@ -11,7 +11,7 @@ const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(RACINE, 'source');
 
 /* Fichiers publiés tels quels, en plus de index.html, engine.js et sw.js. */
-const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'partage.jpg', 'videos/index.html', 'sitemap.xml',
+const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'partage.jpg', 'videos/index.html', 'sitemap.xml', 'google02fd8d39a4715546.html',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-tonton-32.png', 'favicon-tonton.ico',
   ...readdirSync(join(RACINE, 'fonts')).map(f => 'fonts/' + f)];
 
@@ -59,7 +59,7 @@ export function construireSite(dossier = join(RACINE, 'site')) {
   copyFileSync(join(SOURCE, 'moteur.js'), join(dossier, 'engine.js'));
   // L'empreinte des fichiers complète VERSION : le cache hors ligne change dès qu'un fichier change, même si VERSION a été oubliée.
   const sw = readFileSync(join(RACINE, 'sw.js'), 'utf8'), empreinte = createHash('sha256').update(sw);
-  for (const f of ['index.html', ...COPIES].filter(f => !/README|LICENSE/.test(f)).sort()) empreinte.update(f).update(readFileSync(join(dossier, f)));
+  for (const f of ['index.html', ...COPIES].filter(f => !/README|LICENSE|^google/.test(f)).sort()) empreinte.update(f).update(readFileSync(join(dossier, f)));
   const version = lireVersion(sw), complete = version.cache + '-' + empreinte.digest('hex').slice(0, 10);
   writeFileSync(join(dossier, 'sw.js'), remplacer(sw, version.ligne, `const VERSION = '${complete}';`));
   return { dossier, version: complete };
