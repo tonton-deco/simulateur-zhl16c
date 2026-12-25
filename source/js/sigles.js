@@ -60,7 +60,7 @@
     pop.style.setProperty('--ax', Math.min(w - 22, Math.max(8, r.left + r.width / 2 - left - 7)) + 'px');
   }
   document.addEventListener('click', e => {
-    const sp = e.target.closest('.sig');
+    const sp = e.target.closest('.sig,.qs');
     if (sp) { e.preventDefault(); if (cur === sp && !pop.hidden) close(); else open(sp); return; }
     const all = e.target.closest('#sigpop .all');
     if (all) { e.preventDefault(); const from = cur; close(); jumpTo('x-sigles', from); return; }
@@ -68,7 +68,7 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && cur) { close(true); return; }
-    const sp = e.target.closest && e.target.closest('.sig');
+    const sp = e.target.closest && e.target.closest('.sig,.qs');
     if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (cur === sp && !pop.hidden) close(); else open(sp); }
   });
   addEventListener('resize', () => close());

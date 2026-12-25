@@ -89,6 +89,10 @@ for (const [nom, options] of Object.entries(ECRANS)) {
     await p.locator('.sig:visible').first().click(); assert.ok(await p.isVisible('#sigpop')); await saine(p, erreurs, 'sigle'); await p.keyboard.press('Escape');
     for (const q of await p.locator('.read .q:visible, .read2 .q:visible').all()) { await q.click(); await calme(p); await saine(p, erreurs, 'lien « ? »'); if (await p.isVisible('#backbtn')) await p.click('#backbtn'); }
 
+    // « ? » de CCR, à côté du bouton : ouvre la définition sans changer de circuit
+    const circuit = (await lireEtat(p)).circ; await p.click('#circ .qs');
+    assert.match(await p.innerText('#sigpop'), /recycleur à circuit fermé/); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, '« ? » de CCR'); await p.keyboard.press('Escape');
+
     // Comparaison
     await p.click('#cmpbtn'); await saine(p, erreurs, 'comparaison');
     await p.click('#bcirc [data-c=ccr]'); await saine(p, erreurs, 'comparaison CCR'); await p.click('#bcirc [data-c=oc]');
@@ -338,6 +342,25 @@ test('« Qu\'est-ce qui fait remonter en premier ? » : la plongée réglée et
   }
   assert.deepEqual([...vus].sort(), ['rb Votre bloc', 'rb plan', 'rb règle', 's plan', 's règle', 't plan', 't règle']);
   assert.deepEqual([...cas].sort(), ['aucune', 's plus tard', 's plus tôt', 't plus tard', 't plus tôt']);
+});
+
+test('lignes « Support / Vidéo » : le même espace au-dessus partout, curseurs compris', async () => {
+  for (const [nom, ecran] of Object.entries(ECRANS)) {
+    const { ctx, p } = await ouvrir(ecran); await p.click('#cmpbtn');
+    const espaces = await p.evaluate(() => [...document.querySelectorAll('.box > .refs, #deco-w > .refs')].filter(r => r.offsetHeight).map(r => {
+      // Dernier élément visible avant la ligne : bas du texte, du bouton, ou du trait d'un curseur.
+      const haut = r.getBoundingClientRect().top, tw = document.createTreeWalker(r.closest('.box'), NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); let n, bas = -Infinity;
+      while ((n = tw.nextNode()) && n !== r) {
+        let y = -Infinity;
+        if (n.nodeType === 3) { if (n.data.trim() && n.parentElement.offsetHeight) { const g = document.createRange(); g.selectNodeContents(n); y = g.getBoundingClientRect().bottom; } }
+        else if (n.matches('button,svg,input') && n.offsetHeight !== 0) { const c = n.getBoundingClientRect(); if (c.height) y = n.type === 'range' ? (c.top + c.bottom) / 2 + 8 : c.bottom; }
+        if (y <= haut + 3) bas = Math.max(bas, y);
+      }
+      return [Math.round(haut - bas), r.textContent.slice(0, 40)];
+    }));
+    assert.ok(espaces.length >= 6, nom); assert.deepEqual(espaces.filter(([e]) => e < 8 || e > 13), [], nom);
+    await ctx.close();
+  }
 });
 
 test('présentation : boutons, liens et questions suivent les mêmes règles partout', async () => {

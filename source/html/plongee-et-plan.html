@@ -1,14 +1,14 @@
 <section class="band charts" id="reglages">
   <div class="box reg">
-    <h2>Plongée</h2>
+    <h2>Paramètres de la plongée</h2>
     <div class="ctl">
       <div><label for="dep">Profondeur <output id="dep-o">30 m</output></label><input type="range" id="dep" min="10" max="100" step="1" value="30"></div>
       <div><label for="bot">Durée au fond <output id="bot-o">15 min</output></label><input type="range" id="bot" min="5" max="60" step="1" value="15"></div>
       <div><label for="vdesc">Vitesse de descente <output id="vdesc-o">20 m/min</output></label><input type="range" id="vdesc" min="5" max="30" step="1" value="20"></div>
     </div>
     <label style="margin-top:6px">Circuit</label>
-    <div class="chips" id="circ" role="group" aria-label="Circuit"><button type="button" data-c="oc">Circuit ouvert</button><button type="button" data-c="ccr" class="wip" title="Mode recycleur en chantier : encore expérimental, résultats à vérifier">Recycleur CCR (PpO₂ constante)</button></div>
-    <label style="margin-top:6px" id="gas-l">Gaz de fond</label>
+    <div class="chips" id="circ" role="group" aria-label="Circuit"><button type="button" data-c="oc">Circuit ouvert</button><span class="avecq"><button type="button" data-c="ccr" class="wip" title="Mode recycleur en chantier : encore expérimental, résultats à vérifier">Recycleur CCR (PpO₂ constante)</button><a class="q qs" href="#x-sigles" data-s="CCR" role="button" aria-haspopup="dialog" aria-expanded="false" title="CCR : qu'est-ce que c'est ?" aria-label="CCR : qu'est-ce que c'est ?">?</a></span></div>
+    <label class="sep" id="gas-l">Gaz de fond</label>
     <div class="chips" id="gas"></div>
     <div class="ctl">
       <div><label for="fo2">O₂ <output id="fo2-o">21 %</output></label><input type="range" id="fo2" min="8" max="40" step="1" value="21"></div>
@@ -18,7 +18,7 @@
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.1.4" target="_blank" rel="noopener">§ 1.4, p. 8</a> et <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.2" target="_blank" rel="noopener">§ 7.2, p. 77</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/XLG2ElAkzHA" target="_blank" rel="noopener">Physique de la plongée</a></p>
     <div id="moddead" class="tt ttdead" hidden role="alert"><span class="skull" aria-hidden="true">☠︎</span><div class="tt-say" id="moddead-t"></div></div>
     <div id="modbox" class="tt ttwarn" hidden role="alert"><span class="tt-av"></span><div class="tt-say" id="mod"></div></div>
-    <div id="ccrset" hidden>
+    <div id="ccrset" class="sep" hidden>
       <div class="ctl">
         <div><label for="spl">Setpoint bas (descente) <output id="spl-o">0,7</output></label><input type="range" id="spl" min="0.4" max="1.0" step="0.05" value="0.7"></div>
         <div><label for="spsw">Passage au setpoint haut à <output id="spsw-o">10 m</output></label><input type="range" id="spsw" min="0" max="30" step="1" value="10"></div>
@@ -36,11 +36,11 @@
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.7.3" target="_blank" rel="noopener">§ 7.3, p. 79</a></p>
     </div>
     <div id="deco-w">
-    <label style="margin-top:8px" id="deco-l">Gaz de déco (passage à PpO₂ ≤ 1,6 bar)</label>
+    <label class="sep" id="deco-l">Gaz de déco (passage à PpO₂ ≤ 1,6 bar)</label>
     <div class="chips" id="deco"></div>
     <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#nameddest=section.5.1" target="_blank" rel="noopener">§ 5.1-5.2, p. 56-58</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/fJGPYGG0CKI" target="_blank" rel="noopener">La fenêtre oxygène</a> ; <a href="https://youtu.be/jH2O4gNbzk4" target="_blank" rel="noopener">Physiologie avancée</a></p>
     </div>
-    <div class="ttrow"><label style="margin:0">Facteurs de gradient</label><div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-gfp" aria-expanded="false" aria-controls="tip-gfp" title="À quoi servent GF Low et GF High ?" aria-label="Tonton explique : à quoi servent GF Low et GF High"></button><span class="ttx">Comment ça marche ?<i></i></span></div></div>
+    <div class="ttrow sep"><label style="margin:0">Facteurs de gradient</label><div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-gfp" aria-expanded="false" aria-controls="tip-gfp" title="À quoi servent GF Low et GF High ?" aria-label="Tonton explique : à quoi servent GF Low et GF High"></button><span class="ttx">Comment ça marche ?<i></i></span></div></div>
     <div class="ttpop" id="tip-gfp" hidden><div class="tt-say"><p>Deux chiffres, notés GF Low/GF High (par exemple 85/85). <b>GF Low</b> fixe la part de la marge jusqu'à la valeur M que l'on s'autorise au premier palier : plus il est bas, plus le premier palier est profond. <b>GF High</b> fixe la part autorisée à la sortie de l'eau : plus il est bas, plus les derniers paliers sont longs.</p><p>Entre les deux, le GF autorisé croît en ligne droite pendant la remontée : <a class="xr" href="#rampline" id="rampgo">voir la rampe, palier par palier</a>.</p><p><a class="xr" href="#x-who" data-open="x-who">GF réglé, GF mesuré, tissu directeur : qui est qui ?</a></p><p><a class="vid" href="https://youtu.be/81UMlaVoIws" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>Voir en vidéo (3 min)</a></p></div></div>
     <div class="chips" id="gfp"></div>
     <p class="mut" style="margin:.3em 0 .5em;font-size:.88em">Préréglages des organismes : air et nitrox 90/90, 85/85 (FFESSM, CMAS), 80/80 (CMAS) ; mélanges à l'hélium 50/80, 30/70 (CMAS) ; 100/100 = Bühlmann brut, référence pédagogique, non recommandé. <a class="xr" href="#x-src" data-open="x-src">Sources</a></p>

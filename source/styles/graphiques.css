@@ -4,7 +4,8 @@
 /* Cadres : « reg » = on règle, « res » = on lit les résultats. */
 .box.reg{box-shadow:inset 0 0 0 1.5px #4a86c9}
 .box.res{--card:#062040;box-shadow:inset 0 0 0 1px var(--line)}
-.box h2{font-size:18px;margin-bottom:4px}
+/* Titre d'un cadre : le même espace partout, sous le titre et au-dessus quand des boutons le précèdent. */
+.box h2{font-size:18px;margin-bottom:12px}.chips+h2{margin-top:20px}.box h2+.key,.vidhead+.key{margin-top:0}
 svg{display:block;width:100%;touch-action:none;user-select:none}
 svg text{font:13px Barlow,sans-serif;fill:var(--mut)}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:4px 0 6px}

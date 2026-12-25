@@ -18,7 +18,6 @@ function drawBars(s, pa, sb) {
   for (let v = 0; v <= yMax; v += step) o += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   const ip = insp(s.gas, pa), pi = ip.n + ip.h;
   o += `<line x1="${L}" x2="${W - R}" y1="${y(pa)}" y2="${y(pa)}" stroke="var(--mut)" stroke-dasharray="2 4"/>`;
-  o += `<text x="${W - R}" y="${y(pa) - 5}" text-anchor="end" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">P amb ${f(pa, 2)} bar</text>`;
   o += `<line x1="${L}" x2="${W - R}" y1="${y(pi)}" y2="${y(pi)}" stroke="var(--grn)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
   ZH.forEach((c, i) => {
     const pn = s.Tn[i], ph = s.Th[i], p = pn + ph, M = s.Ms[i], lim = pa + s.gf * (M - pa);
@@ -38,6 +37,17 @@ function drawBars(s, pa, sb) {
     }
     o += `<rect data-i="${i}" x="${L + i * slot}" y="${T}" width="${slot}" height="${h + B}" fill="transparent"/>`;
   });
+  // Étiquette de la pression ambiante : au plus près de sa ligne, dans le premier espace libre au-dessus des barres et des traits.
+  const traits = []; let etiq = y(pa) - 5;
+  ZH.forEach((c, i) => {
+    if (L + (i + 1) * slot < W - R - 100) return;
+    for (const [e, amb] of sb ? [[s, pa], [sb, pAmb(sb.d)]] : [[s, pa]]) {
+      etiq = Math.min(etiq, y(e.Tn[i] + e.Th[i]) - 5);
+      for (const v of [e.Ms[i], amb + e.gf * (e.Ms[i] - amb)]) if (v <= yMax) traits.push(y(v));
+    }
+  });
+  for (const t of traits.sort((m, n) => n - m)) if (t > etiq - 13 && t < etiq + 4) etiq = t - 5;
+  o += `<text id="pamb" x="${W - R}" y="${Math.max(T + 10, etiq)}" text-anchor="end" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;pointer-events:none">P amb ${f(pa, 2)} bar</text>`;
   if (sb) o += cmpCap(s, sb, W, R);
   svg.innerHTML = o;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);

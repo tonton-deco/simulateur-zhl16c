@@ -28,6 +28,7 @@
 .ttq[aria-expanded=true]+.ttx{flex:1;align-self:stretch;border-bottom:0;padding-bottom:12px;border-radius:14px 14px 0 0;z-index:1}
 .ttq[aria-expanded=true]+.ttx i{transform:rotate(-135deg);margin-bottom:-2px}
 .ttq:focus-visible{outline:2px solid var(--yel);outline-offset:3px}
+.box>.ttline:first-child{margin-top:0}
 .ttrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.ttrow .ttline,.rbhead .ttline{margin:0}
 .ttrow .chips{margin:0}
 .ttpop{margin:-12px 0 12px 68px}
