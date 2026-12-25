@@ -6,6 +6,12 @@ const PLANK = { est: 'si vous remontez maintenant, premier palier', now: 'palier
 /* Palier à l'instant affiché : plafond du moment arrondi aux 3 m supérieurs, sans rien prévoir de la suite.
    0 tant que la remontée directe reste permise au GF High. */
 const stopNow = s => s.ndl !== null && !s.deco ? 0 : Math.ceil(s.ceilM / 3 - 1e-9) * 3;
+/* Le temps sans palier compte sur les gaz de déco : ce que deviendrait la remontée, à cet instant, si on les perdait. */
+function perteIci(s) {
+  const l = blocsDeco(); if (!l.length) return '';
+  const p = planSansDeco({ n: s.Tn, h: s.Th }, s.d);
+  return ` Ce temps compte sur ${l.map(g => g.name).join(' et ')}.` + (p.stops.length ? ` Si vous ne pouviez plus ${l.length > 1 ? 'les ' : "l'"}utiliser, il faudrait déjà ${paliersTxt(p)}, sur votre ${st.circ === 'ccr' ? 'bailout de fond' : 'bloc de fond'}.` : '');
+}
 const ceilTxt = c => c >= 0.05 ? f(c, 1) + ' m' : c > 0 ? '&lt; 0,1 m' : 'aucun';
 /* Explication de l'encadré pour un débutant : [phrase courte, question du bouton, étapes]. Les chiffres viennent du moteur à l'instant affiché. */
 function stopWhy(s, sn, same, bottom, min) {
@@ -26,9 +32,9 @@ function stopWhy(s, sn, same, bottom, min) {
         : ['La plongée est terminée.', ask, ['Vous êtes en surface.']];
       if (s.d <= 0) return ['La plongée n\'a pas encore commencé.', ask, ['Vous êtes en surface, la plongée n\'a pas commencé.']];
       return [`${s.ceilM > 0 ? `Il y a un plafond (${C}), mais la` : 'La'} remontée directe reste permise : à l'arrivée en surface, la limite du GF High (${st.hi} %) est respectée.`, ask, [
-        s.ceilM > 0 ? `<b>Maintenant</b>, à ${here}, il y a un plafond à ${C}. Il est calculé avec le GF Low (${st.lo} %).` : now,
+        s.ceilM > 0 ? `<b>Maintenant</b>, à ${here}, il y a un plafond à ${C}. Il est calculé avec le GF Low (${st.lo} %).${st.lo < st.hi ? ` Dès que vous remontez sans palier, l'appli passe au GF High (${st.hi} %) : ce plafond change donc d'un coup.` : ''}` : now,
         `<b>Si vous remontez maintenant</b>, vos tissus respectent la limite en arrivant en surface (GF High, ${st.hi} %) : la remontée directe est permise.`,
-        s.ndl > 0 ? `<b>Si vous restez</b>, vos tissus continuent à se charger. Il reste ${s.ndl >= 99 ? 'plus de 99' : s.ndl} min à cette profondeur avant qu'un palier devienne obligatoire.` : '<b>Si vous restez</b> une minute de plus à cette profondeur, un palier deviendra obligatoire.']];
+        (s.ndl > 0 ? `<b>Si vous restez</b>, vos tissus continuent à se charger. Il reste ${s.ndl >= 99 ? 'plus de 99' : s.ndl} min à cette profondeur avant qu'un palier devienne obligatoire.` : '<b>Si vous restez</b> une minute de plus à cette profondeur, un palier deviendra obligatoire.') + perteIci(s)]];
     }
     const ask = `Pourquoi ${sn} m ?`;
     if (p.k === 'now') return ['C\'est aussi le palier prévu dans le plan.', ask, [now, `<b>Il reste ${min(p.m)}</b> à attendre, le temps de pouvoir monter ${to(p.d - 3)}.`]];

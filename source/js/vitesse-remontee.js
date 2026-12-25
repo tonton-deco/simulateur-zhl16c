@@ -1,14 +1,15 @@
 /* Réglage « Vitesse de remontée » : préréglages du menu, avec leur source (document et page). Les vitesses elles-mêmes sont dans moteur.js (VITESSES). */
 const lien = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+// Noms courts : le menu fermé doit les montrer en entier, même sur un petit écran ou avec le zoom du navigateur (testé).
 const VIT = [
-  ['buhlmann', 'Bühlmann, tables de 1986 : 10 m/min', () => `${lien('https://www.gtuem.org/images/caisson/2020_1.pdf', 'Müller, revue <i>caisson</i>, 2020, p. 21 et 28')} ; ${lien('https://www.dhmjournal.com/images/IndividArticles/37Sept/Fock_dhm.37.3.125-132.pdf', 'Fock, <i>Diving and Hyperbaric Medicine</i>, 2007')}`],
-  ['shearwater', 'Vitesse des Shearwater Petrel 3 et Perdix 3', () => `${lien('https://shearwater.com/pages/petrel-3-support', 'manuel du Petrel 3, p. 11')} ; ${lien('https://shearwater.com/pages/perdix-3-support', 'manuel du Perdix 3, p. 23')}`],
-  ['suunto', 'Vitesse du Suunto Nautic', () => lien('https://ns.suunto.com/Manuals/Suunto_Nautic/Userguides//Suunto_Nautic_UserGuide_FR.pdf', 'manuel du Suunto Nautic, p. 25, 39 et 54')],
-  ['neuf', 'Vitesse de l\'Aqua Lung i300C et de l\'US Navy', () => `${lien('https://www.boutiqueplongequilibre.com/img/cms/i300C.pdf', 'manuel de l\'i300C, p. 13')} ; ${lien('https://www.divetable.info/workshop/USN_Rev7_Tables.pdf', 'tables US Navy, révision 7 (30 pieds/min)')}`],
+  ['buhlmann', 'Bühlmann, tables de 1986', () => `${lien('https://www.gtuem.org/images/caisson/2020_1.pdf', 'Müller, revue <i>caisson</i>, 2020, p. 21 et 28')} ; ${lien('https://www.dhmjournal.com/images/IndividArticles/37Sept/Fock_dhm.37.3.125-132.pdf', 'Fock, <i>Diving and Hyperbaric Medicine</i>, 2007')}`],
+  ['shearwater', 'Shearwater Petrel/Perdix 3', () => `${lien('https://shearwater.com/pages/petrel-3-support', 'manuel du Petrel 3, p. 11')} ; ${lien('https://shearwater.com/pages/perdix-3-support', 'manuel du Perdix 3, p. 23')}`],
+  ['suunto', 'Suunto Nautic', () => lien('https://ns.suunto.com/Manuals/Suunto_Nautic/Userguides//Suunto_Nautic_UserGuide_FR.pdf', 'manuel du Suunto Nautic, p. 25, 39 et 54')],
+  ['neuf', 'Aqua Lung i300C, US Navy', () => `${lien('https://www.boutiqueplongequilibre.com/img/cms/i300C.pdf', 'manuel de l\'i300C, p. 13')} ; ${lien('https://www.divetable.info/workshop/USN_Rev7_Tables.pdf', 'tables US Navy, révision 7 (30 pieds/min)')}`],
   ['cmas', 'CMAS : 10, puis 6 m/min', () => lien('https://www.cmas.org/fact-sheets/la-bonne-vitesse-de-remont%C3%A9e.html', 'CMAS, fiche « La bonne vitesse de remontée », 2025')],
-  ['quad2', 'Vitesses des Mares Quad 2 et Puck 4', () => `${lien('https://manuals.plus/mares/quad-2-dive-computer-manual', 'manuel du Quad 2, p. 18')} ; ${lien('https://ipad.auvieuxcampeur.fr/media/catalog/product/documents/1336058-1.pdf', 'manuel du Puck 4, p. 11')}`],
-  ['scubapro', 'Vitesses du Scubapro Galileo Luna', () => `${lien('https://www.scubapro.tw/Content/manuals/scp_productmanual_aladinsquare_16_en.pdf', 'manuel de l\'Aladin Square, p. 37')} ; ${lien('https://www.scubadoctor.com.au/downloads/computer-manuals/Scubapro_galileo_luna_eng.pdf', 'manuel du Galileo Luna, p. 41')}`],
-  ['perso', 'Personnalisé : quatre vitesses', null]
+  ['quad2', 'Mares Quad 2, Puck 4', () => `${lien('https://manuals.plus/mares/quad-2-dive-computer-manual', 'manuel du Quad 2, p. 18')} ; ${lien('https://ipad.auvieuxcampeur.fr/media/catalog/product/documents/1336058-1.pdf', 'manuel du Puck 4, p. 11 (p. 13 dans une autre édition)')}`],
+  ['scubapro', 'Scubapro Galileo Luna', () => `${lien('https://www.scubapro.tw/Content/manuals/scp_productmanual_aladinsquare_16_en.pdf', 'manuel de l\'Aladin Square, p. 37')} ; ${lien('https://www.scubadoctor.com.au/downloads/computer-manuals/Scubapro_galileo_luna_eng.pdf', 'manuel du Galileo Luna, p. 41')}`],
+  ['perso', 'Personnalisé', null]
 ];
 /* Menu regroupé par type de vitesse ; « Personnalisé » reste seul, à la fin. */
 const VIT_GROUPES = [['10 m/min partout', ['buhlmann', 'shearwater', 'suunto']], ['Autres vitesses fixes', ['neuf', 'cmas']], ['Vitesse selon la profondeur', ['quad2', 'scubapro']]];

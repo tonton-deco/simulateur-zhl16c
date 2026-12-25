@@ -51,6 +51,29 @@ test('erreurs déjà corrigées en v118 : elles ne doivent pas revenir', () => {
   assert.ok(controler(r, .85, .85).gfSurface <= 85);
 });
 
+test('changement de gaz : affiché dès l\'arrivée à sa profondeur, sauf au départ en bailout', () => {
+  const b = { ...oc(18, 45), ccr: 1, sp: 1.3 }, ccr = { vdesc: 20, desc: { gas: { ...b, sp: .7 }, sw: 10 } };
+  for (const [d, t, gf, gaz, deco, opt] of [[45, 25, [.5, .8], oc(21), [EAN50, O2], {}], [45, 25, [.85, .85], oc(21), [EAN80, O2], {}], [60, 20, [.3, .7], oc(18, 45), [EAN50, EAN80, O2], {}], [45, 20, [.5, .8], b, [], ccr]]) {
+    const { S } = M.simulate(d, t, ...gf, gaz, deco, opt);
+    // Gaz affiché à l'échantillon i = gaz respiré juste après.
+    S.forEach((s, i) => { if (i < S.length - 1) assert.equal(s.gas, S[i + 1].sg, `${d} m, ${t} min, à ${s.d} m`); });
+  }
+});
+
+test('temps sans palier : même règle que le plan, gaz de déco compris', () => {
+  const b = { ...oc(21), ccr: 1, sp: 1.3 };
+  for (const d of [22, 30, 40]) for (const gf of [[.85, .85], [.3, .7]]) for (const [gaz, deco, opt] of [[oc(21), [], {}], [oc(21), [EAN50], {}], [oc(21), [EAN50, O2], {}], [b, [EAN50], { ascBottom: oc(21) }]]) {
+    const r = M.simulate(d, 60, ...gf, gaz, deco, { vdesc: 20, ...opt }), fond = r.S.slice(0, r.endBottom + 1).filter(s => s.d === d), palier = fond.find(s => s.deco)?.t ?? Infinity, ou = `${d} m, GF ${gf}, ${deco.length} gaz de déco`;
+    for (const s of fond) {
+      // Compté en minutes entières : il annonce le premier palier à moins d'une minute près, jamais trop tard.
+      if (s.deco) assert.equal(s.ndl, 0, ou); else if (palier < Infinity) assert.ok(s.t + s.ndl < palier + 1e-6 && s.t + s.ndl > palier - 1.1, `${ou}, à ${s.t} min : NDL ${s.ndl}, premier palier à ${palier}`);
+    }
+  }
+  // À 22 m, l'EAN50 repousse le premier palier de 3 min environ.
+  const t = deco => { const r = M.simulate(22, 40, .85, .85, oc(21), deco, { vdesc: 20 }); return r.S.find(s => s.deco).t; };
+  const ecart = t([EAN50]) - t([]); assert.ok(ecart > 2 && ecart < 4, ecart + ' min');
+});
+
 test('oxygène et densité : valeurs publiées', () => {
   assert.deepEqual([.6, 1, 1.3, 1.4, 1.6].map(M.cnsLimit), [720, 300, 180, 150, 45]);
   assert.equal(M.cnsLimit(.5), Infinity);

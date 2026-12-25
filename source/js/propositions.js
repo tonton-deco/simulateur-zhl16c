@@ -2,6 +2,8 @@
    Chaque proposition est recalculée avec le moteur (tissus, paliers, gaz) et n'est gardée que si elle suffit.
    Jamais proposé : baisser la consommation, le stress ou le nombre de plongeurs, qui décrivent le plongeur et non la plongée. */
 
+/* Rock bottom en bars, arrondi aux 10 bar supérieurs. Tolérance : 70,00000000000001 donne 70, pas 80. */
+const arrondi10 = x => Math.ceil((x - 1e-9) / 10) * 10;
 /* La règle m est-elle tenue ? La même réponse sert au « Bilan des blocs » et aux propositions. */
 function regleTenue(m, { V, P0, atEnd, total, rbBar }) {
   const pEnd = P0 - atEnd / V, pSurf = P0 - total / V;
@@ -25,7 +27,7 @@ function conso(P) {
   if (!seul) for (const s of G.list.map(x => x.sw).filter(s => s > plan.first && s < D)) { monter(cur, s); cur = s; }
   monter(cur, plan.first, seul ? b : null);
   for (let d = plan.first; d >= 3; d -= 3) { const s = plan.stops.find(x => x.d === d); if (s) add(G.at(d), d, d, s.m); monter(d, d - 3, null, true); }
-  const pm = bar.get(b) || 0, k = P.rbf * P.rbn, rbL = (P.rbt * pAmb(D) + pm) * P.sacb * k, rbBar = Math.ceil(rbL / P.vb / 10) * 10;
+  const pm = bar.get(b) || 0, k = P.rbf * P.rbn, rbL = (P.rbt * pAmb(D) + pm) * P.sacb * k, rbBar = arrondi10(rbL / P.vb);
   const gaz = G.list.filter(g => bar.get(g)).map(g => ({ n: g.name, l: bar.get(g) * P.sacd * (ccr ? k : 1.5), V: volDeco(P, g.name), P0: barDeco(P, g.name) }));
   const atEnd = P.sacb * (D / P.vdesc * (PS + pAmb(D)) / 2 + P.bot * pAmb(D)), c = { V: P.vb, P0: P.pb, atEnd, total: atEnd + P.sacd * pm, rbL, rbBar, gaz };
   const fond = ccr ? rbL <= P.vb * P.pb + 1e-9 : regleTenue(P.meth, c);

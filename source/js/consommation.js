@@ -51,9 +51,9 @@ function calcTiers(P, V) {
 /* Jusqu'à quelle profondeur (en mètres entiers) la règle des 50 bar donne au moins le rock bottom,
    pour une remontée directe sans palier obligatoire, avec ou sans 3 min de palier de sécurité à 5 m. 0 : dès 1 m, elle ne suffit pas. */
 function depth50(V, safe) {
-  const rb = d => { const pm = trajets(vitesse(st), d, 0).reduce((s, [a, b, t]) => s + t * (pAmb(a) + pAmb(b)) / 2, 0) + (safe ? 3 * pAmb(5) : 0); return [Math.ceil((st.rbt * pAmb(d) + pm) * st.sacb * st.rbf * st.rbn / V / 10) * 10, S50 + pm * st.sacd / V]; };
+  const rb = d => { const pm = trajets(vitesse(st), d, 0).reduce((s, [a, b, t]) => s + t * (pAmb(a) + pAmb(b)) / 2, 0) + (safe ? 3 * pAmb(5) : 0); return [arrondi10((st.rbt * pAmb(d) + pm) * st.sacb * st.rbf * st.rbn / V), Math.ceil(S50 + pm * st.sacd / V - 1e-9)]; };
   let d = 0;
-  while (d < 100) { const [need, has] = rb(d + 1); if (has < need - 1e-9) break; d++; }
+  while (d < 100) { const [need, has] = rb(d + 1); if (has < need) break; d++; }
   return d;
 }
 /* Cas de panne servant à vérifier la règle, expliqué avec les réglages en cours. */
@@ -118,11 +118,11 @@ function gasPlan() {
   for (let i = eb + 1; i < S.length; i++) if (S[i].sg === bottom) addStep(asc, S, i); else after = after || { g: S[i].sg, d: S[i - 1].d };
   let rbL = st.rbt * pAmb(st.dep) + asc.pm;
   rbL *= st.sacb * st.rbf * st.rbn;
-  const rbBar = Math.ceil(rbL / st.vb / 10) * 10;
+  const rbBar = arrondi10(rbL / st.vb);
   const cyl = [];
   {
     const pEnd = st.pb - atEnd / st.vb, pSurf = st.pb - total / st.vb;
-    const t50raw = S50 + (total - atEnd) / st.vb, t50 = Math.ceil(t50raw - 1e-9), short50 = st.meth === 's' && t50raw < rbBar;
+    const t50raw = S50 + (total - atEnd) / st.vb, t50 = Math.ceil(t50raw - 1e-9), short50 = st.meth === 's' && t50 < rbBar;
     const turn = st.meth === 'rb' ? rbBar : st.meth === 's' ? t50raw : st.pb * 2 / 3;
     if (st.meth === 's') $('tip-s50-t').innerHTML = tip50({ t50, rbBar, V: st.vb, after });
     const ok = regleTenue(st.meth, { V: st.vb, P0: st.pb, atEnd, total, rbBar });
@@ -207,7 +207,7 @@ function gasPlan() {
   for (const [g, l] of used) {
     if (g === bottom) continue;
     const V = dV(g.name), P0 = dP(g.name), pSurf = P0 - l / V, need15 = l * 1.5;
-    cyl.push({ g, name: g.name + ' (déco)', V, P0, need: l, pSurf, turn: P0 - need15 / V, ok: need15 <= V * P0 + 1e-9, risque: need15 > V * P0 + 1e-9,
+    cyl.push({ g, name: g.name + ' (déco)', V, P0, need: l, pSurf, turn: l / 2 / V, ok: need15 <= V * P0 + 1e-9, risque: need15 > V * P0 + 1e-9,
       note: `Besoin ${Math.round(l)} L, ${Math.round(l / V)} bar ; avec la réserve d'un tiers ${Math.round(need15)} L, ${Math.round(need15 / V)} bar. Reste ${Math.round(pSurf)} bar en surface.` });
   }
   GP = { cum, cyl, rbBar };
@@ -247,6 +247,29 @@ function bailPlan() {
   GP = { cum, cyl, rbBar: 0 };
   renderGas();
 }
+/* Remontée depuis l'état T à la profondeur d si aucun gaz de déco n'est utilisable : tout se fait sur le gaz de fond (ou le bailout de fond). */
+const planSansDeco = (T, d) => planAscent(T, d, st.lo / 100, st.hi / 100, makeGas(sim.bottom, [], sim.G.va), sim.bottom);
+const paliersTxt = p => { const n = p.stops.reduce((s, x) => s + x.m, 0), l = p.stops; return !l.length ? 'aucun palier' : l.length === 1 ? `${n} min de palier à ${l[0].d} m` : `${n} min de paliers, de ${l[0].d} à ${l[l.length - 1].d} m`; };
+/* Litres demandés au bloc de fond si les gaz de déco sont perdus à la fin du fond, et litres dont il dispose à ce moment-là. */
+function perteDeco() {
+  const ccr = st.circ === 'ccr', e = sim.S[sim.endBottom], p = planSansDeco({ n: e.Tn, h: e.Th }, st.dep), va = sim.G.va; let pm = 0;
+  const monter = (a, b, entre) => { for (const [x, y, t] of trajets(va, a, b, entre)) pm += t * (pAmb(x) + pAmb(y)) / 2; };
+  monter(st.dep, p.first);
+  for (let d = p.first; d >= 3; d -= 3) { const s = p.stops.find(x => x.d === d); if (s) pm += s.m * pAmb(d); monter(d, d - 3, true); }
+  const c = GP.cyl[0], besoin = ccr ? (st.rbt * pAmb(st.dep) + pm) * st.sacb * st.rbf * st.rbn : pm * st.sacd;
+  return { p, besoin, reste: ccr ? c.V * c.P0 : Math.max(0, c.pEnd * c.V) };
+}
+function perteTip() {
+  const l = blocsDeco(); if (!l.length || !GP.cyl.length) return '';
+  const ccr = st.circ === 'ccr', un = l.length === 1, noms = l.map(g => g.name).join(' et '), bloc = ccr ? 'bailout de fond' : 'bloc de fond', x = perteDeco(), b = sim.bottom, ok = x.besoin <= x.reste + 1e-9, ask = un ? 'Et si je perds mon gaz de déco ?' : 'Et si je perds mes gaz de déco ?', open = openTips.has('tip-perte');
+  const t = `<p>Une fuite, un détendeur en panne, un bloc perdu : c'est un accident possible. Toute la remontée se fait alors sur le ${bloc}, avec un gaz qui désature moins vite.</p>
+    <h4>Si cela arrive à la fin de vos ${st.bot} min à ${st.dep} m</h4>
+    <ul><li><b>Prévu, avec ${noms} :</b> ${paliersTxt(sim.plan)}, remontée en ${Math.ceil(sim.ascent - 1e-9)} min.</li><li><b>Sans ${noms} :</b> ${paliersTxt(x.p)}, remontée en ${Math.ceil(x.p.tts - 1e-9)} min.</li><li><b>Gaz du ${bloc} :</b> il faut ${Math.ceil(x.besoin)} L pour cette remontée. ${ccr ? 'Il en contient' : 'Il en reste'} ${Math.floor(x.reste)} : ${ok ? 'c\'est suffisant.' : `<b>il manque ${Math.ceil(x.besoin) - Math.floor(x.reste)} L</b>, les paliers ne pourraient pas être faits en entier.`}</li></ul>
+    ${b.o2 * PS < .16 ? '<p><b>Attention :</b> ce gaz est trop pauvre en oxygène pour être respiré près de la surface (hypoxie).</p>' : ''}
+    <p>${ccr ? `Calcul avec votre scénario de panne : ${num(st.rbt)} min au fond, stress × ${num(st.rbf)}, ${st.rbn} plongeur${st.rbn > 1 ? 's' : ''}.` : `Calcul pour vous seul, au calme (RMV déco de ${num(st.sacd)} L/min), sans la panne d'air d'un binôme.`} Le plan et le temps sans palier (NDL) affichés, eux, comptent sur ${noms}.</p>`;
+  return `<div class="ttline"><button type="button" class="tt-av ttq" data-tip="tip-perte" aria-expanded="${open}" aria-controls="tip-perte" title="${ask}" aria-label="Tonton explique : ${ask}"></button><span class="ttx">${ask}<i></i></span></div>
+    <div class="ttpop" id="tip-perte"${open ? '' : ' hidden'}><div class="tt-say">${insec(t).replace(/ ([:?!])/g, '\u00a0$1')}</div></div>`;
+}
 function renderGas() {
   const calc = (c, i) => c.calc ? `<button type="button" class="act calcq" data-calc="calc-${i}" aria-expanded="${openTips.has('calc-' + i)}" aria-controls="calc-${i}">Voir le calcul</button><div class="calc" id="calc-${i}"${openTips.has('calc-' + i) ? '' : ' hidden'}>${c.calc}</div>` : '';
   /* Gaz trop juste alors qu'il y a des paliers : lien vers la vidéo sur l'accident de décompression, une seule fois, dans la première alerte. */
@@ -263,7 +286,7 @@ function renderGas() {
     return `<div class="cyl"><div class="hd"><b>${c.name}</b><span>${f(c.V, 1)} L × ${c.P0} bar = ${Math.round(c.V * c.P0)} L · <span class="${c.ok ? 'ok' : 'ko'}">${c.ok ? 'suffisant' : 'insuffisant'}</span></span></div>
       <div class="tank${c.ok ? '' : ' ko'}"><div class="left" style="width:${pct(c.pSurf)}%"></div><div class="use" style="width:${100 - pct(c.pSurf)}%"></div><div class="rb" style="left:calc(${pct(c.turn)}% - 1px)"></div></div>
       <div class="n">${c.note}</div>${alerte('', i)}${calc(c, i)}</div>`;
-  }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '') + blocTip();
+  }).join('') + (GP.cyl.length > 1 && st.circ !== 'ccr' ? `<p class="sm mut">Blocs de déco : barre = gaz restant en surface, repère jaune = réserve d'un tiers.</p>` : '') + blocTip() + perteTip();
   propVoir(); tropVideo();
   if (st.circ === 'ccr') { $('methnote').textContent = 'Barre : gaz restant à l\'arrivée ; vide : gaz utilisé par le bailout.'; return; }
   $('rbset').hidden = st.meth === 't' || (st.meth === 's' && !openTips.has('rbset'));
@@ -286,7 +309,7 @@ function gasNow(i) {
   const c = GP.cyl.find(x => x.g === s.gas) || GP.cyl[0], l = GP.cum[i].get(c.g) || 0, p = c.P0 - l / c.V;
   ecrire('r-gas-k', 'Bloc en cours · ' + c.g.name);
   ecrire('r-gas', barTxt(p));
-  teinte('r-gas', p < 0 ? 'cor' : c === GP.cyl[0] && st.meth === 'rb' && p < GP.rbBar && s.t <= sim.tEnd + 1e-9 ? 'cor' : 'aq');
+  teinte('r-gas', p < 0 ? 'cor' : c === GP.cyl[0] && p < c.turn - 1e-9 && s.t <= sim.tEnd + 1e-9 ? 'cor' : 'aq');
   const b = GP.cyl[0], pb = b.P0 - (GP.cum[i].get(b.g) || 0) / b.V;
   ecrire('r-gas-n', p < 0 ? manque(p, c.V) : c !== b ? `fond ${Math.round(pb)} bar` : s.t <= sim.tEnd + 1e-9 ? (st.meth === 'rb' ? `rock bottom ${Math.round(b.turn)} bar` : st.meth === 's' ? `50 bar en surface : remontée à ${Math.ceil(b.turn - 1e-9)} bar` : `tiers : remontée à ${Math.round(b.turn)} bar`) : `${Math.round((GP.cum[i].get(c.g) || 0))} L consommés`);
 }

@@ -514,6 +514,72 @@ test('PpO₂ trop haute, bloc de déco et bailout trop petits : la question appa
   }));
 });
 
+test('menus et curseurs : la main au survol, et le menu des vitesses lisible en entier', async () => {
+  // Zoomer dans le navigateur revient à rétrécir la page : 1 280 px à 150 % = 853 px. Toutes les largeurs sont donc passées en revue.
+  const { ctx, p, erreurs } = await ouvrir({ viewport: { width: 1600, height: 900 } }); await p.click('#exbtn');
+  for (let width = 1600; width >= 320; width -= 40) {
+    await p.setViewportSize({ width, height: 900 }); await calme(p);
+    const r = await p.evaluate(() => {
+      const e = document.getElementById('asc'), cs = getComputedStyle(e), c = document.createElement('canvas').getContext('2d'); c.font = cs.font;
+      const place = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 30; // 30 px : la flèche du menu, avec de la marge car les lettres sont un peu plus larges sur certains ordinateurs
+      return { coupes: [...e.options].filter(o => c.measureText(o.text).width > place).map(o => `${o.text} : ${Math.round(c.measureText(o.text).width)} px pour ${place}`),
+        fleches: [...document.querySelectorAll('a[href], button, select, summary, input[type=range]')].filter(x => !x.disabled && !x.closest('.eteint') && !x.closest('.sig') && getComputedStyle(x).cursor !== 'pointer').map(x => x.tagName + ' ' + (x.id || x.className)) };
+    });
+    assert.deepEqual(r, { coupes: [], fleches: [] }, width + ' px');
+  }
+  await saine(p, erreurs, '320 px'); await ctx.close();
+});
+
+test('gaz de déco perdu : le plan et le NDL comptent dessus, et l\'appli dit ce qu\'il faudrait faire sans', async () => {
+  const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 200, circ: 'oc', deco: ['EAN50'], o2: .21, he: 0, bo2: .21, bhe: 0, lo: 85, hi: 85, vdesc: 20, asc: 'buhlmann', dv: {}, dp: {}, vd: 7, pd: 200, sel: 1, bail: 0, spl: .7, spsw: 10, sph: 1.3 };
+  await Promise.all([[{ dep: 22, bot: 29 }, false], [{ dep: 45, bot: 25 }, true], [{ dep: 40, bot: 20, deco: ['EAN50', 'O2'], vb: 24 }, null], [{ dep: 40, bot: 20, circ: 'ccr', bail: 1, vb: 10 }, null], [{ dep: 60, bot: 15, o2: .1, he: .7 }, null], [{ dep: 30, bot: 15, deco: [] }, 'rien'], [{ dep: 40, bot: 20, circ: 'ccr', bail: 0 }, 'rien']].map(async ([etat, manque]) => {
+    const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...base, ...etat } }), ou = JSON.stringify(etat), P = { ...base, ...etat }, q = p.locator('.ttq[data-tip=tip-perte]');
+    assert.equal(await q.count(), manque === 'rien' ? 0 : 1, ou);
+    if (manque !== 'rien') {
+      await q.click(); await calme(p); const t = (await p.locator('#tip-perte').innerText()).replace(/\u00a0/g, ' ');
+      const ligne = d => t.split('\n').find(l => l.startsWith(d));
+      const gaz = P.circ === 'ccr' ? { name: 'CCR', ccr: 1, sp: P.sph, o2: P.o2, he: P.he } : { name: 'fond', o2: P.o2, he: P.he }, opt = P.circ === 'ccr' ? { ascBottom: { name: 'bail', o2: P.bo2, he: P.bhe }, desc: { gas: { ...gaz, sp: P.spl }, sw: P.spsw } } : {}, total = s => /aucun palier/.test(s) ? 0 : +s.match(/: (\d+) min de paliers?/)[1];
+      const r = M.simulate(P.dep, P.bot, .85, .85, gaz, [], { vdesc: 20, ...opt }); // la même plongée, simulée sans gaz de déco
+      assert.equal(total(ligne('Sans')), r.plan.stops.reduce((s, x) => s + x.m, 0), ou + t);
+      let L = 0; for (let i = r.endBottom + 1; i < r.S.length; i++) L += (r.S[i].t - r.S[i - 1].t) * (M.pAmb(r.S[i].d) + M.pAmb(r.S[i - 1].d)) / 2;
+      L = P.circ === 'ccr' ? (L + P.rbt * M.pAmb(P.dep)) * P.sacb * P.rbf * P.rbn : L * P.sacd;
+      assert.ok(Math.abs(+t.match(/il faut (\d+) L/)[1] - L) <= 1.01, `${ou} : ${L} L`);
+      const [, faut, reste] = t.match(/il faut (\d+) L.*? (\d+) :/); assert.equal(/il manque/.test(t), +faut > +reste, ou + t); if (/il manque/.test(t)) assert.equal(+t.match(/il manque (\d+) L/)[1], faut - reste, ou); if (manque !== null) assert.equal(/il manque/.test(t), manque, ou + t);
+      assert.equal(/hypoxie/.test(t), P.o2 < .15, ou);
+    }
+    if (etat.dep === 22) {
+      const r = M.simulate(22, 29, .85, .85, { name: 'Air', o2: .21, he: 0 }, [{ name: 'EAN50', o2: .5, he: 0, sw: 21 }], { vdesc: 20 });
+      await regler(p, 'cur', Math.round((r.endBottom - 2) / (r.S.length - 1) * 1000)); await calme(p); assert.match(await p.locator('#r-tts-n').innerText(), /avec gaz de déco/);
+      await p.click('.ttq[data-tip=stopwhy]'); await calme(p); assert.match((await p.locator('#stopwhy').innerText()).replace(/\u00a0/g, ' '), /Ce temps compte sur EAN50\. Si vous ne pouviez plus l'utiliser, il faudrait déjà \d+ min de palier à 3 m, sur votre bloc de fond/);
+    }
+    await saine(p, erreurs, ou); await ctx.close();
+  }));
+});
+
+test('blocs : le repère jaune et les alertes disent la même chose que le verdict', async () => {
+  const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, circ: 'oc', deco: [], o2: .21, he: 0, lo: 85, hi: 85, vdesc: 20, dv: {}, dp: {}, vd: 7, pd: 200 };
+  const lire = async (etat, voir) => { const { ctx, p, erreurs } = await ouvrir(ECRANS.ordinateur, { etat: { ...base, ...etat } }); await voir(p); await saine(p, erreurs, JSON.stringify(etat)); await ctx.close(); };
+  const curseur = (dep, bot, deco, trouver) => { const r = M.simulate(dep, bot, .85, .85, { name: 'Air', o2: .21, he: 0 }, deco, { vdesc: 20 }); return Math.round(trouver(r) / (r.S.length - 1) * 1000); };
+  const verdicts = new Set();
+  await Promise.all([
+    // Bloc de déco : la barre atteint le repère exactement quand le bloc suffit, et le repère vaut la moitié du besoin.
+    ...[[45, 20], [45, 35], [50, 60]].map(([dep, bot]) => lire({ dep, bot, vb: 30, deco: ['EAN50'] }, async p => {
+      const b = await p.evaluate(() => { const c = [...document.querySelectorAll('#cyls .cyl')].find(e => !e.querySelector('.figs')); return { reste: parseFloat(c.querySelector('.left').style.width), repere: parseFloat(c.querySelector('.rb').style.left.match(/[\d.]+/)[0]), ok: !!c.querySelector('.ok'), besoin: +c.innerText.match(/Besoin (\d+) L/)[1] }; });
+      assert.equal(b.reste >= b.repere, b.ok, `${dep} m, ${bot} min`); assert.ok(Math.abs(b.repere - Math.min(100, b.besoin / 2 / 1400 * 100)) < .1, `repère à ${b.repere} %`); verdicts.add(b.ok);
+    })),
+    // 59,3 bar arrondis à 60, rock bottom à 60 : pas d'alerte « 60 ne suffit pas, il faut 60 ».
+    lire({ dep: 22, bot: 5, meth: 's', vb: 10, sacd: 20, rbt: 0, rbf: 3 }, async p => {
+      assert.match(await p.locator('#cyls').innerText(), /60 bar/); assert.equal(await p.getByText('suffit si tout se passe bien, pas pour remonter').count(), 0);
+    }),
+    // « Bloc en cours » passe en corail sous le seuil de la règle choisie, quelle qu'elle soit.
+    ...['rb', 't', 's'].flatMap(meth => [[10, false], [60, true]].map(([bot, corail]) => lire({ dep: 30, bot, meth }, async p => {
+      await regler(p, 'cur', curseur(30, bot, [], r => r.endBottom - 3)); await calme(p);
+      assert.equal(await p.locator('#r-gas').evaluate(e => e.parentNode.classList.contains('cor')), corail, `${meth}, ${bot} min`);
+    })))
+  ]);
+  assert.deepEqual([...verdicts].sort(), [false, true]);
+});
+
 test('vidéo sur l\'accident de décompression : une seule fois, et seulement si le gaz manque alors qu\'il y a des paliers', async () => {
   const base = { ...MES_REGLAGES, sacb: 20, sacd: 15, rbt: 1, rbf: 2, rbn: 2, vb: 15, pb: 230, circ: 'oc', deco: [], o2: .21, he: 0, dv: {}, dp: {}, vd: 7, pd: 200, meth: 'rb' };
   await Promise.all([
