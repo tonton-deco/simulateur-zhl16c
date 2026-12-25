@@ -89,9 +89,11 @@ for (const [nom, options] of Object.entries(ECRANS)) {
     await p.locator('.sig:visible').first().click(); assert.ok(await p.isVisible('#sigpop')); await saine(p, erreurs, 'sigle'); await p.keyboard.press('Escape');
     for (const q of await p.locator('.read .q:visible, .read2 .q:visible').all()) { await q.click(); await calme(p); await saine(p, erreurs, 'lien « ? »'); if (await p.isVisible('#backbtn')) await p.click('#backbtn'); }
 
-    // « ? » de CCR, à côté du bouton : ouvre la définition sans changer de circuit
-    const circuit = (await lireEtat(p)).circ; await p.click('#circ .qs');
-    assert.match(await p.innerText('#sigpop'), /recycleur à circuit fermé/); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, '« ? » de CCR'); await p.keyboard.press('Escape');
+    // « CCR » souligné dans le bouton : sa définition s'ouvre sans changer de circuit, à la souris ou au doigt comme au clavier
+    const circuit = (await lireEtat(p)).circ, ccr = p.locator('#circ .sig');
+    for (const ouvre of [() => ccr.click(), () => ccr.press('Enter'), () => ccr.press('Space')]) {
+      await ouvre(); assert.match(await p.innerText('#sigpop'), /recycleur à circuit fermé/); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, 'définition de CCR'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#sigpop'));
+    }
 
     // Comparaison
     await p.click('#cmpbtn'); await saine(p, erreurs, 'comparaison');

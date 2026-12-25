@@ -19,7 +19,7 @@ $('detail').onclick = e => { const a = e.target.closest('a[data-x]'); if (!a) re
 document.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a) return; e.preventDefault(); if (a.dataset.open === 'methrow' && $('tip-meth').hidden) document.querySelector('[data-tip=tip-meth]').click(); jumpTo(a.dataset.open, a); });
 $('decoset').oninput = e => { const t = e.target, v = parseFloat(String(t.value).replace(',', '.')); if (!t.dataset.n || !(v > 0)) return;
   const k = t.dataset.f === 'v' ? 'dv' : 'dp'; st[k] = Object.assign({}, st[k], { [t.dataset.n]: v }); gasPlan(); render(); save(); };
-$('circ').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.circ = b.dataset.c; syncInputs(); recompute(); save(); };
+$('circ').onclick = e => { const b = e.target.closest('button'); if (!b || e.target.closest('.sig')) return; st.circ = b.dataset.c; syncInputs(); recompute(); save(); };
 $('bail').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.bail = +b.dataset.b; syncInputs(); recompute(); save(); };
 $('bgas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.bo2 = b.dataset.o / 100; st.bhe = b.dataset.h / 100; syncInputs(); recompute(); save(); };
 ['spl', 'spsw', 'sph', 'spd', 'spdd'].forEach(k => { $(k).oninput = e => { st[k] = +e.target.value; if (k === 'sph' && st.spl > st.sph) st.spl = st.sph; if (k === 'spl' && st.spl > st.sph) st.sph = st.spl; syncInputs(); later(recompute); save(); }; });
@@ -27,7 +27,7 @@ $('gfp').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 $('cmpsync-b').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.sync = b.dataset.k; if (st.sync !== 't') { playMode = false; const i = stepIdx(sim, st.sync); st.cur = Math.round(i / (sim.S.length - 1) * 1000); $('cur').value = st.cur; } syncChips(); render(); save(); };
 $('zoom').onclick = () => { st.zoom = st.zoom ? 0 : 1; $('zoom').classList.toggle('on', !!st.zoom); $('zoom').setAttribute('aria-pressed', st.zoom ? 'true' : 'false'); render(); save(); };
 $('cmpbtn').onclick = () => { st.cmp = st.cmp ? 0 : 1; recompute(); save(); };
-$('bcirc').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.B.circ = b.dataset.c; recompute(); save(); };
+$('bcirc').onclick = e => { const b = e.target.closest('button'); if (!b || e.target.closest('.sig')) return; st.B.circ = b.dataset.c; recompute(); save(); };
 $('bgasB').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.B.o2 = b.dataset.o / 100; st.B.he = b.dataset.h / 100; recompute(); save(); };
 $('bdeco').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; st.B.deco = st.B.deco.includes(n) ? st.B.deco.filter(x => x !== n) : st.B.deco.concat(n); recompute(); save(); };
 $('bgfp').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.B.lo = +b.dataset.l; st.B.hi = +b.dataset.h; recompute(); save(); };
