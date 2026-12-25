@@ -114,6 +114,7 @@ function detail(s, pa) {
   el.innerHTML = fiche(s, pa);
 }
 /* Rien ne doit bouger pendant « Plouf ! » : chaque partie de la fiche garde la hauteur de sa version la plus haute de la plongée.
+   Tous les chiffres y sont remplacés par des 0, les plus larges de la police (un 1 l'est d'un tiers de moins) : sans cela, un mot peut passer à la ligne en cours de lecture.
    Mesuré au lancement, puis seulement si le plan, le compartiment, la largeur ou les bulles ouvertes changent. */
 const PARTIES = { tete: '.ftete', cases: '.stopbox>:not(.sb-up)', mot: '.sb-up', question: '.stopbox+.ttline', etapes: '#stopwhy', ordi: '#tip-inst', expl: '.expl', valeurs: 'dl', formule: '.mform' };
 let place = '';
@@ -122,7 +123,7 @@ function reserver() {
   const el = $('detail'), cle = [st.sel, el.clientWidth, ...openTips].join('|'); if (cle === place) return;
   liberer();
   const vus = new Map(), max = {}, pas = Math.max(1, Math.floor(sim.S.length / 250));
-  sim.S.forEach((s, i) => { if (i % pas && i < sim.S.length - 1) return; const h = fiche(s, pAmb(s.d)); vus.set(h.replace(/\d/g, '0'), h); });
+  sim.S.forEach((s, i) => { if (i % pas && i < sim.S.length - 1) return; const h = fiche(s, pAmb(s.d)); const large = h.replace(/>[^<]+/g, t => t.replace(/\d/g, '0')); vus.set(large.replace(/\d/g, '0'), large); });
   for (const h of vus.values()) {
     el.innerHTML = h;
     for (const [k, q] of Object.entries(PARTIES)) el.querySelectorAll(q).forEach(e => { max[k] = Math.max(max[k] || 0, e.getBoundingClientRect().height); });

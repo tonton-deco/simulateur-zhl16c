@@ -13,7 +13,8 @@ import { servir } from './serveur.mjs';
 const SITE = join(import.meta.dirname, '..', 'site');
 const ECRANS = { ordinateur: { viewport: { width: 1280, height: 900 } }, telephone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } };
 let nav, serveur;
-before(async () => { nav = await chromium.launch(); serveur = await servir(SITE); });
+// Lettres dessinées comme sur la machine de GitHub, un peu plus larges : un texte trop juste échoue ici aussi, avant l'envoi.
+before(async () => { nav = await chromium.launch({ args: ['--font-render-hinting=full'] }); serveur = await servir(SITE); });
 after(async () => { await nav?.close(); await serveur?.fermer(); });
 
 /* Ouvre l'appli ; toute erreur du navigateur est retenue dans « erreurs ». */
