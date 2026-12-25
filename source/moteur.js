@@ -14,8 +14,35 @@ const ZH = [
 const PS = 1.013;      // pression de surface (bar)
 const BAR_M = 0.1;     // bar par mètre d'eau
 const PH2O = 0.0627;   // vapeur d'eau alvéolaire (bar), valeur Bühlmann
-const ASC = 10, DESC = 10; // m/min
+const DESC = 10; // m/min
 const pAmb = d => PS + d * BAR_M;
+
+/* Vitesse de remontée (m/min) : bandes = [au-dessus de cette profondeur, vitesse], de la plus profonde à la surface ;
+   entre = vitesse après le premier palier (entre les paliers, puis jusqu'à la surface), si elle diffère.
+   Ce sont les vitesses du plongeur simulé ; elles n'imitent pas le calcul des ordinateurs cités.
+   buhlmann : tables de 1986, 10 m/min partout (Müller, caisson 2020/1, p. 21 et 28 ; Fock, DHM 2007;37(3):126).
+   cmas : fiche 25-024/CMAS/TC (2025). neuf : Aqualung i300C (p. 13) et i770R (p. 29) ; US Navy rév. 7 (30 pieds/min).
+   shearwater : Petrel 3 (p. 11) et Perdix 3 (p. 23), 10 m/min dans leur calcul, comme Bühlmann. suunto : Nautic (p. 25, 39 et 54), idem.
+   quad2 : Mares Quad 2, p. 18, et Puck 4, p. 11. scubapro : Aladin Square (p. 37) et Galileo Luna (p. 41). */
+const VITESSES = {
+  buhlmann: { bandes: [[0, 10]] },
+  cmas: { bandes: [[0, 10]], entre: 6 },
+  neuf: { bandes: [[0, 9]] },
+  shearwater: { bandes: [[0, 10]] },
+  suunto: { bandes: [[0, 10]] },
+  quad2: { bandes: [[50, 20], [30, 15], [10, 10], [0, 5]] },
+  scubapro: { bandes: [[50, 20], [44, 19], [39, 18], [35, 17], [31, 15], [27, 13], [23, 11], [18, 10], [12, 9], [6, 8], [0, 7]] }
+};
+/* Remontée a → b découpée en trajets à vitesse constante : [départ, arrivée, durée]. */
+function trajets(va, a, b, entre) {
+  const l = entre && va.entre ? [[0, va.entre]] : va.bandes, r = [];
+  let c = a;
+  for (const [p, v] of l) if (c > p && c > b) { const x = Math.max(p, b); r.push([c, x, (c - x) / v]); c = x; }
+  return r;
+}
+const dureeMontee = (va, a, b, entre) => trajets(va, a, b, entre).reduce((s, e) => s + e[2], 0);
+/* Remontée a → b sur un seul gaz. */
+const monteeSeg = (T, a, b, g, va, entre) => trajets(va, a, b, entre).reduce((P, [x, y, t]) => seg(P, x, y, t, g), T);
 
 /* Pression de gaz inerte inspirée (alvéolaire) pour un gaz à la pression ambiante pa.
    Circuit ouvert : fraction × (pa − PH2O).
@@ -70,16 +97,16 @@ const okAt = (T, d, gf) => ceilBar(T, gf) <= pAmb(d) + 1e-9;
 const switchDepth = o2 => Math.floor(((1.62 / o2 - PS) / BAR_M + 1e-9) / 3) * 3;
 
 /* Gaz respiré pendant la remontée : le plus riche dont la profondeur de passage est atteinte. */
-function makeGas(bottom, deco) {
+function makeGas(bottom, deco, va = VITESSES.buhlmann) {
   const list = deco.filter(g => g.sw > 0).sort((x, y) => y.sw - x.sw);
   const at = d => { let g = bottom; for (const x of list) if (d <= x.sw + 1e-9) g = x; return g; };
   // Remontée d0 → d1 découpée aux profondeurs de passage ; chaque tronçon sur le gaz de son départ.
-  const asc = (T, d0, d1) => {
+  const asc = (T, d0, d1, entre) => {
     let P = T, cur = d0;
-    for (const x of list) if (x.sw < cur - 1e-9 && x.sw > d1 + 1e-9) { P = seg(P, cur, x.sw, (cur - x.sw) / ASC, at(cur)); cur = x.sw; }
-    return seg(P, cur, d1, (cur - d1) / ASC, at(cur));
+    for (const x of list) if (x.sw < cur - 1e-9 && x.sw > d1 + 1e-9) { P = monteeSeg(P, cur, x.sw, at(cur), va, entre); cur = x.sw; }
+    return monteeSeg(P, cur, d1, at(cur), va, entre);
   };
-  return { list, at, asc };
+  return { list, at, asc, va, duree: (a, b, entre) => dureeMontee(va, a, b, entre) };
 }
 
 /* Plan de remontée depuis l'état T à la profondeur d (convention Bühlmann/Baker, identique à DecoTengu, sauf l'écart voulu ci-dessous) :
@@ -89,8 +116,8 @@ function makeGas(bottom, deco) {
      (plongée profonde et très courte), on s'arrête plus bas, là où DecoTengu signale une erreur (plafond dépassé) ;
    - on quitte un palier quand le plafond, au GF du palier suivant, est au-dessus du palier suivant. */
 function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
-  if (d <= 0 || okAt(seg(T, d, 0, d / ASC, bottom), 0, gfHi))
-    return { stops: [], first: 0, tts: d / ASC };
+  if (d <= 0 || okAt(monteeSeg(T, d, 0, bottom, G.va), 0, gfHi))
+    return { stops: [], first: 0, tts: G.duree(d, 0) };
   const lim = U => Math.max(0, Math.ceil((ceilBar(U, gfLo) - PS) / BAR_M / 3 - 1e-9) * 3);
   const nextSw = c => Math.max(0, ...G.list.map(x => x.sw).filter(s => s < c - 1e-9));
   let cur = d, P = T, t = 0, L = Math.max(lim(P), nextSw(cur));
@@ -100,11 +127,11 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
     let to = L, Q = G.asc(P, cur, to);
     while (to < cur && lim(Q) > to) { to = Math.min(cur, Math.floor(to / 3 + 1e-9) * 3 + 3); Q = to < cur ? G.asc(P, cur, to) : P; }
     if (to >= cur) break;
-    P = Q; t += (cur - to) / ASC; cur = to;
+    P = Q; t += G.duree(cur, to); cur = to;
     L = Math.max(lim(P), nextSw(cur));
   }
   if (cur === 0) return { stops: [], first: 0, tts: t };
-  if (cur % 3) { const c3 = Math.floor(cur / 3) * 3; P = G.asc(P, cur, c3); t += (cur - c3) / ASC; cur = c3; }
+  if (cur % 3) { const c3 = Math.floor(cur / 3) * 3; P = G.asc(P, cur, c3); t += G.duree(cur, c3); cur = c3; }
   const first = cur, gfAt = x => gfHi - (gfHi - gfLo) * x / first, stops = [], arr = evalState(P, first, gfLo);
   while (cur >= 3) {
     const nx = cur - 3, g = gfAt(nx), gas = G.at(cur);
@@ -112,14 +139,14 @@ function planAscent(T, d, gfLo, gfHi, G, bottom, minOne = true) {
     if (minOne) { P = seg(P, cur, cur, 1, gas); m = 1; }
     while (m < 999 && !okAt(P, nx, g)) { P = seg(P, cur, cur, 1, gas); m++; }
     if (m) stops.push({ d: cur, m, gf: gfAt(cur), gas: gas.name });
-    t += m + 3 / ASC; P = G.asc(P, cur, nx); cur = nx;
+    t += m + G.duree(cur, nx, true); P = G.asc(P, cur, nx, true); cur = nx;
   }
   return { stops, first, tts: t, arr: { c: arr.ceilM, lead: arr.lead } }; // arr : plafond du plongeur en arrivant au premier palier
 }
 
 /* Temps restant sans palier à profondeur constante d (GF High, remontée sur le gaz de fond). */
-function ndlAt(T, d, gfHi, g, ga = g) {
-  const ok = U => okAt(seg(U, d, 0, d / ASC, ga), 0, gfHi);
+function ndlAt(T, d, gfHi, g, ga = g, va = VITESSES.buhlmann) {
+  const ok = U => okAt(monteeSeg(U, d, 0, ga, va), 0, gfHi);
   if (!ok(T)) return 0;
   let U = T, n = 0;
   while (n < 99) { const V = seg(U, d, d, 1, g); if (!ok(V)) break; U = V; n++; }
@@ -192,7 +219,7 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   const VD = opt.vdesc > 0 ? opt.vdesc : DESC;
   // opt.desc = {gas, sw} : gaz de descente jusqu'à sw m (CCR : setpoint bas) ;
   // opt.ascBottom : gaz de début de remontée s'il diffère du gaz de fond (CCR : bailout en circuit ouvert)
-  const asc0 = opt.ascBottom || bottom, G = makeGas(asc0, deco), DT = 5 / 60, S = [];
+  const asc0 = opt.ascBottom || bottom, G = makeGas(asc0, deco, opt.va), DT = 5 / 60, S = [];
   let T = { n: ZH.map(() => 0.79 * (PS - PH2O)), h: ZH.map(() => 0) }, t = 0;
   const push = (d, phase, gf, gas) => {
     S.push(Object.assign({ t, d, phase, gf, gas, Tn: T.n, Th: T.h, T: T.n.map((x, i) => x + T.h[i]) }, evalState(T, d, gf)));
@@ -207,6 +234,8 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
       push(b, phase, gfFn(b), gasFn(b)); S[S.length - 1].sg = ga;
     }
   };
+  // Remontée : un trajet par vitesse
+  const monter = (a, b, phase, gfFn, gasFn, entre) => { for (const [x, y, dur] of trajets(G.va, a, b, entre)) run(x, y, dur, phase, gfFn, gasFn); };
   const onBottom = () => bottom, ds = opt.desc && Math.min(opt.desc.sw, depth);
   push(0, 'Surface', gfLo, opt.desc ? opt.desc.gas : bottom);
   if (ds > 0) run(0, ds, ds / VD, 'Descente', () => gfLo, () => opt.desc.gas);
@@ -217,20 +246,20 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   const gfAt = x => plan.first ? (x >= plan.first ? gfLo : gfHi - (gfHi - gfLo) * x / plan.first) : gfHi;
   if (!plan.first) {
     // Sans palier sur le gaz de fond seul, sinon grâce au changement de gaz en route
-    const alone = okAt(seg(T, depth, 0, depth / ASC, asc0), 0, gfHi);
+    const alone = okAt(monteeSeg(T, depth, 0, asc0, G.va), 0, gfHi);
     let c = depth;
     for (const s of alone ? [0] : [...G.list.map(x => x.sw).filter(s => s > 0 && s < depth), 0].sort((x, y) => y - x)) {
-      run(c, s, (c - s) / ASC, 'Remontée directe', gfAt, alone ? () => asc0 : G.at); c = s;
+      monter(c, s, 'Remontée directe', gfAt, alone ? () => asc0 : G.at); c = s;
     }
   }
   else {
     const m = Object.fromEntries(plan.stops.map(s => [s.d, s.m]));
     const cuts = [...G.list.map(x => x.sw).filter(s => s > plan.first && s < depth), plan.first].sort((x, y) => y - x);
     let c = depth;
-    for (const s of cuts) { run(c, s, (c - s) / ASC, 'Remontée', () => gfLo, G.at); c = s; }
+    for (const s of cuts) { monter(c, s, 'Remontée', () => gfLo, G.at); c = s; }
     for (let d = plan.first; d >= 3; d -= 3) {
       if (m[d]) run(d, d, m[d], 'Palier ' + d + ' m', () => gfAt(d), G.at);
-      run(d, d - 3, 3 / ASC, 'Remontée', gfAt, () => G.at(d));
+      monter(d, d - 3, 'Remontée', gfAt, () => G.at(d), true);
     }
     S[S.length - 1].gas = G.at(0);
   }
@@ -245,6 +274,7 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
     const a = S.find((x, i) => i > endBottom && Math.abs(x.d - p.d) < 1e-6);
     return { d: p.d, m: p.m, k: 'next', arr: { c: a.ceilM, lead: a.lead } };
   };
+  const fin3m = dureeMontee(G.va, 3, 0, true);
   for (let i = 0; i < S.length; i++) {
     const s = S[i];
     if (i <= endBottom) {
@@ -252,8 +282,8 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
       const p = planAscent(U, s.d, gfLo, gfHi, G, asc0);
       s.tts = p.tts; s.deco = p.stops.length > 0;
       s.stop = p.stops.length ? { d: p.stops[0].d, m: p.stops[0].m, k: 'est', arr: p.arr } : null;
-      s.ndl = s.deco ? 0 : ndlAt(U, s.d, gfHi, s.gas, asc0);
-    } else { s.tts = t - s.t; s.deco = plan.stops.length > 0 && s.t < t - 0.3; s.ndl = null; s.stop = nextStop(s); }
+      s.ndl = s.deco ? 0 : ndlAt(U, s.d, gfHi, s.gas, asc0, G.va);
+    } else { s.tts = t - s.t; s.deco = plan.stops.length > 0 && s.t < t - fin3m; s.ndl = null; s.stop = nextStop(s); }
   }
   const relays = [];
   let prev = -1;
@@ -263,4 +293,4 @@ function simulate(depth, bt, gfLo, gfHi, bottom, deco, opt = {}) {
   return { S, plan, endBottom, tEnd, total: t, ascent: t - tEnd, relays, switches, ox: oxTox(S) };
 }
 
-if (typeof module !== 'undefined') module.exports = { cnsLimit, gasDensity, oxTox, ZH, seg, insp, ppO2, planAscent, simulate, ceilBar, pAmb, ndlAt, makeGas, switchDepth, PS, PH2O };
+if (typeof module !== 'undefined') module.exports = { VITESSES, trajets, cnsLimit, gasDensity, oxTox, ZH, seg, insp, ppO2, planAscent, simulate, ceilBar, pAmb, ndlAt, makeGas, switchDepth, PS, PH2O };

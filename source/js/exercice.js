@@ -39,7 +39,7 @@ function exCheck() {
   const res = (n, ok, txt, why) => { const el = $('exr' + n); el.className = 'res ' + (ok ? 'ok' : 'ko'); el.innerHTML = (ok ? '✓ ' : '✗ ') + txt + `<span class="why">${why}</span>`; out.push(ok); };
   const a1 = q('exq1'), a2 = q('exq2'), a3 = q('exq3'), a4 = q('exq4');
   res(1, a1 !== '' && (a1 === '1') === has, has ? 'Oui, paliers obligatoires.' : 'Non, pas de palier obligatoire.',
-    `En fin de fond, le SurfGF vaut ${Math.round(e.surfMax)} %. Le moteur simule une remontée directe à 10 m/min : si le SurfGF à l'arrivée en surface dépasse le GF High (${P.hi} %), des paliers sont obligatoires. ${has ? '' : 'Le palier de sécurité reste recommandé.'} <a class="xr" href="#x-gf" data-open="x-gf">GF99 et SurfGF</a>`);
+    `En fin de fond, le SurfGF vaut ${Math.round(e.surfMax)} %. Le moteur simule une remontée directe${ascPhrase(P)} : si le SurfGF à l'arrivée en surface dépasse le GF High (${P.hi} %), des paliers sont obligatoires. ${has ? '' : 'Le palier de sécurité reste recommandé.'} <a class="xr" href="#x-gf" data-open="x-gf">GF99 et SurfGF</a>`);
   res(2, a2 !== '' && +a2 === (p.first || 0), p.first ? `Premier palier à ${p.first} m.` : 'Aucun palier.',
     p.first ? `En fin de fond, le plafond au GF Low (${P.lo} %) est à ${f(e.ceilM, 1)} m (tissu ${ZH[e.lead].id}). Le moteur remonte jusqu'au premier multiple de 3 m qu'il ne peut pas dépasser sans franchir ce plafond, qui continue d'évoluer pendant la remontée.` : 'Aucun plafond ne bloque la remontée.');
   const top = e.tols.map((v, i) => [v, i]).sort((x, y) => y[0] - x[0]).slice(1, 3).map(([v, i]) => `${ZH[i].id} ${v > PS ? f((v - PS) / BAR_M, 1) + ' m' : 'sans plafond'}`).join(', ');

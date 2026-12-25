@@ -13,15 +13,15 @@ function rampTip() {
   }
   o += `<p><b>Quand quitte-t-on un palier ?</b> Quand les 16 compartiments respectent déjà le GF de la profondeur suivante, 3 m plus haut. Le dernier palier se quitte donc au GF High.</p>
     <p><b>Et si le tissu directeur change en route ?</b> Le même GF s'applique aux 16 compartiments. Un nouveau directeur à 6 m reçoit le GF de la rampe à 6 m, il ne repart pas au GF Low. Avant le premier palier, le GF reste au GF Low.</p>
-    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#page=54" target="_blank" rel="noopener">§ 4.2, étape 4, p. 48</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/81UMlaVoIws?t=43" target="_blank" rel="noopener">Facteurs de gradient, à 0:43</a></p>`;
+    <p class="refs">📖 Support : <a href="https://tonton-deco.github.io/simulateur-zhl16c/comprendre-la-decompression.pdf#page=56" target="_blank" rel="noopener">§ 4.2, étape 4, p. 48</a> <span class="rsep">·</span> ▶ Vidéo : <a href="https://youtu.be/81UMlaVoIws?t=43" target="_blank" rel="noopener">Facteurs de gradient, à 0:43</a></p>`;
   $('tip-ramp-t').innerHTML = o.replace(/ ([:?%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) m\b/g, '$1\u00a0m');
 }
 
 function renderPlan() {
-  rampTip();
+  rampTip(); renderEcart();
   const p = sim.plan, mx = Math.max(1, ...p.stops.map(s => s.m));
   if (!p.stops.length) {
-    $('stops').innerHTML = `<p>Pas de palier obligatoire : remontée directe à 10 m/min.</p><div class="tt"><span class="tt-av"></span><div class="tt-say">Pas de palier obligatoire… mais le palier de sécurité de 3 à 5 min entre 3 et 5 m reste recommandé.</div></div>`;
+    $('stops').innerHTML = `<p>Pas de palier obligatoire : remontée directe${ascPhrase(st)}.${st.asc === 'cmas' ? ' La fiche CMAS ne traite pas ce cas : garder 10 m/min jusqu\'à la surface est un choix de l\'appli.' : ''}</p><div class="tt"><span class="tt-av"></span><div class="tt-say">Pas de palier obligatoire… mais le palier de sécurité de 3 à 5 min entre 3 et 5 m reste recommandé.${tropVite().n === 2 ? ' Et ici, vous remontez trop vite : voyez l\'alerte sous « Vitesse de remontée ».' : ''}</div></div>`;
   } else {
     $('stops').innerHTML = p.stops.map(s => `<div class="st" data-d="${s.d}"><b>${s.d} m</b><div><div class="bar" style="width:${Math.max(4, s.m / mx * 100)}%"></div></div><span class="r">${s.m} min · ${s.gas} · GF ${Math.round(s.gf * 100)}</span></div>`).join('');
   }
