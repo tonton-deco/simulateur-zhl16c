@@ -6,7 +6,7 @@ const FILES = ['./', './index.html', './manifest.webmanifest', './fonts/fonts.cs
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-tonton-32.png', './favicon-tonton.ico'];
 // cache: 'reload' : sans lui, une version publiée moins de 10 min après la précédente reprendrait les anciens fichiers du cache HTTP (max-age=600 sur GitHub Pages).
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
-/* Le support (12 Mo) ne se télécharge que si on l'ouvre. Il a son propre cache, que les mises à jour de l'appli gardent.
+/* Le support (plusieurs Mo) ne se télécharge que si on l'ouvre. Il a son propre cache, que les mises à jour de l'appli gardent.
    Sa clé porte l'empreinte du fichier : tant que support.json annonce la même, il ressert sans rien retélécharger. */
 const SUPPORT = 'support', PDF = new URL('./comprendre-la-decompression.pdf', self.location).href, cle = sha => PDF + '?sha256=' + sha;
 async function garder(r) {
