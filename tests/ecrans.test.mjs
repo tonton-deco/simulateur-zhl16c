@@ -610,7 +610,7 @@ test('« Voir le calcul » : chaque chiffre affiché se retrouve à la main', as
   assert.deepEqual([...vus].sort(), ['bars', 'litres', 'moyenne', 'pression', 'rock bottom', 'étape', 'tiers', 'demi-tour'].sort());
 });
 
-test('fiche, « Voir le calcul » : chaque ligne se refait à la main et tombe sur le chiffre du tableau', async () => {
+test('fiche, « Voir les calculs » : chaque ligne se refait à la main et tombe sur le chiffre du tableau', async () => {
   const base = { ...MES_REGLAGES, circ: 'oc', bail: 0, o2: .21, he: 0, deco: [], sel: 0 }, formes = new Set();
   await Promise.all([{ dep: 33, bot: 33, lo: 30, hi: 80 }, { dep: 18, bot: 20, lo: 85, hi: 85, sel: 4 }, { dep: 60, bot: 20, o2: .18, he: .45, deco: ['EAN50', 'O2'], lo: 30, hi: 70, sel: 2 }, { dep: 50, bot: 20, circ: 'ccr', o2: .18, he: .45, sph: 1.3, spl: .7, spsw: 10, spd: 1.3, sel: 1 }, { dep: 66, bot: 15, circ: 'ccr', sph: .9, spl: .7, spsw: 10, spd: .9, sel: 8 }].map(async etat => {
     const { ctx, p, erreurs } = await ouvrir({}, { etat: { ...base, ...etat } }); await p.click('[data-calc=calc-fiche]');
@@ -644,6 +644,18 @@ test('fiche : toucher un chiffre ouvre son calcul, le surligne et le montre', as
     assert.deepEqual(await p.locator('#calc-fiche li.vu').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [e.id, r.top >= document.getElementById('lect').offsetHeight, r.bottom <= innerHeight]; })), [['cl-' + k, true, true]]);
   }
   await p.click('[data-calc=calc-fiche]'); await calme(p); assert.equal(await p.isVisible('#calc-fiche'), false); await saine(p, erreurs, 'refermé'); await ctx.close();
+});
+
+test('fiche : chaque formule nomme son auteur, et le lien mène à sa source', async () => {
+  const { ctx, p, erreurs } = await ouvrir(ECRANS.telephone, { etat: { ...MES_REGLAGES, sel: 3 } });
+  assert.equal(await p.locator('[data-calc=calc-fiche]').innerText(), 'Voir les calculs'); await p.click('[data-calc=calc-fiche]'); await calme(p);
+  assert.deepEqual(await p.locator('#calc-fiche li').evaluateAll(l => l.filter(e => !e.querySelector('.cf-q')).map(e => e.id)), ['cl-grad', 'cl-plaf', 'cl-sur']); // simples différences et conversion
+  const ids = await p.evaluate(() => [...new Set([...document.querySelectorAll('.cf-q a')].map(a => a.dataset.open))]); assert.ok(ids.length >= 7, ids.join());
+  for (const id of ids) {
+    await p.click(`.cf-q a[data-open="${id}"] >> nth=0`); await calme(p);
+    assert.ok(await p.locator('#' + id).evaluate(x => { const r = x.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), id + ' visible'); await p.evaluate(() => { document.getElementById('x-src').open = false; });
+  }
+  await saine(p, erreurs, 'auteurs'); await ctx.close();
 });
 
 test('cadres : réglages et résultats se distinguent, et chaque cadre a son rôle', async () => {

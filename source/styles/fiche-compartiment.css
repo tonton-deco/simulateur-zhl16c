@@ -14,7 +14,7 @@
 #detail .calcq{margin:12px 0 8px}#detail .cf{padding:0;margin:0}
 .cf ol{list-style:none;margin:0;padding:0}.cf li{margin:0;padding:8px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .cf li.vu{background:rgba(255,210,63,.14);box-shadow:inset 3px 0 0 var(--yel)}
-#detail .cf b{font:inherit;font-weight:700}.cf .yel{color:var(--yel)}.cf-f{display:block;font-size:13px;color:var(--mut)}.cf sup,.cf sub{line-height:0}
+#detail .cf b{font:inherit;font-weight:700}.cf .yel{color:var(--yel)}.cf-f{display:block;font-size:13px;color:var(--mut)}.cf-q{display:block;font-style:italic}.cf sup,.cf sub{line-height:0}
 #detail a.xr{color:var(--aqua);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 #detail .stopbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 #detail .stopbox>div{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
