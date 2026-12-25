@@ -8,8 +8,8 @@ label output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .sig{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
 .sig:hover,.sig[aria-expanded="true"]{text-decoration-style:solid;color:var(--aqua)}
 .sig:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
-/* Sigle écrit dans un bouton : le toucher ouvre sa définition, le reste du bouton garde son rôle. Zone élargie pour le doigt. */
-button .sig{position:relative}button .sig::after{content:"";position:absolute;inset:-12px 2px -12px -6px}button .sig:hover,button .sig[aria-expanded="true"]{color:inherit}button .sig:focus-visible{outline-color:currentColor}
+/* Sigle écrit dans un bouton : le toucher ouvre sa définition, le reste du bouton garde son rôle. */
+button .sig:hover,button .sig[aria-expanded="true"]{color:inherit}button .sig:focus-visible{outline-color:currentColor}
 #sigpop{position:absolute;z-index:1000;width:min(340px,calc(100vw - 16px));background:#eaf7ff;color:#06264a;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #sigpop::before{content:"";position:absolute;left:var(--ax,20px);border:7px solid transparent}
 #sigpop.dn::before{top:-7px;border-top:0;border-bottom-color:#eaf7ff}

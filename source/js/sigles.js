@@ -59,6 +59,15 @@
     pop.style.top = (up ? r.top + scrollY - h - 9 : r.bottom + scrollY + 9) + 'px';
     pop.style.setProperty('--ax', Math.min(w - 22, Math.max(8, r.left + r.width / 2 - left - 7)) + 'px');
   }
+  // Sigle dans un bouton : le navigateur attire vers lui un doigt posé à côté. Seul un toucher sur le sigle même ouvre sa définition ; ailleurs, c'est le bouton qui répond.
+  let doigt = null;
+  document.addEventListener('pointerdown', e => { doigt = e.clientX; }, true);
+  document.addEventListener('click', e => {
+    const sp = e.target.closest('button .sig'), x = doigt; doigt = null;
+    if (!sp || x === null) return;
+    const r = sp.getBoundingClientRect();
+    if (x < r.left - 3 || x > r.right + 3) { e.stopPropagation(); e.preventDefault(); sp.closest('button').click(); }
+  }, true);
   document.addEventListener('click', e => {
     const sp = e.target.closest('.sig');
     if (sp) { e.preventDefault(); if (cur === sp && !pop.hidden) close(); else open(sp); return; }

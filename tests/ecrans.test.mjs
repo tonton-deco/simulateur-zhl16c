@@ -95,6 +95,11 @@ for (const [nom, options] of Object.entries(ECRANS)) {
       await ouvre(); assert.match(await p.innerText('#sigpop'), /recycleur à circuit fermé/); assert.equal((await lireEtat(p)).circ, circuit); await saine(p, erreurs, 'définition de CCR'); await p.keyboard.press('Escape'); assert.ok(!await p.isVisible('#sigpop'));
     }
 
+    if (options.hasTouch) { // un doigt au milieu du bouton, juste à côté du sigle, choisit bien le recycleur
+      const c = await p.locator('#circ [data-c=ccr]').boundingBox(); await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2);
+      assert.equal((await lireEtat(p)).circ, 'ccr'); assert.ok(!await p.isVisible('#sigpop')); await p.click('#circ [data-c=oc]');
+    }
+
     // Comparaison
     await p.click('#cmpbtn'); await saine(p, erreurs, 'comparaison');
     await p.click('#bcirc [data-c=ccr]'); await saine(p, erreurs, 'comparaison CCR'); await p.click('#bcirc [data-c=oc]');
