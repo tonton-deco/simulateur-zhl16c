@@ -1,4 +1,6 @@
 const $ = id => document.getElementById(id);
+/* « EAN50 », « EAN50 et O2 », « EAN50, EAN80 et O2 ». */
+const liste = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l.join('');
 const f = (x, n = 0) => x.toFixed(n).replace('.', ',');
 const mmss = m => { const s = Math.max(0, Math.round(m * 60)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const GASES = [['Air', 21, 0], ['EAN32', 32, 0], ['EAN36', 36, 0], ['Tx 21/35', 21, 35], ['Tx 18/45', 18, 45], ['Tx 15/55', 15, 55], ['Tx 10/70', 10, 70]];

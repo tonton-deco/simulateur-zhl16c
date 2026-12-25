@@ -33,14 +33,18 @@ function tranches(P) {
   for (const [a, b, t] of trajets(vitesse(P), P.dep, 0)) { const v = Math.round((a - b) / t), e = r[r.length - 1]; if (e && e[2] === v) e[1] = b; else r.push([a, b, v]); }
   return r;
 }
-/* « 10 m/min », « 10 à 5 m/min » : résumé à côté du titre du réglage. */
+/* Vitesses qui ne font que baisser, ou que monter, du fond à la surface ? Sinon (réglage personnel), un début et une fin cacheraient la vitesse du milieu : on les cite toutes. */
+const sensUnique = v => v.every((x, i) => !i || x < v[i - 1]) || v.every((x, i) => !i || x > v[i - 1]);
+const enSuite = v => v.slice(0, -1).join(', ') + ', puis ' + v[v.length - 1];
+/* « 10 m/min », « 10 à 5 m/min », « 10, 20, puis 10 m/min » : résumé à côté du titre du réglage. */
 function ascTexte(P) {
-  const v = tranches(P).map(e => e[2]), hi = Math.max(...v), lo = Math.min(...v);
-  return (hi === lo ? hi : v[0] >= v[v.length - 1] ? `${hi} à ${lo}` : `${lo} à ${hi}`) + ' m/min';
+  const v = tranches(P).map(e => e[2]);
+  return (v.length === 1 ? v[0] : sensUnique(v) ? `${v[0]} à ${v[v.length - 1]}` : enSuite(v)) + ' m/min';
 }
 /* Dans une phrase, après « remontée directe » : « à 10 m/min, puis à 5 m/min ». */
 function ascPhrase(P) {
-  const v = tranches(P).map(e => e[2] + ' m/min');
+  const n = tranches(P).map(e => e[2]), v = n.map(x => x + ' m/min');
+  if (!sensUnique(n)) return ` à ${enSuite(n)} m/min`;
   return v.length === 1 ? ' à ' + v[0] : v.length === 2 ? ` à ${v[0]}, puis à ${v[1]}` : `, de ${v[0]} au fond à ${v[v.length - 1]} près de la surface`;
 }
 /* Remontée directe simulée, sans aucun palier (GF démesurés) : ce que le moteur regarde pour décider s'il faut des paliers. */
@@ -53,17 +57,19 @@ function ascEcart() {
   const ref = Object.assign({}, st, { asc: 'buhlmann' });
   if (JSON.stringify(vitesse(st)) === JSON.stringify(vitesse(ref))) return null;
   const R = build(ref).plan.stops, ici = sim.plan.stops.length > 0; if (R.length > 0 === ici) return null;
-  const a = directe(ref), b = directe(st), v = st.hi, dec = Math.round(a.sg) === Math.round(b.sg) || Math.round(a.sg) === v || Math.round(b.sg) === v ? 1 : 0, pc = x => f(x, dec) + ' %';
+  const a = directe(ref), b = directe(st), v = st.hi, net = d => [a, b].every(x => +x.sg.toFixed(d) > v === x.sg > v && +x.sg.toFixed(d) !== v) && a.sg.toFixed(d) !== b.sg.toFixed(d), dec = [0, 1, 2].find(net) ?? 3, pc = x => f(x, dec) + ' %';
   const T = R.length ? R : sim.plan.stops, tot = T.reduce((s, x) => s + x.m, 0), pal = `${tot} min ${T.length > 1 ? 'de paliers, à partir de' : 'à'} ${T[0].d} m`;
-  const long = b.t > a.t + .05, court = b.t < a.t - .05;
-  const pourquoi = ici
+  const long = b.t > a.t + .05, court = b.t < a.t - .05, vit = tranches(st).map(e => e[2]), freine = vit[vit.length - 1] < vit[0];
+  const pourquoi = !long && !court
+    ? `Les deux remontées durent presque autant. C'est la répartition qui change : ${ici ? 'la vôtre passe plus de temps en profondeur, où les tissus absorbent encore du gaz, et moins près de la surface, où ils éliminent.' : 'la vôtre passe moins de temps en profondeur, où les tissus absorbent encore du gaz, et plus près de la surface, où ils éliminent.'}`
+    : ici
     ? long ? 'Votre remontée est plus longue, mais une partie de ce temps se passe encore en profondeur : les tissus continuent d\'y absorber du gaz.' : 'Votre remontée est plus courte : les tissus ont moins de temps pour éliminer.'
-    : long ? 'Votre remontée est plus longue : les tissus rapides ont plus de temps pour éliminer avant la surface. Ralentir près de la surface joue ici le rôle du palier.' : 'Votre remontée quitte plus vite la profondeur, où les tissus absorbent encore : ils arrivent un peu moins chargés. Ce n\'est pas un avantage pour autant : le modèle ne compte que le gaz dissous, pas les bulles, et une remontée plus rapide en a donné davantage dans ' + lien('https://thieme-connect.de/products/ejournals/abstract/10.1055/s-2000-7411?lang=en', 'une étude sur 28 plongeurs') + '.';
+    : long ? 'Votre remontée est plus longue : les tissus rapides ont plus de temps pour éliminer avant la surface. ' + (freine ? 'Ralentir près de la surface' : 'Remonter plus lentement') + ' joue ici le rôle du palier.' : 'Votre remontée passe moins de temps en profondeur, où les tissus absorbent encore : ils arrivent un peu moins chargés. Ce n\'est pas un avantage pour autant : le modèle ne compte que le gaz dissous, pas les bulles, et une remontée plus rapide en a donné davantage dans ' + lien('https://thieme-connect.de/products/ejournals/abstract/10.1055/s-2000-7411?lang=en', 'une étude sur 28 plongeurs') + '.';
   return {
-    q: ici ? 'Pourquoi un palier ici, et aucun à 10 m/min ?' : 'Pourquoi aucun palier ici, alors qu\'il y en a à 10 m/min ?',
+    q: ici ? `Pourquoi ${T.length > 1 ? 'des paliers' : 'un palier'} ici, et aucun à 10 m/min ?` : 'Pourquoi aucun palier ici, alors qu\'il y en a à 10 m/min ?',
     t: `<p><b>Le calcul est le même, seules les vitesses changent.</b> L'appli simule d'abord une remontée directe, puis regarde le SurfGF à l'arrivée. S'il dépasse votre GF High (${v} %), il faut des paliers.</p>
       <ul><li><b>À 10 m/min partout</b> : ${pc(a.sg)} (${a.c}), remontée directe en ${mmss(a.t)}. ${R.length ? `Donc ${pal}.` : 'Donc aucun palier.'}</li><li><b>Avec vos vitesses</b> : ${pc(b.sg)} (${b.c}), remontée directe en ${mmss(b.t)}. ${ici ? `Donc ${pal}.` : 'Donc aucun palier.'}</li></ul>
-      ${court || long ? `<p>${pourquoi}</p>` : ''}
+      <p>${pourquoi}</p>
       <p><b>Regardez les compartiments :</b> lancez « Plouf ! » avec chaque réglage et suivez ${a.c === b.c ? a.c : `${a.c} et ${b.c}`} pendant la remontée. C'est là que tout se joue.</p>
       ${SANS_IMITER.has(st.asc) ? '<p>Ce résultat n\'est pas celui de l\'ordinateur cité : l\'appli ne reprend que ses vitesses.</p>' : ''}`.replace(/ ([:?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:min|m)\b)/g, '$1\u00a0')
   };
@@ -78,8 +84,9 @@ function renderAsk(id, e) {
 function ascSync() {
   // Réglages rendus par une ancienne version, ou abîmés : repartir de valeurs sûres.
   if (!VIT.some(v => v[0] === st.asc)) st.asc = 'buhlmann';
-  if (!Array.isArray(st.va) || st.va.length !== 4 || !st.va.every(v => v >= 3 && v <= 30)) st.va = [20, 15, 10, 5];
+  if (!Array.isArray(st.va) || st.va.length !== 4 || !st.va.every(v => Number.isInteger(v) && v >= 3 && v <= 30)) st.va = [20, 15, 10, 5];
   if (st.vtest && !(st.asc === 'perso' && st.va.every(v => v === VITE))) delete st.vtest; // réglage changé depuis l'essai
+  $('vtest').hidden = !st.vtest && st.asc === 'perso' && st.va.every(v => v === VITE); // déjà à cette vitesse : rien à essayer
   $('vtest').textContent = st.vtest ? 'Revenir à mes vitesses' : `Essayer une remontée trop rapide (${VITE}\u00a0m/min)`;
   const va = vitesse(st), k = st.asc, [, , src] = VIT.find(v => v[0] === k), t = tranches(st);
   $('asc').value = k; $('asc-o').textContent = va.entre ? `${va.bandes[0][1]}, puis ${va.entre} m/min` : ascTexte(st);
@@ -99,30 +106,36 @@ $('asc').onchange = e => { st.asc = e.target.value; syncInputs(); recompute(); s
 /* « Et si je remonte trop vite ? » : essai à une vitesse que la CMAS et la FFESSM jugent trop rapide, puis retour aux vitesses d'avant. */
 const VITE = 18;
 $('vtest').onclick = () => {
-  if (st.vtest) { Object.assign(st, st.vtest); delete st.vtest; } else { st.vtest = { asc: st.asc, va: st.va }; st.asc = 'perso'; st.va = [VITE, VITE, VITE, VITE]; }
+  if (st.vtest) { Object.assign(st, { asc: st.vtest.asc, va: st.vtest.va }); delete st.vtest; } else { st.vtest = { asc: st.asc, va: st.va }; st.asc = 'perso'; st.va = [VITE, VITE, VITE, VITE]; }
   syncInputs(); recompute(); save();
 };
+/* Plus grande vitesse moyenne tenue sur 10 m d'un même trajet, entre 30 m et la surface. Une moyenne, car un bref ralenti n'efface pas une remontée rapide.
+   Elle est la plus grande quand la fenêtre de 10 m commence ou finit à un changement de vitesse. */
+function vite10(l) {
+  const h = l.map(([a, b, v]) => [Math.min(a, 30), b, v]).filter(([a, b]) => a > b); if (!h.length) return 0;
+  const haut = h[0][0], bas = h[h.length - 1][1];
+  return Math.max(0, ...h.flatMap(([a, b]) => [a, b + 10]).filter(x => x <= haut + 1e-9 && x - 10 >= bas - 1e-9)
+    .map(x => 10 / h.reduce((s, [a, b, v]) => s + Math.max(0, Math.min(a, x) - Math.max(b, x - 10)) / v, 0)));
+}
 /* Vitesses trop rapides pour la plongée réglée, trajet par trajet (un palier interrompt la remontée).
-   2 : remontée rapide selon la FFESSM (plus de 15 m/min sur au moins 10 m, entre 30 m et la surface). 1 : réglage personnel plus rapide que les conseils cités. 0 : rien. */
+   n = 2 : remontée rapide selon la FFESSM (plus de 15 m/min sur au moins 10 m, entre 30 m et la surface). 1 : réglage personnel plus rapide que les conseils cités. 0 : rien.
+   bas : vitesse personnelle excessive sous 30 m, ou 0. Les deux alertes peuvent s'afficher ensemble. */
 function tropVite() {
-  const pts = [st.dep, ...sim.plan.stops.map(s => s.d), 0], va = vitesse(st); let v2 = 0, haut = 0, bas = 0;
+  const pts = [st.dep, ...sim.plan.stops.map(s => s.d), 0], va = vitesse(st), perso = st.asc === 'perso'; let v2 = 0, haut = 0, bas = 0;
   for (let i = 1; i < pts.length; i++) {
-    let run = 0, vm = 0;
-    for (const [a, b, t] of trajets(va, pts[i - 1], pts[i], i > 1)) {
-      const v = Math.round((a - b) / t), d = Math.min(a, 30) - b;
-      if (d <= 0) { bas = Math.max(bas, v); continue; }
-      haut = Math.max(haut, v); if (v > 15) { run += d; vm = Math.max(vm, v); if (run >= 10) v2 = Math.max(v2, vm); } else run = vm = 0;
-    }
+    const l = trajets(va, pts[i - 1], pts[i], i > 1).map(([a, b, t]) => [a, b, Math.round((a - b) / t)]);
+    for (const [, b, v] of l) if (b >= 30) bas = Math.max(bas, v); else haut = Math.max(haut, v);
+    v2 = Math.max(v2, vite10(l));
   }
-  return v2 ? { n: 2, v: v2 } : st.asc === 'perso' && haut > 12 ? { n: 1, v: haut } : st.asc === 'perso' && bas > 20 ? { n: 1, v: bas, bas: true } : { n: 0 };
+  const x = { bas: perso && bas > 20 ? bas : 0 };
+  return v2 > 15 + 1e-9 ? { ...x, n: 2, v: Math.ceil(v2 * 10 - 1e-6) / 10 } : perso && haut > 12 ? { ...x, n: 1, v: haut } : { ...x, n: 0 };
 }
 function renderTrop() {
   const x = tropVite(), F = lien('https://rex.ffessm.fr/wp-content/uploads/2024/10/2024-10-Fiche-guide-Technique-Remontees-anormales.pdf', 'fiche FFESSM, 2024'), C = lien('https://www.cmas.org/fact-sheets/la-bonne-vitesse-de-remont%C3%A9e.html', 'fiche CMAS, 2025');
-  $('tropbox').hidden = !x.n;
-  if (x.n) $('trop').innerHTML = (x.n === 2
-    ? `<p><b>Remontée trop rapide : ${x.v} m/min.</b> Au-delà de 15 m/min sur 10 m ou plus, entre 30 m et la surface, la FFESSM parle de remontée rapide et prévoit une procédure (${F}).</p>${sim.plan.stops.length ? '' : '<p>Le plan n\'affiche aucun palier, mais cela ne rend pas cette remontée sûre.</p>'}<p>Risque d'accident de décompression et de surpression pulmonaire.</p><p id="tropvid"><a class="vid addvid" href="https://youtu.be/Ls9wAnbQb9c" target="_blank" rel="noopener">${document.querySelector('#rbvid svg').outerHTML}L'accident de décompression en vidéo</a></p>`
-    : x.bas ? `<p><b>Remontée rapide en profondeur : ${x.v} m/min.</b> Aucun des manuels cités ici ne dépasse 20 m/min, même au-delà de 50 m.</p>`
-    : `<p><b>Remontée ${x.v < 15 ? 'plutôt' : 'trop'} rapide : ${x.v} m/min.</b> ${x.v < 15 ? '' : x.v <= 18 ? 'La CMAS juge 15 à 18 m/min trop rapide. ' : 'Au-delà de 18 m/min, la CMAS parle de vitesse excessive. '}${x.v < 15 ? 'La CMAS' : 'Elle'} conseille 10 m/min depuis le fond, 9 à 12 en pratique (${C}).</p>`).replace(/ ([:?!%»])/g, '\u00a0$1').replace(/(\d) (?=m\b)/g, '$1\u00a0');
+  $('tropbox').hidden = !x.n && !x.bas;
+  if (x.n || x.bas) $('trop').innerHTML = ((x.bas ? `<p><b>Remontée rapide en profondeur : ${x.bas} m/min.</b> Aucun des manuels cités ici ne dépasse 20 m/min, même au-delà de 50 m.</p>` : '') + (x.n === 2
+    ? `<p><b>Remontée trop rapide : ${num(x.v)} m/min${Number.isInteger(x.v) ? '' : ' en moyenne sur 10 m'}.</b> Au-delà de 15 m/min sur 10 m ou plus, entre 30 m et la surface, la FFESSM parle de remontée rapide et prévoit une procédure (${F}).</p>${sim.plan.stops.length ? '' : '<p>Le plan n\'affiche aucun palier, mais cela ne rend pas cette remontée sûre.</p>'}<p>Risque d'accident de décompression et de surpression pulmonaire.</p><p id="tropvid"><a class="vid addvid" href="https://youtu.be/Ls9wAnbQb9c" target="_blank" rel="noopener">${document.querySelector('#rbvid svg').outerHTML}L'accident de décompression en vidéo</a></p>`
+    : !x.n ? '' : `<p><b>Remontée ${x.v < 15 ? 'plutôt' : 'trop'} rapide : ${x.v} m/min.</b> ${x.v < 15 ? '' : x.v <= 18 ? 'La CMAS juge 15 à 18 m/min trop rapide. ' : 'Au-delà de 18 m/min, la CMAS parle de vitesse excessive. '}${x.v < 15 ? 'La CMAS' : 'Elle'} conseille 10 m/min depuis le fond, 9 à 12 en pratique (${C}).</p>`)).replace(/ ([:?!%»])/g, '\u00a0$1').replace(/(\d) (?=m\b)/g, '$1\u00a0');
   tropVideo();
   viteCalc();
 }

@@ -10,18 +10,20 @@ const stopNow = s => s.ndl !== null && !s.deco ? 0 : Math.ceil(s.ceilM / 3 - 1e-
 function perteIci(s) {
   const l = blocsDeco(); if (!l.length) return '';
   const p = planSansDeco({ n: s.Tn, h: s.Th }, s.d);
-  return ` Ce temps compte sur ${l.map(g => g.name).join(' et ')}.` + (p.stops.length ? ` Si vous ne pouviez plus ${l.length > 1 ? 'les ' : "l'"}utiliser, il faudrait déjà ${paliersTxt(p)}, sur votre ${st.circ === 'ccr' ? 'bailout de fond' : 'bloc de fond'}.` : '');
+  return ` Ce temps compte sur ${liste(l.map(g => g.name))}.` + (p.stops.length ? ` Si vous ne pouviez plus ${l.length > 1 ? 'les ' : "l'"}utiliser, il faudrait déjà ${paliersTxt(p)}, sur votre ${st.circ === 'ccr' ? 'bailout de fond' : 'bloc de fond'}.` : '');
 }
 const ceilTxt = c => c >= 0.05 ? f(c, 1) + ' m' : c > 0 ? '&lt; 0,1 m' : 'aucun';
+/* Plafond dans une phrase. Juste au-dessus d'un palier, l'arrondi afficherait « 3,0 m » alors que 3 m est encore interdit : on dit « un peu plus de 3 m ». */
+const say = c => { const m = Math.floor(c / 3 + 1e-9) * 3; return c < .05 ? 'moins de 0,1 m' : m > 0 && c > m + 1e-9 && +c.toFixed(1) <= m ? `un peu plus de ${m} m` : ceilTxt(c); };
 /* Explication de l'encadré pour un débutant : [phrase courte, question du bouton, étapes]. Les chiffres viennent du moteur à l'instant affiché. */
 function stopWhy(s, sn, same, bottom, min) {
-  const p = s.stop, a = p && p.arr, here = num(s.d) + ' m', say = c => c < .05 ? 'moins de 0,1 m' : ceilTxt(c), C = sn > 3 && s.ceilM < sn - 2.95 ? `un peu plus de ${sn - 3} m` : say(s.ceilM), to = d => d > 0 ? `à ${d} m` : 'en surface';
+  const p = s.stop, a = p && p.arr, here = num(s.d) + ' m', C = say(s.ceilM), to = d => d > 0 ? `à ${d} m` : 'en surface';
   const first = p && (p.k === 'est' || (p.k === 'next' && s.d > sim.plan.first + 1e-6));
   const gaz = s.Th.some(v => v > 0.001) ? 'du gaz inerte' : 'de l\'azote';
   const now = s.ceilM > 0
     ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : vous ne pouvez pas remonter au-dessus.${sn ? ` Les paliers se font tous les 3 m, donc on arrondit à ${sn} m.` : ''}`
     : `<b>Maintenant</b>, à ${here}, vous n'avez aucun plafond : rien n'impose de palier.`;
-  const wait = () => a.c > p.d - 3 && a.c > 0
+  const wait = () => a.c > p.d - 3 + 1e-9
     ? `<b>En arrivant à ${p.d} m</b>, le plafond est à ${say(a.c)} : vous ne pouvez pas encore monter ${to(p.d - 3)}. Vous attendez ${min(p.m)}.`
     : `<b>À ${p.d} m</b>, vous attendez ${min(p.m)}, le temps de pouvoir monter ${to(p.d - 3)}.`;
   if (same) {
