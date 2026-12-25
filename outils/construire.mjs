@@ -11,7 +11,7 @@ const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(RACINE, 'source');
 
 /* Fichiers publiés tels quels, en plus de index.html, engine.js et sw.js. */
-const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'partage.jpg', 'videos/index.html', 'sitemap.xml', 'google02fd8d39a4715546.html',
+const COPIES = ['.nojekyll', 'LICENSE', 'README.md', 'manifest.webmanifest', 'comprendre-la-decompression.pdf', 'support.json', 'partage.jpg', 'videos/index.html', 'sitemap.xml', 'google02fd8d39a4715546.html',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-tonton-32.png', 'favicon-tonton.ico',
   ...readdirSync(join(RACINE, 'fonts')).map(f => 'fonts/' + f)];
 

@@ -1,6 +1,7 @@
 /* Contrôle des écrans dans un vrai navigateur, au format ordinateur et téléphone : tout s'ouvre, aucune erreur,
    aucune valeur absurde, et l'appli marche hors ligne comme après une mise à jour. */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -320,20 +321,20 @@ test('fiche : le sens des échanges suit chaque gaz, et le texte ne se contredit
     await p.locator(`#bars [data-i="${i}"]`).last().dispatchEvent('click'); await calme(p);
     const lus = await p.evaluate(async () => { const c = document.getElementById('cur'), l = []; for (let v = 0; v <= 1000; v += 8) { c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok)))); l.push([document.querySelector('.ftete').innerText, document.querySelector('.expl').innerText, [...document.querySelectorAll('#detail dl > div')].map(e => e.innerText).join(' ; ')].map(x => x.replace(/\s+/g, ' '))); } return l; });
     for (const [tete, mot, val] of lus) {
-      const ou = `${etat.dep} m, compartiment ${i} : ${tete} | ${mot}`, dit = mot.match(/^(Se charge|Désature|Stable|À l'équilibre) :/)?.[1]; assert.ok(dit && tete.includes(dit.toLowerCase()), ou); sens.add(dit);
+      const ou = `${etat.dep} m, compartiment ${i} : ${tete} | ${mot}`, dit = mot.match(/^Le tissu C\d+b? (?:est )?(se charge|désature|stable|à l'équilibre)\s:/)?.[1]; assert.ok(dit && tete.includes(dit) && mot.startsWith('Le tissu ' + tete.split(' ')[0] + ' '), ou); sens.add(dit);
       const e = ['azote', 'hélium'].map(g => mot.match(new RegExp(`L'${g} .*?(?:écart de ([+−][\\d,]+) bar\\))?, avec une période de ([\\d,]+) min`)));
       if (e[0]) {
         const v = e.reduce((s, m) => s + (m[1] ? nb(m[1]) : 0) / nb(m[2]), 0);
-        if (Math.abs(v) > .004) assert.equal(dit, v > 0 ? 'Se charge' : 'Désature', ou);
+        if (Math.abs(v) > .004) assert.equal(dit, v > 0 ? 'se charge' : 'désature', ou);
         if (/sens inverse/.test(mot)) cas.add((/l'azote l'emporte/.test(mot) ? 'azote ' : 'hélium ') + dit);
       }
-      if (dit === "À l'équilibre") assert.ok(!/entre|sort|Il (se charge|désature)/.test(mot), ou);
+      if (dit === "à l'équilibre") assert.ok(!/entre|sort|Il (se charge|désature)/.test(mot), ou);
       assert.ok(!/[−-]0,00 bar/.test(mot), ou); assert.equal(/GF99 négatif/.test(mot), /GF99 −/.test(val), ou);
     }
     await saine(p, erreurs, JSON.stringify(etat)); await ctx.close();
   })));
   if (process.env.VOIR) console.log([...sens], [...cas]);
-  assert.ok(['Se charge', 'Désature', "À l'équilibre"].every(x => sens.has(x)), [...sens].join()); assert.ok(cas.size >= 2, [...cas].join());
+  assert.ok(['se charge', 'désature', "à l'équilibre"].every(x => sens.has(x)), [...sens].join()); assert.ok(cas.size >= 2, [...cas].join());
 });
 
 test('liens du support PDF : la bonne rubrique s\'ouvre', async () => {
@@ -358,19 +359,27 @@ test('hors ligne, puis mise à jour : jamais un mélange de deux versions', asyn
     remplace('index.html', '<title>', '<title>V2 '); remplace('sw.js', "const VERSION = '", "const VERSION = 'v2-"); remplace('fonts/fonts.css', '', '/* V2 */');
     const { ctx, p, erreurs } = await ouvrir({ serviceWorkers: 'allow' });
     const cache = async v => {
-      const pret = () => p.evaluate(async x => { const c = await caches.keys(); return c.length === 1 && c[0].startsWith(x) && !!navigator.serviceWorker.controller; }, v);
+      const pret = () => p.evaluate(async x => { const c = await caches.keys(); return c.filter(n => n !== 'support').length === 1 && c.some(n => n.startsWith(x)) && !!navigator.serviceWorker.controller; }, v);
       for (const fin = Date.now() + 30000; !await pret();) { assert.ok(Date.now() < fin, `cache ${v} absent`); await p.waitForTimeout(100); }
     };
     const police = () => p.evaluate(async () => (await (await fetch('fonts/fonts.css')).text()).startsWith('/* V2'));
     await cache('zhl16c-');
+    const support = () => p.evaluate(async () => (await (await fetch('comprendre-la-decompression.pdf')).blob()).size);
+    const demandes = () => serveur.vus.filter(u => u.endsWith('.pdf')).length;
+    assert.equal(demandes(), 0, 'le support ne se télécharge pas tout seul');
+    assert.ok(await support() > 1e6); await p.waitForFunction(async () => (await (await caches.open('support')).keys()).length === 1);
+    await support(); assert.equal(demandes(), 1, 'rouvert : pas de second téléchargement');
     await ctx.setOffline(true); await p.reload(); await saine(p, erreurs, 'hors ligne');
     assert.equal(await p.locator('#bars [data-i]').count() >= 16, true);
-    assert.ok(await p.evaluate(async () => (await (await fetch('comprendre-la-decompression.pdf')).blob()).size > 1e6), 'support PDF hors ligne');
+    assert.ok(await support() > 1e6, 'support PDF hors ligne');
     assert.equal(await police(), false);
 
     serveur.dossier = v2; await ctx.setOffline(false); await p.reload();
     assert.match(await p.title(), /^V2 /, 'la nouvelle version s\'affiche dès l\'ouverture');
-    await cache('v2-'); await ctx.setOffline(true); await p.reload();
+    await cache('v2-'); assert.ok(await support() > 1e6); assert.equal(demandes(), 1, 'appli mise à jour, support inchangé : pas de téléchargement');
+    writeFileSync(join(v2, 'comprendre-la-decompression.pdf'), 'nouveau support'); remplace('support.json', JSON.parse(readFileSync(join(SITE, 'support.json'), 'utf8')).sha256, createHash('sha256').update('nouveau support').digest('hex'));
+    assert.equal(await support(), 15, 'support changé : le nouveau'); await p.waitForFunction(async () => (await (await caches.open('support')).keys()).length === 1);
+    await ctx.setOffline(true); await p.reload(); assert.equal(await support(), 15);
     assert.match(await p.title(), /^V2 /); assert.equal(await police(), true); await saine(p, erreurs, 'hors ligne après mise à jour'); await ctx.close();
   } finally { serveur.dossier = SITE; rmSync(v2, { recursive: true, force: true }); }
 });

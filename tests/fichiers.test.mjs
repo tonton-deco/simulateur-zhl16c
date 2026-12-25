@@ -28,8 +28,14 @@ test('le numéro du support affiché est celui du PDF publié', () => {
 test('le bas de page affiche la version et la date lues dans sw.js et support.json', () => {
   const pied = page.match(/<footer[\s\S]*<\/footer>/)[0];
   assert.ok(lire('sw.js').includes(`'zhl16c-v${APPLI.version}-`));
-  assert.ok(pied.includes(`version ${APPLI.version}</b>, mise à jour du ${APPLI.date} · support d'étude version ${SUPPORT.version}, du ${SUPPORT.jour}<`));
+  assert.ok(pied.includes(`version ${APPLI.version}</a></b>, mise à jour du ${APPLI.date} · support d'étude version ${SUPPORT.version}, du ${SUPPORT.jour}<`));
   assert.match(APPLI.date, /^\d+(er)? [a-zéû]+ 20\d\d$/);
+});
+
+test('les notes de version commencent par la version mise en ligne, avec sa date et ses changements', () => {
+  const [tete, ...suite] = page.match(/<details id="notes">[\s\S]*?<\/details>/)[0].split('<h3>').slice(1);
+  assert.ok(tete.startsWith(`Version ${APPLI.version} · ${APPLI.date}</h3>`), 'ajouter la nouvelle version en haut de source/html/notes-de-version.html');
+  assert.match(tete, /<li>.{20,}<\/li>/); assert.ok(suite.length > 5);
 });
 
 test('le code de la page est lisible par le navigateur', () => {

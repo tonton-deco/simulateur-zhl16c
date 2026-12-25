@@ -3,7 +3,7 @@ const xc = t => `<a class="xr" href="#coef" data-open="coef">${t}</a>`;
 const barsTip = t => { $('tip-bars-t').innerHTML = t; $('detail').hidden = true; return ''; };
 const NOWK = 'palier d\'après vos tissus maintenant';
 const PLANK = { est: 'si vous remontez maintenant, premier palier', now: 'palier prévu dans le plan de plongée', next: 'prochain palier prévu dans le plan de plongée' };
-/* Palier à l'instant affiché : plafond du moment arrondi aux 3 m supérieurs, sans rien prévoir de la suite.
+/* Palier à l'instant affiché : plafond du moment arrondi vers le fond au multiple de 3 m, sans rien prévoir de la suite.
    0 tant que la remontée directe reste permise au GF High. */
 const stopNow = s => s.ndl !== null && !s.deco ? 0 : Math.ceil(s.ceilM / 3 - 1e-9) * 3;
 /* Le temps sans palier compte sur les gaz de déco : ce que deviendrait la remontée, à cet instant, si on les perdait. */
@@ -21,7 +21,7 @@ function stopWhy(s, sn, same, bottom, min) {
   const first = p && (p.k === 'est' || (p.k === 'next' && s.d > sim.plan.first + 1e-6));
   const gaz = s.Th.some(v => v > 0.001) ? 'du gaz inerte' : 'de l\'azote';
   const now = s.ceilM > 0
-    ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : vous ne pouvez pas remonter au-dessus.${sn ? ` Les paliers se font tous les 3 m, donc on arrondit à ${sn} m.` : ''}`
+    ? `<b>Maintenant</b>, à ${here}, votre plafond est à ${C} : vous ne pouvez pas remonter au-dessus.${sn ? ` Les paliers se font tous les 3 m, donc on arrondit vers le fond : palier à ${sn} m.` : ''}`
     : `<b>Maintenant</b>, à ${here}, vous n'avez aucun plafond : rien n'impose de palier.`;
   const wait = () => a.c > p.d - 3 + 1e-9
     ? `<b>En arrivant à ${p.d} m</b>, le plafond est à ${say(a.c)} : vous ne pouvez pas encore monter ${to(p.d - 3)}. Vous attendez ${min(p.m)}.`
@@ -49,7 +49,7 @@ function stopWhy(s, sn, same, bottom, min) {
   if (sn > p.d) {
     const ask = `Pourquoi pas ${sn} m ?`, line = `À gauche, sans rien prévoir de la suite. À droite, ${both}${!first && st.lo < st.hi ? ' : le GF augmente en remontant' : ', car le plafond remonte avec vous'}.`;
     if (!first || sn >= s.d - 1e-6) return [line, ask, [now, st.lo < st.hi && !first
-      ? `<b>Plus haut</b>, le GF augmente : la limite devient un peu moins stricte à l'approche du palier suivant. Vous pouvez donc continuer jusqu'à ${p.d} m.`
+      ? `<b>Plus près de la surface</b>, le GF augmente : la limite devient un peu moins stricte à l'approche du palier suivant. Vous pouvez donc continuer jusqu'à ${p.d} m.`
       : `<b>En continuant à remonter</b>, vos tissus rapides éliminent ${gaz} et le plafond remonte avec vous.`, wait()]];
     const c = evalState(sim.G.asc({ n: s.Tn, h: s.Th }, s.d, sn), sn, s.gf).ceilM;
     return [line, ask, [now, `<b>Pendant la remontée</b>, vos tissus rapides éliminent ${gaz} : le plafond remonte avec vous.`,
@@ -65,7 +65,7 @@ const PAS3M = '<p><b>Pourquoi tous les 3\u00a0m\u00a0?</b> C\'est une convention
 /* « Et sur un ordinateur de plongée ? » : les cases affichées sont appelées par leur titre. Tant qu'il n'y en a qu'une,
    on prévient qu'une deuxième peut apparaître, dans quels cas, et si cela arrivera dans la suite de cette plongée. */
 function pcTip(s, same, sn, p, cap) {
-  const now = `<p><b>« ${cap(NOWK)} »</b> : le plafond du moment, arrondi aux 3 m supérieurs. Rien n'est prévu de la suite.</p>`;
+  const now = `<p><b>« ${cap(NOWK)} »</b> : le plafond du moment, arrondi vers le fond, car les paliers se font tous les 3 m (un plafond à 7 m donne un palier à 9 m). Rien n'est prévu de la suite.</p>`;
   const guess = 'supposer que vous remontez tout de suite, à une vitesse donnée, avec les gaz réglés. C\'est ainsi qu\'il estime le TTS.';
   if (same) {
     const i = sim.S.indexOf(s), later = sim.S.some((x, j) => j > i && twoBoxes(x)), before = sim.S.some((x, j) => j < i && twoBoxes(x));
@@ -88,7 +88,7 @@ function pcTip(s, same, sn, p, cap) {
 function stopBox(s) {
   const p = s.stop, a = p && p.arr, sn = stopNow(s), id = i => ZH[i].id, cap = x => x[0].toUpperCase() + x.slice(1), min = m => m >= 1 - 1e-6 ? Math.ceil(m - 1e-6) + ' min' : 'moins de 1 min';
   const same = (p ? p.d : 0) === sn, bottom = s.ndl !== null;
-  const ceil = s.ceilM > 0 ? `plafond : ${ceilTxt(s.ceilM)} (${id(s.lead)})${sn ? ', arrondi aux 3 m supérieurs' : ''}` : 'aucun plafond';
+  const ceil = s.ceilM > 0 ? `plafond : ${ceilTxt(s.ceilM)} (${id(s.lead)})${sn ? ', arrondi vers le fond' : ''}` : 'aucun plafond';
   const dur = !p ? '' : p.k === 'now' ? `reste ${min(p.m)}` : `pendant ${min(p.m)}`;
   const ndl = s.ndl > 0 ? `${s.ndl >= 99 ? 'plus de 99' : 'encore ' + s.ndl} min possibles à cette profondeur sans palier (NDL)` : 'temps sans palier (NDL) épuisé à cette profondeur';
   const sub = !same ? ceil : sn ? `${dur} · ${ceil}` : bottom && s.d > 0 ? ndl : ceil;
@@ -137,7 +137,7 @@ function reserver() {
 function deuxGaz(gn, gh, c, sens) {
   const dir = g => Math.abs(g) < 0.005 ? 'est à l\'équilibre' : g > 0 ? 'entre' : 'sort', ec = g => Math.abs(g) < 0.005 ? '' : ` (écart de ${g > 0 ? '+' : '−'}${f(Math.abs(g), 2)} bar)`;
   const inverse = gn * gh < 0 && Math.abs(gn) >= 0.005 && Math.abs(gh) >= 0.005, gagne = (gn > 0) === (sens > 0) ? ['l\'azote', 'son écart est nettement plus grand'] : ['l\'hélium', 'il s\'échange environ 2,6 fois plus vite'];
-  return `${sens ? (sens > 0 ? 'Se charge : la tension totale du tissu augmente.' : 'Désature : la tension totale du tissu diminue.') : 'Stable : la tension totale du tissu ne change presque pas.'} L'azote ${dir(gn)}${ec(gn)}, avec une période de ${f(c.ht, 1)} min. L'hélium ${dir(gh)}${ec(gh)}, avec une période de ${f(c.hh, 2)} min.`
+  return `Le tissu ${c.id} ${sens ? (sens > 0 ? 'se charge : sa tension totale augmente.' : 'désature : sa tension totale diminue.') : 'est stable : sa tension totale ne change presque pas.'} L'azote ${dir(gn)}${ec(gn)}, avec une période de ${f(c.ht, 1)} min. L'hélium ${dir(gh)}${ec(gh)}, avec une période de ${f(c.hh, 2)} min.`
     + (inverse ? ` Les deux gaz vont en sens inverse : c'est la contre-diffusion, surtout marquée après un changement de gaz. ${sens ? `Ici, ${gagne[0]} l'emporte, car ${gagne[1]}.` : 'Ici, ils se compensent.'}` : '');
 }
 function fiche(s, pa) {
@@ -159,11 +159,11 @@ function fiche(s, pa) {
   else rows.push(['a / b (N₂)', f(c.a, 4) + ' / ' + f(c.b, 4)]);
   const gas = tx ? 'de gaz inerte' : 'd\'azote';
   let why = pareil
-    ? `À l'équilibre : la tension du tissu égale la pression ${gas} inspirée (${f(pi, 2)} bar). Il est saturé à cette profondeur et n'échange plus rien.`
+    ? `Le tissu ${c.id} est à l'équilibre : sa tension égale la pression ${gas} inspirée (${f(pi, 2)} bar). Il est saturé à cette profondeur et n'échange plus rien.`
     : tx ? deuxGaz(gn, gh, c, sens)
     : grad > 0
-      ? `Se charge : la pression ${gas} inspirée (${f(pi, 2)} bar) dépasse la tension du tissu (${f(p, 2)} bar). Ce gradient de +${f(grad, 2)} bar fait entrer le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min.`
-      : `Désature : la tension du tissu (${f(p, 2)} bar) dépasse la pression ${gas} inspirée (${f(pi, 2)} bar). Le gradient de −${f(-grad, 2)} bar fait sortir le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min.`;
+      ? `Le tissu ${c.id} se charge : la pression ${gas} inspirée (${f(pi, 2)} bar) dépasse sa tension (${f(p, 2)} bar). Ce gradient de +${f(grad, 2)} bar fait entrer le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min.`
+      : `Le tissu ${c.id} désature : sa tension (${f(p, 2)} bar) dépasse la pression ${gas} inspirée (${f(pi, 2)} bar). Le gradient de −${f(-grad, 2)} bar fait sortir le gaz ; l'écart se réduit de moitié toutes les ${f(c.ht, 1)} min.`;
   why += ` ${xr('x-sat', 'Sursaturation')} : on compare cette fois la tension à la pression ambiante absolue (${f(pa, 2)} bar), pas à la pression inspirée.` + (p > pa
     ? (sens > 0 ? ' Le tissu se charge alors qu\'il est déjà sursaturé : c\'est l\'effet de la contre-diffusion.' : sens < 0 ? ' Le tissu désature tout en étant sursaturé : c\'est la situation recherchée aux paliers.' : ' Il est sursaturé.')
     : sens > 0 ? (s.ndl !== null ? ' Il se charge sans être sursaturé : situation normale à la descente et au fond.' : ' Il se charge encore, sans être sursaturé : c\'est courant au début de la remontée, puis pour les tissus lents aux paliers.')

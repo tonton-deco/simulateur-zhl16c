@@ -7,9 +7,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json' };
 
 export async function servir(dossier) {
-  const s = { dossier };
+  const s = { dossier, vus: [] }; // vus : chemins demandés
   const http = createServer(async (q, r) => {
     const chemin = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname));
+    s.vus.push(chemin);
     try {
       const f = join(s.dossier, chemin.endsWith('/') ? chemin + 'index.html' : chemin), corps = await readFile(f);
       r.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }).end(corps);

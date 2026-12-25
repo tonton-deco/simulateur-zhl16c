@@ -122,7 +122,7 @@ const MAX_PALIER = 999;
 
 /* Plan de remontée depuis l'état T à la profondeur d (convention Bühlmann/Baker, identique à DecoTengu, sauf l'écart voulu ci-dessous) :
    - sans palier si la remontée directe sur le gaz de fond (en CCR, avec le setpoint de déco réglé) respecte le GF High en surface ;
-   - premier palier = plafond au GF Low arrondi aux 3 m supérieurs, recalculé pendant la remontée,
+   - premier palier = plafond au GF Low arrondi vers le fond au multiple de 3 m, recalculé pendant la remontée,
      avec un arrêt à chaque profondeur de passage de gaz pour changer de gaz ; si le plafond est descendu entre-temps
      (plongée profonde et très courte), on s'arrête plus bas, là où DecoTengu signale une erreur (plafond dépassé) ;
    - on quitte un palier quand le plafond, au GF du palier suivant, est au-dessus du palier suivant. */

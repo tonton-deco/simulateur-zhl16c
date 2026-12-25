@@ -45,5 +45,6 @@ li.hist{list-style:none;margin-left:-1.1em}
 /* Fin liseré entre deux réglages d'un même cadre. */
 .sep{margin-top:16px;padding-top:14px;border-top:1px solid rgba(150,200,255,.28)}
 .course .nw{white-space:nowrap}.course{max-width:none;width:fit-content;margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(150,220,255,.25);font-size:15px}.course a{color:var(--yel);font-weight:600;margin-left:4px}
-/* Bas de page : mentions légales repliées, discrètes */
-#mentions{background:none;border:1px solid var(--line);padding:6px 12px;margin-top:10px}#mentions summary{font-size:15px;min-height:28px;line-height:28px}#mentions ul{margin:6px 0;padding-left:1.2em}
+/* Bas de page : notes de version et mentions légales repliées, discrètes */
+:is(#notes,#mentions){background:none;border:1px solid var(--line);padding:6px 12px;margin-top:10px}:is(#notes,#mentions) summary{font-size:15px;min-height:28px;line-height:28px}:is(#notes,#mentions) ul{margin:6px 0;padding-left:1.2em}
+#notes h3{margin:12px 0 0;font:600 16px var(--hd);color:var(--ink)}#notes p{margin:6px 0 0}
