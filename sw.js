@@ -1,5 +1,5 @@
 // Cache hors ligne. Changer VERSION et DATE à chaque mise à jour des fichiers : le bas de page les affiche.
-const VERSION = 'zhl16c-v208'; // DATE 2026-12-26
+const VERSION = 'zhl16c-v209'; // DATE 2026-12-26
 const FILES = ['./', './index.html', './manifest.webmanifest', './fonts/fonts.css',
   './fonts/Barlow-400.woff2', './fonts/Barlow-500.woff2', './fonts/Barlow-600.woff2',
   './fonts/BarlowSemiCondensed-500.woff2', './fonts/BarlowSemiCondensed-600.woff2', './fonts/BarlowSemiCondensed-700.woff2', './fonts/FiraSans-200.woff2',
