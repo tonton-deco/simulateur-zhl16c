@@ -85,3 +85,8 @@ test('la page d\'aperçu se construit, sans compteur ni installation', () => {
   assert.doesNotMatch(a, /goatcounter|serviceWorker|manifest\.webmanifest|fonts\/fonts\.css/i);
   assert.match(a, /<\/body><\/html>\n$/);
 });
+
+test('mentions légales : le même texte dans l\'appli et en bas de la page des vidéos', () => {
+  const bloc = f => readFileSync(join(SITE, f), 'utf8').match(/<details id="mentions">[\s\S]*?<\/details>/)?.[0];
+  assert.ok(bloc('index.html')); assert.equal(bloc('videos/index.html'), bloc('index.html'));
+});
