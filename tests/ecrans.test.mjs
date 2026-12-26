@@ -752,9 +752,13 @@ test('cadres : réglages et résultats se distinguent, et chaque cadre a son rô
     return { roles: reg.every(b => b.matches('.reg')) && res.every(b => b.matches('.res')), reg: [...new Set(reg.map(st))], res: [...new Set(res.map(st))] };
   });
   // « Mode manuel » annonce les réglages dans les cadres au contour bleu clair : ils doivent tous y être.
-  assert.match(await p.locator('header').innerText(), /dans les cadres au contour bleu clair/);
+  assert.match(await p.locator('header').innerText(), /dans les cadres au contour bleu clair, repérés par une icône de curseurs/);
   assert.deepEqual(await p.evaluate(() => ['#dep', '#bot', '#gas', '#deco', '#gfl', '#gfh', '#circ', '#meth', '#sacb', '#vb', '#rbt'].filter(q => !document.querySelector(q).closest('.box.reg'))), []);
   assert.ok(v.roles); assert.equal(v.reg.length, 1); assert.equal(v.res.length, 1); assert.notEqual(v.reg[0], v.res[0]);
+  // L'icône de curseurs est réservée aux réglages ; sur téléphone, sans le mot « Réglages », le titre tient sur une ligne.
+  const b = await p.evaluate(() => [...document.querySelectorAll('.box>.bandt')].map(e => [e.parentNode.matches('.reg'), getComputedStyle(e, '::before').content !== 'none']));
+  assert.ok(b.length >= 7); assert.ok(b.every(([reg, icone]) => reg === icone));
+  assert.ok(await p.evaluate(() => ['#dep', '#cons-t'].every(q => document.querySelector(q).closest('.box').querySelector('.bandt').offsetHeight < 45)));
   await saine(p, erreurs, 'cadres'); await ctx.close();
 });
 
