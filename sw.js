@@ -1,5 +1,5 @@
 // Cache hors ligne. Changer VERSION et DATE à chaque mise à jour des fichiers : le bas de page les affiche.
-const VERSION = 'zhl16c-v207'; // DATE 2026-12-26
+const VERSION = 'zhl16c-v208'; // DATE 2026-12-26
 const FILES = ['./', './index.html', './manifest.webmanifest', './fonts/fonts.css',
   './fonts/Barlow-400.woff2', './fonts/Barlow-500.woff2', './fonts/Barlow-600.woff2',
   './fonts/BarlowSemiCondensed-500.woff2', './fonts/BarlowSemiCondensed-600.woff2', './fonts/BarlowSemiCondensed-700.woff2', './fonts/FiraSans-200.woff2',
@@ -27,13 +27,25 @@ async function support(e) {
     return r;
   } catch { return await vieux() || Response.error(); }
 }
+/* Images du décor : gardées dans leur propre cache dès qu'elles ont servi, d'une version à l'autre. L'adresse porte l'empreinte du fichier : une image changée remplace l'ancienne. */
+const FOND = 'fond';
+async function fond(e) {
+  const c = await caches.open(FOND), ici = await c.match(e.request.url);
+  if (ici) return ici;
+  const r = await fetch(e.request);
+  if (r.status === 200) {
+    const copie = r.clone(), nom = u => new URL(u).pathname;
+    e.waitUntil(c.put(e.request.url, copie).then(() => c.keys()).then(ks => Promise.all(ks.filter(k => k.url !== e.request.url && nom(k.url) === nom(e.request.url)).map(k => c.delete(k)))).catch(() => {}));
+  }
+  return r;
+}
 /* Avant la v194, le support était rangé avec l'appli : on le reprend au lieu de le retélécharger. */
 async function reprendre() {
   if (await caches.has(SUPPORT)) return;
   const r = await caches.match(PDF); if (r) await garder(r);
 }
 self.addEventListener('activate', e => e.waitUntil(
-  reprendre().catch(() => {}).then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== SUPPORT).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  reprendre().catch(() => {}).then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== SUPPORT && k !== FOND).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Réseau d'abord (revalidé) pour l'appli ; cache d'abord pour le reste.
 const APP = new URL('./index.html', self.location).href, ROOT = new URL('./', self.location).href;
 function fresh(e, key) {
@@ -49,6 +61,7 @@ self.addEventListener('fetch', e => {
   const u = e.request.url.split(/[?#]/)[0];
   if (u === PDF) { e.waitUntil(new Promise(ok => { e.respondWith(support(e).finally(ok)); })); return; }
   if (u === APP || u === ROOT) return fresh(e, APP);
+  if (new URL(u).pathname.includes('/fond/')) return e.respondWith(fond(e));
   if (e.request.mode === 'navigate') return; // autre page : ne jamais la ranger à la place de l'appli
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
 });

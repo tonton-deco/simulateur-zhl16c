@@ -2,7 +2,7 @@
    aucune valeur absurde, et l'appli marche hors ligne comme après une mise à jour. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, before } from 'node:test';
@@ -18,12 +18,15 @@ let nav, serveur;
 before(async () => { nav = await chromium.launch({ args: ['--font-render-hinting=full'] }); serveur = await servir(SITE); });
 after(async () => { await nav?.close(); await serveur?.fermer(); });
 
+/* Hors ligne, une image du décor pas encore gardée manque sans gêner l'appli. */
+const coupes = new WeakSet(), horsLigne = ctx => coupes.has(ctx), couper = async ctx => { coupes.add(ctx); await ctx.setOffline(true); };
+
 /* Ouvre l'appli ; toute erreur du navigateur est retenue dans « erreurs ». */
 async function ouvrir(options = {}, { hash = '', etat } = {}) {
   const ctx = await nav.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce', ...options }), p = await ctx.newPage(), erreurs = [];
   p.setDefaultTimeout(10000);
   p.on('pageerror', e => erreurs.push('erreur : ' + e.message));
-  p.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) erreurs.push('console : ' + m.text()); });
+  p.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text()) && !(horsLigne(ctx) && m.location().url.includes('/fond/'))) erreurs.push('console : ' + m.text()); });
   p.on('response', r => { if (r.status() >= 400) erreurs.push(r.status() + ' ' + r.url()); });
   if (etat) await ctx.addInitScript(e => { if (!localStorage.getItem('zhl16c-sim-v1')) localStorage.setItem('zhl16c-sim-v1', JSON.stringify(e)); }, etat);
   await p.goto(serveur.url + hash);
@@ -376,7 +379,7 @@ test('hors ligne, puis mise à jour : jamais un mélange de deux versions', asyn
     remplace('index.html', '<title>', '<title>V2 '); remplace('sw.js', "const VERSION = '", "const VERSION = 'v2-"); remplace('fonts/fonts.css', '', '/* V2 */');
     const { ctx, p, erreurs } = await ouvrir({ serviceWorkers: 'allow' });
     const cache = async v => {
-      const pret = () => p.evaluate(async x => { const c = await caches.keys(); return c.filter(n => n !== 'support').length === 1 && c.some(n => n.startsWith(x)) && !!navigator.serviceWorker.controller; }, v);
+      const pret = () => p.evaluate(async x => { const c = await caches.keys(); return c.filter(n => !['support', 'fond'].includes(n)).length === 1 && c.some(n => n.startsWith(x)) && !!navigator.serviceWorker.controller; }, v);
       for (const fin = Date.now() + 30000; !await pret();) { assert.ok(Date.now() < fin, `cache ${v} absent`); await p.waitForTimeout(100); }
     };
     const police = () => p.evaluate(async () => (await (await fetch('fonts/fonts.css')).text()).startsWith('/* V2'));
@@ -386,7 +389,7 @@ test('hors ligne, puis mise à jour : jamais un mélange de deux versions', asyn
     assert.equal(demandes(), 0, 'le support ne se télécharge pas tout seul');
     assert.ok(await support() > 1e6); await p.waitForFunction(async () => (await (await caches.open('support')).keys()).length === 1);
     await support(); assert.equal(demandes(), 1, 'rouvert : pas de second téléchargement');
-    await ctx.setOffline(true); await p.reload(); await saine(p, erreurs, 'hors ligne');
+    await couper(ctx); await p.reload(); await saine(p, erreurs, 'hors ligne');
     assert.equal(await p.locator('#bars [data-i]').count() >= 16, true);
     assert.ok(await support() > 1e6, 'support PDF hors ligne');
     assert.equal(await police(), false);
@@ -396,9 +399,35 @@ test('hors ligne, puis mise à jour : jamais un mélange de deux versions', asyn
     await cache('v2-'); assert.ok(await support() > 1e6); assert.equal(demandes(), 1, 'appli mise à jour, support inchangé : pas de téléchargement');
     writeFileSync(join(v2, 'comprendre-la-decompression.pdf'), 'nouveau support'); remplace('support.json', JSON.parse(readFileSync(join(SITE, 'support.json'), 'utf8')).sha256, createHash('sha256').update('nouveau support').digest('hex'));
     assert.equal(await support(), 15, 'support changé : le nouveau'); await p.waitForFunction(async () => (await (await caches.open('support')).keys()).length === 1);
-    await ctx.setOffline(true); await p.reload(); assert.equal(await support(), 15);
+    await couper(ctx); await p.reload(); assert.equal(await support(), 15);
     assert.match(await p.title(), /^V2 /); assert.equal(await police(), true); await saine(p, erreurs, 'hors ligne après mise à jour'); await ctx.close();
   } finally { serveur.dossier = SITE; rmSync(v2, { recursive: true, force: true }); }
+});
+
+test('décor : un téléphone ne charge que la surface, un grand écran retrouve toutes les images hors ligne', async () => {
+  const demandees = () => new Set(serveur.vus.filter(u => u.startsWith('/fond/')).map(u => u.slice(6, -5)));
+  for (const page of ['', 'videos/']) {
+    serveur.vus.length = 0;
+    const ctx = await nav.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } }), p = await ctx.newPage();
+    await p.goto(serveur.url + page, { waitUntil: 'networkidle' });
+    await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500);
+    assert.deepEqual([...demandees()].filter(f => !['mer', 'mer-devant', 'nuage', 'nuage-gauche', 'nuage-droite', 'semi-rigide', 'soleil'].includes(f)), [], 'téléphone, /' + page);
+    await ctx.close();
+  }
+  const { ctx, p } = await ouvrir({ serviceWorkers: 'allow', viewport: { width: 1920, height: 1080 } });
+  const total = readdirSync(join(SITE, 'fond')).length;
+  await p.waitForFunction(() => navigator.serviceWorker.controller);
+  await p.reload();
+  const gardees = () => p.evaluate(async () => (await (await caches.open('fond')).keys()).length);
+  for (const fin = Date.now() + 20000; await gardees() < total && Date.now() < fin;) await p.waitForTimeout(200);
+  assert.equal(await gardees(), total, 'images gardées');
+  await couper(ctx); await p.reload();
+  for (const i of await p.locator('.decor img').all()) { await i.evaluate(e => e.scrollIntoView({ behavior: 'instant', block: 'center' })); await p.waitForTimeout(40); }
+  const manquantes = () => p.evaluate(() => [...document.querySelectorAll('.decor img,.sky img,.boat img')].filter(i => !i.complete || !i.naturalWidth).map(i => i.src));
+  for (const fin = Date.now() + 15000; (await manquantes()).length && Date.now() < fin;) await p.waitForTimeout(200);
+  assert.deepEqual(await manquantes(), []);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 1920);
+  await ctx.close();
 });
 
 /* Paliers attendus du réglage A, puis du réglage B, à chaque étape du parcours. */

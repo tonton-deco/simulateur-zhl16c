@@ -53,6 +53,7 @@ Le moteur de calcul est dans `source/moteur.js`, en un seul exemplaire (publié 
 ## Organisation du code
 
 - `source/` : l'appli en morceaux. `page.html` donne l'ordre d'assemblage ; `moteur.js` est le calcul, `js/` l'affichage, `styles/` la mise en forme, `html/` les textes et les écrans, `images/` les images intégrées.
+- `fond/` : les images du décor, communes à l'appli et à la page des vidéos (générées par IA avec ChatGPT, puis retouchées). Sous 1100 px de large, seules celles de la surface sont chargées.
 - `npm run construire` assemble ces morceaux dans `site/`, avec un `index.html` d'un seul tenant : un appareil ne peut pas mélanger deux versions. `npm run apercu` produit la même page seule, sans installation ni compteur de visites.
 - `npm test` contrôle tout : 654 plongées comparées à DecoTengu, plus de 3 000 plongées où le plafond ne doit jamais être dépassé (tensions recalculées à part), chaque écran ouvert dans un navigateur au format ordinateur et téléphone, usage hors ligne et mise à jour.
 - À chaque envoi sur `main`, GitHub lance ces tests ; la mise en ligne n'a lieu que s'ils réussissent tous.

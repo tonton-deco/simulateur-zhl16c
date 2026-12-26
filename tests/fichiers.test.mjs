@@ -52,7 +52,22 @@ test('hors ligne : chaque fichier de la liste existe, et la page n\'en demande a
     .concat([...lire('fonts/fonts.css').matchAll(/url\(['"]?([^'")]+)/g)].map(m => 'fonts/' + m[1].replace('./', '')),
       JSON.parse(lire('manifest.webmanifest')).icons.map(i => i.src));
   assert.ok(demandes.length > 10);
-  for (const f of demandes) assert.ok(liste.includes(f), `${f} est utilisé mais absent de la liste de sw.js`);
+  // Les images du décor ont leur propre cache, rempli à l'usage : test suivant.
+  for (const f of demandes.filter(f => !f.startsWith('fond/'))) assert.ok(liste.includes(f), `${f} est utilisé mais absent de la liste de sw.js`);
+});
+
+test('décor : chaque image existe, porte sa bonne empreinte et sert dans l\'appli comme dans la page des vidéos', () => {
+  const images = (html, prefixe) => new Set([...html.matchAll(/["(](\.\.\/)?fond\/([\w-]+\.webp)\?v=(\w+)/g)].map(([, haut = '', f, v]) => {
+    assert.equal(haut, prefixe, f);
+    assert.equal(v, createHash('sha256').update(readFileSync(join(SITE, 'fond', f))).digest('hex').slice(0, 8), f);
+    return f;
+  }));
+  const appli = images(page, ''), videos = images(lire('videos/index.html'), '../');
+  assert.deepEqual([...appli].sort(), readdirSync(join(RACINE, 'fond')).sort(), 'image de fond/ inutilisée ou manquante');
+  assert.deepEqual([...videos].sort(), [...appli].sort());
+  for (const [img] of page.matchAll(/<img\b[^>]*fond\/[^>]*>/g)) assert.match(img, /width="\d+" height="\d+"/);
+  // Sous 1100 px, les marges sont masquées : sans « lazy », un téléphone téléchargerait quand même leurs images.
+  for (const [img] of page.slice(page.indexOf('<div class="decor"')).matchAll(/<img\b[^>]*fond\/[^>]*>/g)) assert.match(img, /loading="lazy"/);
 });
 
 test('chaque identifiant est unique et chaque lien interne mène quelque part', () => {

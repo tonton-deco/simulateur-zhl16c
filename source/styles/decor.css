@@ -1,66 +1,125 @@
-/* Décor : surface de la mer en haut, fond marin en bas de page */
+/* Décor : images de fond/ (générées par IA, puis retouchées), communes à l'appli et à la page des vidéos.
+   Rien derrière les panneaux : la faune reste dans les marges et le décor disparaît sous 1100 px, sauf la surface.
+   Mouvements en transform et opacity seulement : les autres propriétés obligent le navigateur à redessiner la page à chaque image. */
+
+/* Pleine eau, sur toute la hauteur de la page */
 body{position:relative;min-height:100vh;padding-bottom:150px;
-background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201200%20160%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2070%20C150%2040%20260%2095%20420%2072%20S700%2030%20860%2062%201080%2088%201200%2058%20V160%20H0Z%22%20fill%3D%22%230b1d38%22/%3E%3Cpath%20d%3D%22M0%20105%20C180%2080%20330%20120%20520%20100%20S820%2070%201000%2098%201150%20110%201200%2096%20V160%20H0Z%22%20fill%3D%22%23102644%22/%3E%3Cpath%20d%3D%22M0%20132%20C200%20118%20420%20140%20640%20126%20S980%20112%201200%20128%20V160%20H0Z%22%20fill%3D%22%23183150%22/%3E%3Cg%20fill%3D%22%23081830%22%3E%3Cellipse%20cx%3D%22180%22%20cy%3D%2298%22%20rx%3D%2238%22%20ry%3D%2216%22/%3E%3Cellipse%20cx%3D%22210%22%20cy%3D%22104%22%20rx%3D%2222%22%20ry%3D%2210%22/%3E%3Cellipse%20cx%3D%22930%22%20cy%3D%2292%22%20rx%3D%2230%22%20ry%3D%2213%22/%3E%3C/g%3E%3Cg%20stroke%3D%22%232a6a72%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M300%20100%20q-8%20-30%204%20-52%20q10%20-18%20-2%20-36%22/%3E%3Cpath%20d%3D%22M314%20102%20q10%20-26%20-2%20-44%22/%3E%3Cpath%20d%3D%22M1060%2096%20q-6%20-24%206%20-40%20q8%20-14%20-2%20-30%22/%3E%3C/g%3E%3C/svg%3E") bottom center/100% 150px no-repeat,
-linear-gradient(180deg,#0b6cb8 0,#0857a0 6%,#064385 16%,#05306a 32%,#04224f 52%,#031737 74%,#020c1f 100%)}
-body::before{content:"";position:absolute;left:0;right:0;top:58px;height:900px;pointer-events:none;z-index:0;
-background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%222600%22%20height%3D%22900%22%20viewBox%3D%220%200%202600%20900%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e6f6ff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23cfeaff%22%20stop-opacity%3D%22.35%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfeaff%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-10%25%22%20y%3D%22-5%25%22%20width%3D%22120%25%22%20height%3D%22110%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2210%206%22/%3E%3C/filter%3E%3CradialGradient%20id%3D%22glint%22%20cx%3D%22140%22%20cy%3D%220%22%20r%3D%22260%22%20gradientUnits%3D%22userSpaceOnUse%22%20gradientTransform%3D%22translate%28140%200%29%20scale%281%20.25%29%20translate%28-140%200%29%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff8dc%22%20stop-opacity%3D%22.55%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff8dc%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg%20transform%3D%22translate%282600%200%29%20scale%28-1%201%29%22%3E%3Cg%20fill%3D%22url%28%23g%29%22%20filter%3D%22url%28%23b%29%22%3E%3Cpolygon%20points%3D%22-43%2C0%20-37%2C0%20-127%2C900%20-223%2C900%22%20opacity%3D%220.290%22/%3E%3Cpolygon%20points%3D%2225%2C0%2035%2C0%2012%2C900%20-118%2C900%22%20opacity%3D%220.311%22/%3E%3Cpolygon%20points%3D%22130%2C0%20144%2C0%20217%2C900%2053%2C900%22%20opacity%3D%220.349%22/%3E%3Cpolygon%20points%3D%22218%2C0%20224%2C0%20375%2C900%20189%2C900%22%20opacity%3D%220.321%22/%3E%3Cpolygon%20points%3D%22337%2C0%20347%2C0%20544%2C900%20444%2C900%22%20opacity%3D%220.283%22/%3E%3Cpolygon%20points%3D%22433%2C0%20447%2C0%20732%2C900%20598%2C900%22%20opacity%3D%220.256%22/%3E%3Cpolygon%20points%3D%22512%2C0%20518%2C0%20874%2C900%20718%2C900%22%20opacity%3D%220.238%22/%3E%3Cpolygon%20points%3D%22622%2C0%20632%2C0%201087%2C900%20897%2C900%22%20opacity%3D%220.213%22/%3E%3Cpolygon%20points%3D%22709%2C0%20723%2C0%201200%2C900%201096%2C900%22%20opacity%3D%220.196%22/%3E%3Cpolygon%20points%3D%22839%2C0%20845%2C0%201432%2C900%201306%2C900%22%20opacity%3D%220.175%22/%3E%3Cpolygon%20points%3D%22940%2C0%20950%2C0%201629%2C900%201469%2C900%22%20opacity%3D%220.160%22/%3E%3Cpolygon%20points%3D%221018%2C0%201032%2C0%201786%2C900%201592%2C900%22%20opacity%3D%220.149%22/%3E%3Cpolygon%20points%3D%221139%2C0%201145%2C0%201942%2C900%201846%2C900%22%20opacity%3D%220.136%22/%3E%3Cpolygon%20points%3D%221231%2C0%201241%2C0%202123%2C900%201993%2C900%22%20opacity%3D%220.126%22/%3E%3Cpolygon%20points%3D%221300%2C0%201314%2C0%202264%2C900%202100%2C900%22%20opacity%3D%220.120%22/%3E%3Cpolygon%20points%3D%221412%2C0%201418%2C0%202464%2C900%202278%2C900%22%20opacity%3D%220.111%22/%3E%3Cpolygon%20points%3D%221495%2C0%201505%2C0%202550%2C900%202450%2C900%22%20opacity%3D%220.105%22/%3E%3Cpolygon%20points%3D%221615%2C0%201629%2C0%202689%2C900%202555%2C900%22%20opacity%3D%220.097%22/%3E%3Cpolygon%20points%3D%221718%2C0%201724%2C0%202799%2C900%202643%2C900%22%20opacity%3D%220.092%22/%3E%3Cpolygon%20points%3D%221792%2C0%201802%2C0%202892%2C900%202702%2C900%22%20opacity%3D%220.088%22/%3E%3Cpolygon%20points%3D%221903%2C0%201917%2C0%202962%2C900%202858%2C900%22%20opacity%3D%220.083%22/%3E%3Cpolygon%20points%3D%221997%2C0%202003%2C0%203063%2C900%202937%2C900%22%20opacity%3D%220.079%22/%3E%3Cpolygon%20points%3D%222122%2C0%202132%2C0%203207%2C900%203047%2C900%22%20opacity%3D%220.075%22/%3E%3Cpolygon%20points%3D%222224%2C0%202238%2C0%203328%2C900%203134%2C900%22%20opacity%3D%220.072%22/%3E%3Cpolygon%20points%3D%222309%2C0%202315%2C0%203360%2C900%203264%2C900%22%20opacity%3D%220.070%22/%3E%3Cpolygon%20points%3D%222425%2C0%202435%2C0%203495%2C900%203365%2C900%22%20opacity%3D%220.067%22/%3E%3Cpolygon%20points%3D%222518%2C0%202532%2C0%203607%2C900%203443%2C900%22%20opacity%3D%220.065%22/%3E%3Cpolygon%20points%3D%222594%2C0%202600%2C0%203690%2C900%203504%2C900%22%20opacity%3D%220.064%22/%3E%3C/g%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22700%22%20height%3D%2290%22%20fill%3D%22url%28%23glint%29%22/%3E%3C/g%3E%3C/svg%3E") top right/2600px 900px no-repeat;
--webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 40%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 40%,transparent 100%)}
+background:linear-gradient(180deg,#0a6888 0,#075478 3%,#06507a 6%,#06467a 14%,#063c6b 30%,#042a50 52%,#031b38 74%,#020e20 100%) no-repeat #020e20}
 body>*{position:relative;z-index:1}
-/* Ciel et surface au-dessus du titre */
-.sky{position:relative;height:58px;overflow:hidden;
-background:radial-gradient(circle at calc(100% - 140px) 22px,#fffef2 0 11px,rgba(255,244,190,.85) 13px,rgba(255,236,170,.35) 26px,rgba(255,236,170,0) 70px),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221100%22%20height%3D%2230%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2328495a%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22%3E%3Cpath%20d%3D%22M240%2012%20q4%20-4%208%200%20q4%20-4%208%200%22/%3E%3Cpath%20d%3D%22M262%2018%20q3%20-3%206%200%20q3%20-3%206%200%22/%3E%3Cpath%20d%3D%22M228%2020%20q3%20-3%206%200%20q3%20-3%206%200%22/%3E%3Cpath%20d%3D%22M820%209%20q4%20-4%208%200%20q4%20-4%208%200%22/%3E%3C/g%3E%3C/svg%3E") 0 6px/1100px 30px repeat-x,linear-gradient(180deg,#5aa9dc 0,#8cc9ec 55%,#c4e8f6 100%)}
-.sky .cl{position:absolute;top:1px;height:22px;background:no-repeat center/contain;pointer-events:none}
-.sky .c1{left:22%;width:68px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%2240%22%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3E%3Cellipse%20cx%3D%2252%22%20cy%3D%2222%22%20rx%3D%2234%22%20ry%3D%229%22%2F%3E%3Cellipse%20cx%3D%2274%22%20cy%3D%2216%22%20rx%3D%2220%22%20ry%3D%229%22%2F%3E%3Cellipse%20cx%3D%2234%22%20cy%3D%2218%22%20rx%3D%2214%22%20ry%3D%227%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.sky .c3{left:55%;width:52px;top:3px;transform:scaleX(-1);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%2240%22%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3E%3Cellipse%20cx%3D%2252%22%20cy%3D%2222%22%20rx%3D%2234%22%20ry%3D%229%22%2F%3E%3Cellipse%20cx%3D%2274%22%20cy%3D%2216%22%20rx%3D%2220%22%20ry%3D%229%22%2F%3E%3Cellipse%20cx%3D%2234%22%20cy%3D%2218%22%20rx%3D%2214%22%20ry%3D%227%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-.sky .c2{left:39%;width:58px;top:6px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22130%22%20height%3D%2240%22%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2226%22%20rx%3D%2240%22%20ry%3D%228%22%2F%3E%3Cellipse%20cx%3D%2285%22%20cy%3D%2220%22%20rx%3D%2222%22%20ry%3D%229%22%2F%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2222%22%20rx%3D%2216%22%20ry%3D%227%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-@media(max-width:759px){.sky .c1,.sky .c3{display:none}}
-@media(max-width:599px){.sky .c2{display:none}}
-.sky::before,.sky::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:18px;background-repeat:repeat-x}
-.sky::before{bottom:3px;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22330%22%20height%3D%2218%22%20viewBox%3D%220%200%20330%2018%22%3E%3Cpath%20d%3D%22M0%206%20Q41%200%2082%206%20T165%206%20T247%206%20T330%206%20V18%20H0Z%22%20fill%3D%22%234aa8e6%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M0%206%20Q41%200%2082%206%20T165%206%20T247%206%20T330%206%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221%22%20opacity%3D%22.5%22/%3E%3C/svg%3E");background-size:330px 18px;animation:swell 70s linear infinite reverse}
-.sky::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22240%22%20height%3D%2218%22%20viewBox%3D%220%200%20240%2018%22%3E%3Cpath%20d%3D%22M0%208%20Q30%202%2060%208%20T120%208%20T180%208%20T240%208%20V18%20H0Z%22%20fill%3D%22%230b6cb8%22/%3E%3Cpath%20d%3D%22M0%208%20Q30%202%2060%208%20T120%208%20T180%208%20T240%208%22%20fill%3D%22none%22%20stroke%3D%22%23e8fbff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.85%22/%3E%3Cg%20fill%3D%22%23e8fbff%22%20opacity%3D%22.6%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%226%22%20r%3D%221%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%225%22%20r%3D%22.8%22/%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%227%22%20r%3D%221%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2210%22%20r%3D%22.7%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%2210%22%20r%3D%22.8%22/%3E%3C/g%3E%3C/svg%3E");background-size:240px 18px;animation:swell2 50s linear infinite}
-@keyframes swell{to{background-position:330px 0}}
-@keyframes swell2{to{background-position:240px 0}}
 
-/* Faune dans les marges (grand écran seulement).
-   overflow-anchor : ses éléments sont placés en % de la hauteur de page ; sans cela, le navigateur s'en sert de repère et la page saute dès qu'un panneau s'ouvre. */
-.decor{overflow-anchor:none;position:absolute!important;left:0;right:0;top:58px;bottom:0;z-index:0!important;pointer-events:none;overflow-x:clip;overflow-y:visible}
-.decor .mg{position:absolute;top:0;bottom:0;width:calc(max((100% - 1240px) / 2, 0px) + max(4vw, 16px) - 6px)}
-.decor .l{left:0}.decor .r{right:0}
-.dc{position:absolute;display:block;height:auto}
-.l .d-school{top:240px;left:12%;width:70%;animation:drift 26s ease-in-out infinite}
-.r .d-turtle{top:110px;left:18%;width:62%;animation:drift 34s ease-in-out infinite reverse}
-.r .d-school2{top:520px;left:15%;width:55%;animation:drift 30s ease-in-out infinite}
-.r .d-whale{top:54%;left:3%;width:94%}
-.l .d-jelly{top:70%;left:60%;width:22%;animation:bob 18s ease-in-out infinite}
-.l .d-sparks{top:84%;left:6%;width:80%;max-width:380px}
-.l .d-rec{top:17%;left:6%;width:88%;animation:drift 40s ease-in-out infinite}
-.l .d-tomb{top:27%;left:0;width:62%;height:calc(73% + var(--wx) - 85px)}
-.l .d-tek{top:46%;left:0;width:100%}
-.decor>.d-wreck{top:auto;bottom:calc(-1 * var(--wx));left:0;width:min(50vw,900px)}
+/* Ciel et surface : deux rangs de vagues, le bateau entre les deux */
+.sky{position:relative;z-index:0;height:72px;overflow-x:clip;background:linear-gradient(180deg,#3f86c4 0,#74aedb 42%,#b4d2e4 68%,#dcdcd6 86%)}
+.sky .cl{position:absolute;pointer-events:none}
+.sky .cl img{display:block;width:100%;height:auto}
+.sky .c0{right:115px;top:-28px;width:96px}
+.sky .c1{left:-14px;top:0;width:150px}
+.sky .c2{left:33%;top:3px;width:96px;animation:nuage 60s ease-in-out infinite alternate}
+.sky .c3{right:-10px;top:3px;width:112px}
+.sky .c4{left:56%;top:12px;width:68px;transform:scaleX(-1);opacity:.9;animation:nuage 60s ease-in-out infinite alternate}
+@keyframes nuage{to{translate:26px 0}}
+.sky::before,.vague::before{content:"";position:absolute;right:0;height:64px;pointer-events:none}
+.sky::before{top:45px;left:-380px;background:url("fond/mer.webp") 0 0/380px auto repeat-x;animation:mer-loin 95s linear infinite reverse}
+.vague{position:absolute!important;z-index:2!important;left:0;right:0;top:51px;height:64px;overflow-x:clip;pointer-events:none;animation:houle-vague 7s ease-in-out infinite}
+.vague::before{top:0;left:-440px;background:url("fond/mer-devant.webp") 0 0/440px auto repeat-x;animation:mer-pres 60s linear infinite}
+@keyframes mer-loin{to{transform:translateX(380px)}}
+@keyframes mer-pres{to{transform:translateX(440px)}}
+@keyframes houle-vague{0%,100%{translate:0 -1px}50%{translate:0 2px}}
+.boat{position:absolute!important;z-index:2!important;top:4px;width:136px;left:max(8px, calc((max((100% - 1240px) / 2, 0px) + max(4vw, 16px)) * .62 - 75px));pointer-events:none}
+.boat img{display:block;width:100%;height:auto;transform-origin:50% 78%;animation:houle 6s ease-in-out infinite}
+@keyframes houle{0%,100%{transform:translateY(-1px) rotate(-1.3deg)}50%{transform:translateY(1.5px) rotate(1.4deg)}}
+@media(max-width:1099px){.boat{left:12px;top:12px;width:118px}.sky .c1,.sky .c2,.sky .c4{display:none}}
+
+/* Marges (grand écran seulement).
+   overflow-anchor : ses éléments sont placés en % de la hauteur de page ; sans cela, le navigateur s'en sert de repère et la page saute dès qu'un panneau s'ouvre.
+   --we : largeur de l'épave ; --wx : hauteur ajoutée sous le contenu pour qu'elle ne passe pas derrière les panneaux. */
 :root{--wx:0px}
-@media(min-width:1100px){:root{--wx:calc(min(50vw,900px) * .405 - 120px)}body{padding-bottom:calc(150px + var(--wx))}.decor{bottom:var(--wx)!important}}
-.d-wreck .tw circle{animation:tw 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.d-wreck .tw circle:nth-child(2){animation-delay:.9s}.d-wreck .tw circle:nth-child(3){animation-delay:1.7s}.d-wreck .tw circle:nth-child(4){animation-delay:2.4s}
-@keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
-@media(prefers-reduced-motion:reduce){.d-wreck .tw circle{animation:none;opacity:.7}}
-.r .d-sub{top:auto;bottom:calc(165px - var(--wx));left:4%;width:92%}
-.r .d-subfx{position:absolute;left:0;right:0;bottom:calc(50px - var(--wx));height:60px;pointer-events:none}
-.d-subfx i{position:absolute;border-radius:50%;display:block}
-.d-subfx .sh{left:12%;width:52%;top:22px;height:16px;background:radial-gradient(ellipse at center,rgba(0,6,16,.55),rgba(0,6,16,0) 70%);filter:blur(3px)}
-.d-subfx .lp{left:46%;width:58%;top:8px;height:34px;background:radial-gradient(ellipse at 40% 50%,rgba(255,236,170,.30),rgba(255,226,150,.10) 45%,rgba(255,226,150,0) 72%);filter:blur(4px)}
-.r .d-angler{top:74%;left:12%;width:72%}
-.d-angler .glow{animation:glow 7s ease-in-out infinite}
-@keyframes drift{50%{transform:translate(14px,-8px)}}
-@keyframes bob{50%{transform:translateY(-14px)}}
-@keyframes glow{50%{opacity:.55}}
+.decor{overflow-anchor:none;position:absolute!important;left:0;right:0;top:72px;bottom:0;z-index:0!important;pointer-events:none;overflow-x:clip;overflow-y:visible}
+.decor img{height:auto}
+.decor .mg{position:absolute;top:0;bottom:0;width:calc(max((100% - 1240px) / 2, 0px) + max(4vw, 16px) - 6px);clip-path:inset(-10px -100vw -900px)}
+.decor .l{left:0}.decor .r{right:0}
+.dc{position:absolute;display:block}
 @media(max-width:1099px){.decor{display:none}}
-@media(prefers-reduced-motion:reduce){.dc,.d-angler .glow{animation:none!important}}
+@media(min-width:1100px){:root{--we:min(28vw,420px);--wx:calc(var(--we) * .67 - 135px)}body{padding-bottom:calc(150px + var(--wx))}.decor{bottom:var(--wx)!important}}
+@media(min-width:1700px){:root{--we:680px;--wx:175px}}
 
-/* Bateau de plongée sur la surface */
-.boat{position:absolute!important;z-index:2!important;top:3px;width:150px;left:max(8px, calc((max((100% - 1240px) / 2, 0px) + max(4vw, 16px)) * .62 - 75px));pointer-events:none}
-.boat svg{display:block;width:100%;height:auto}
+/* Rayons de soleil, particules en suspension, ligne de mouillage */
+.d-rais{position:absolute;right:0;top:20px;width:1920px;height:900px;background:url("fond/rayons.webp") right top/100% 100% no-repeat;animation:rais 11s ease-in-out infinite}
+@keyframes rais{0%,100%{opacity:.45}50%{opacity:1}}
+.mg::before{content:"";position:absolute;inset:-420px 0 420px;background:radial-gradient(circle at 66px 161px,rgba(190,235,245,.29) 0,transparent 1.8px),radial-gradient(circle at 45px 52px,rgba(190,235,245,.27) 0,transparent 1.8px),radial-gradient(circle at 240px 154px,rgba(190,235,245,.53) 0,transparent 2.4px),radial-gradient(circle at 62px 272px,rgba(190,235,245,.44) 0,transparent 1.6px),radial-gradient(circle at 50px 60px,rgba(190,235,245,.34) 0,transparent 2.7px),radial-gradient(circle at 12px 334px,rgba(190,235,245,.53) 0,transparent 2.5px),radial-gradient(circle at 55px 90px,rgba(190,235,245,.36) 0,transparent 2.2px),radial-gradient(circle at 193px 196px,rgba(190,235,245,.28) 0,transparent 2.2px),radial-gradient(circle at 177px 204px,rgba(190,235,245,.43) 0,transparent 1.5px),radial-gradient(circle at 127px 149px,rgba(190,235,245,.28) 0,transparent 2.7px),radial-gradient(circle at 227px 286px,rgba(190,235,245,.54) 0,transparent 1.2px),radial-gradient(circle at 80px 299px,rgba(190,235,245,.5) 0,transparent 1.7px),radial-gradient(circle at 201px 266px,rgba(190,235,245,.32) 0,transparent 1.9px),radial-gradient(circle at 79px 226px,rgba(190,235,245,.41) 0,transparent 1.6px),radial-gradient(circle at 72px 28px,rgba(190,235,245,.28) 0,transparent 1.9px),radial-gradient(circle at 77px 271px,rgba(190,235,245,.44) 0,transparent 2.0px);background-size:260px 420px;animation:derive 70s linear infinite}
+@keyframes derive{to{transform:translateY(420px)}}
 .decor .d-line{position:absolute;left:62%;top:-6px;height:calc(17% + 40px);width:1.5px;background:linear-gradient(180deg,rgba(235,230,200,.85),rgba(235,230,200,.5) 80%,rgba(235,230,200,0))}
 @media(max-width:1399px){.decor .d-line{display:none}}
-@media(max-width:1099px){.boat{left:12px;width:110px;top:10px}}
-@media(prefers-reduced-motion:reduce){.sky::before,.sky::after{animation:none}}
 
+/* Poissons et tortue */
+.l .d-banc1{top:235px;left:8%;width:78%}.r .d-banc2{top:500px;left:14%;width:72%}
+.d-banc1 img,.d-banc2 img{display:block;width:100%;height:auto;animation:file 11s ease-in-out infinite}
+.d-banc1 .d-bb,.d-banc2 .d-bb{position:absolute;inset:0;animation:file2 8.5s ease-in-out infinite}
+.d-banc2 .d-ba{animation-duration:9.5s;animation-direction:reverse}.d-banc2 .d-bb{animation-duration:12s}
+@keyframes file{0%,100%{transform:translate(-9px,3px) rotate(-.6deg)}50%{transform:translate(13px,-6px) rotate(.8deg)}}
+@keyframes file2{0%,100%{transform:translate(8px,-4px)}50%{transform:translate(-10px,6px) rotate(-1deg)}}
+.r .d-tort{top:105px;left:14%;width:70%;transform-origin:45% 45%;animation:brasse 13s ease-in-out infinite}
+@keyframes brasse{0%,100%{transform:translate(12px,7px) rotate(4deg)}30%{transform:translate(-3px,-7px) rotate(9deg)}60%{transform:translate(-14px,-2px) rotate(-2deg)}80%{transform:translate(-4px,9px) rotate(-1deg)}}
+
+/* Palanquée loisir : trois plongeurs, jamais parallèles */
+.l .d-lois{top:16.5%;left:4%;width:92%}
+.d-plg{position:relative;width:49%;animation:palme 17s ease-in-out infinite}
+.d-plga{rotate:-13deg}.d-plga .d-bulp{rotate:13deg}
+.d-plgb{margin:7% 0 0 3%;width:46%;rotate:6deg;animation:palme2 13s ease-in-out infinite reverse}.d-plgb .d-bulp{rotate:-6deg}
+.d-plgc{position:absolute;left:55%;top:31%;width:44%;rotate:-7deg;animation:palme 15s ease-in-out -6s infinite reverse}.d-plgc .d-bulp{left:8%;rotate:7deg;animation-duration:6.7s;animation-delay:-2s}.d-plgc .d-bulp.d-b2{animation-delay:1.35s}
+.d-plg img{display:block;width:100%}
+.d-bulp{position:absolute;left:76%;bottom:78%;width:16%;overflow:visible;transform-origin:50% 100%;fill:rgba(210,238,255,.22);stroke:rgba(235,250,255,.75);stroke-width:.8;opacity:0;animation:bulle 5.5s linear infinite}
+.d-bulp.d-b2{animation-delay:2.75s}.d-plgb .d-bulp{animation-duration:6.2s}.d-plgb .d-bulp.d-b2{animation-delay:3.1s}
+@keyframes palme{0%,100%{transform:translate(-9px,6px) rotate(1deg)}50%{transform:translate(13px,-9px) rotate(-1.5deg)}}
+@keyframes bulle{0%{opacity:0;transform:translateY(30%) scale(.55)}15%{opacity:.9}70%{opacity:.7}100%{opacity:0;transform:translateY(-70%) scale(1.1)}}
+.bulles-modele{position:absolute;width:0;height:0}
+
+/* Tombant : haut, bande répétée un nombre entier de fois (round), pied. --L : largeur de la roche ; tout le reste en dépend.
+   Une page courte réduit --L pour que la bande ait toujours sa place. */
+.d-paroi{position:absolute;top:27%;left:0;width:62%;height:calc(73% + var(--wx) - 20px);container-type:size}
+.d-pi{--L:min(100cqw,100cqh/11.96);position:absolute;inset:0}
+.d-pi>*{position:absolute;display:block}
+.d-ph{left:0;top:0;width:calc(var(--L)*1.1789);height:calc(var(--L)*6.4526)}
+.d-pb{left:0;bottom:0;width:calc(var(--L)*1.6842);height:calc(var(--L)*3.8042)}
+.d-pm{left:0;top:calc(var(--L)*6.4526 - 1px);bottom:calc(var(--L)*3.8042 - 1px);width:calc(var(--L)*1.1789);background:url("fond/paroi-bande.webp") left top/100% auto no-repeat round}
+.d-pv{left:0;top:calc(var(--L)*2.2737);width:calc(var(--L)*0.8421);height:calc(var(--L)*0.7158)}
+.d-trou{padding:0 6% 0 0;left:calc(var(--L)*0.1011);top:calc(var(--L)*2.5053);width:calc(var(--L)*0.7368);-webkit-mask-image:linear-gradient(90deg,transparent 8%,rgba(0,0,0,.5) 30%,#000 55%);mask-image:linear-gradient(90deg,transparent 8%,rgba(0,0,0,.5) 30%,#000 55%)}
+.d-trou img{display:block;width:100%;height:auto;animation:guette 9s ease-in-out infinite}
+@keyframes guette{0%,100%{transform:translate(-6%,1%) rotate(-1deg)}35%,50%{transform:translate(5%,-1%) rotate(1.5deg)}75%{transform:translate(-3%,2%)}}
+.d-an{width:calc(var(--L)*0.6947);height:auto;animation:file 9s ease-in-out infinite}.d-ana{left:calc(var(--L)*0.7263);top:calc(var(--L)*0.6947)}.d-anb{left:calc(var(--L)*0.6947);top:calc(var(--L)*1.1789);animation:file2 7.5s ease-in-out infinite}
+
+/* Plongeurs en recycleur : pas de bulles. « d-ecl » éclaire la roche (tache.webp en donne la forme), « d-fais » est le faisceau, dessiné d'avance. */
+.d-ccr{position:absolute;z-index:5;animation:palme 15s ease-in-out infinite}
+.d-ccra{left:calc(var(--L)*.84);top:calc(var(--L)*3.42);width:calc(var(--L)*.72);rotate:7deg}
+.d-ccrb{left:calc(var(--L)*1);top:calc(var(--L)*3.86);width:calc(var(--L)*.63);rotate:-14deg;animation:palme2 11.5s ease-in-out infinite}
+@keyframes palme2{0%,100%{transform:translate(5px,-9px) rotate(-1deg)}40%{transform:translate(-9px,3px) rotate(2deg)}70%{transform:translate(2px,11px) rotate(0)}}
+.d-ccr img{display:block;position:relative;width:100%}
+.d-ecl,.d-fais{position:absolute;right:97.5%;width:112%;aspect-ratio:640/440;transform:translateY(-50%) rotate(-6deg);transform-origin:100% 50%}
+.d-ecl{-webkit-backdrop-filter:brightness(2) sepia(.3);backdrop-filter:brightness(2) sepia(.3);-webkit-mask:url("fond/tache.webp") center/100% 100%;mask:url("fond/tache.webp") center/100% 100%}
+.d-fais{background:url("fond/faisceau.webp") center/100% 100%}
+.d-ccra .d-ecl{top:64%}.d-ccrb .d-ecl{top:54%}
+.d-ccra .d-fais{top:64%}.d-ccrb .d-fais{top:54%}
+
+/* Cachalot et calmar : mêmes instants clés, ils se rencontrent puis reculent. Le calmar est en deux couches, de part et d'autre du cachalot. */
+.r .d-duel{top:52%;left:2%;width:96%;aspect-ratio:380/470}
+.d-duel img{position:absolute;display:block;height:auto;animation:10s ease-in-out infinite}
+.d-duel .d-cach{width:96%;left:5%;top:11%;transform-origin:32% 55%;animation-name:charge}
+.d-duel .d-calm{width:75%;left:-1%;top:12%;transform-origin:52% 50%;animation-name:etreinte}
+@keyframes charge{0%,100%{transform:translate(1.5%,-14%) rotate(-7deg)}20%{transform:translate(-1.3%,8%) rotate(-16deg)}31%{transform:translate(0,3%) rotate(-12deg)}43%{transform:translate(-1.8%,9%) rotate(-17deg)}64%,80%{transform:translate(1.8%,-27%) rotate(-3deg)}}
+@keyframes etreinte{0%,100%{transform:translate(1%,8%) rotate(14deg)}20%{transform:translate(-1%,3.6%) rotate(27deg) scale(1.04,.95)}31%{transform:translate(.7%,1%) rotate(20deg) scale(.96,1.05)}43%{transform:translate(-1.7%,3%) rotate(29deg) scale(1.04,.96)}64%{transform:translate(1%,14%) rotate(6deg) scale(.95,1.05)}80%{transform:translate(0,16%) rotate(9deg) scale(.98,1.02)}}
+
+/* Méduse, baudroie, sous-marin, épave et fond marin */
+.l .d-med{top:70%;left:62%;width:36%;transform-origin:60% 20%;animation:ondule 9s ease-in-out infinite;opacity:.92}
+@keyframes ondule{0%,100%{transform:translate(-5px,14px) rotate(-4deg) scale(1.03,.96)}25%{transform:translate(0,-2px) rotate(0) scale(.95,1.05)}50%{transform:translate(8px,-16px) rotate(4deg) scale(1.02,.97)}75%{transform:translate(3px,2px) rotate(1deg) scale(.96,1.04)}}
+.r .d-baud{top:74%;left:17%;width:62%;scale:-1 1;animation:palme 16s ease-in-out infinite}.d-baud img{display:block;width:100%}
+.d-baud i{position:absolute;left:90.2%;top:19%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(170,255,240,.75),rgba(60,230,210,.3) 22%,rgba(30,190,190,.1) 45%,transparent 68%);animation:leurre 4.5s ease-in-out infinite}
+@keyframes leurre{0%,100%{opacity:.25}50%{opacity:1}}
+.r .d-sm{bottom:calc(105px - var(--wx));right:6%;width:min(88%,460px);animation:palme 14s ease-in-out infinite}.d-sm img{position:relative;display:block;width:100%}
+.d-sm i{position:absolute;right:94%;top:72%;width:min(85%,320px);aspect-ratio:640/440;transform-origin:100% 50%;transform:translateY(-50%) rotate(-9deg);background:url("fond/faisceau.webp") center/100% 100%}
+.d-sm .d-f2{right:77%;top:81%;width:min(62%,235px);transform:translateY(-50%) rotate(-11deg);opacity:.7}
+.d-epave{position:absolute;left:0;bottom:calc(-1 * var(--wx));width:var(--we)}
+.d-epave img{display:block;width:100%}
+.d-epave i{position:absolute;width:3%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff8d8,rgba(255,231,160,.7) 30%,transparent 70%);animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+.d-sol{position:absolute;left:0;right:0;bottom:calc(-1 * var(--wx));height:190px;background:url("fond/eboulis.webp") 0 0/auto 190px repeat-x}
+
+@media(prefers-reduced-motion:reduce){.sky::before,.vague::before,.decor .mg::before,:is(.sky,.boat,.vague,.decor),:is(.sky,.boat,.vague,.decor) *{animation-play-state:paused!important}.d-bulp{animation:none!important;opacity:.7}.d-bulp.d-b2{opacity:0}}
